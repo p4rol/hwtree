@@ -1,0 +1,36 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   [ahci(4)]
+┌ ahci(4) ───────────┐┌ manual ────────────────────────────────────────────────────────────────────────────────────────┐
+│▶ NAME              ││NAME                                                                                            │
+│  SYNOPSIS          ││     ahci - Advanced Host Controller Interface for Serial ATA                                   │
+│  DESCRIPTION       ││                                                                                                │
+│  SEE ALSO          ││SYNOPSIS                                                                                        │
+│                    ││     ahci* at pci?                                                                              │
+│Devices             ││     scsibus* at ahci?                                                                          │
+│  ahci0             ││                                                                                                │
+│                    ││DESCRIPTION                                                                                     │
+│See also            ││     The ahci driver supports Serial ATA controllers that follow the AHCI specification.  The   │
+│  pci(4)            ││     disks on its ports attach as sd(4) devices.                                                │
+│  scsi(4)           ││                                                                                                │
+│  sd(4)             ││     This page is a test page of hwtree(1): the real page comes with the system.                │
+│                    ││                                                                                                │
+│                    ││SEE ALSO                                                                                        │
+│                    ││     pci(4), scsi(4), sd(4)                                                                     │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+│                    ││                                                                                                │
+└────────────────────┘└────────────────────────────────────────────────────────────────────────────────────────────────┘
+ j k scroll  Tab next  Enter go  Esc back  m close  ? help  q quit

@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks  [3 Drivers]
+┌ Drivers 55 ──────────────────────┐┌ no driver ───────────────────────────────────────────────────┐
+│mpath0          mpath             ││ No driver attached to these devices.                         │
+│pchb0           pchb              ││                                                              │
+│pci0–1          pci               ││ "PNP0C14", found on acpi0                                    │
+│pcib0           pcib              ││ "PNP0C0B", found on acpi0                                    │
+│pckbc0          pckbc             ││ "PNP0C0B", found on acpi0                                    │
+│pckbd0          pckbd             ││ "PNP0C0B", found on acpi0                                    │
+│pcppi0          pcppi             ││ "PNP0C0B", found on acpi0                                    │
+│ppb0            ppb               ││ "PNP0C0B", found on acpi0                                    │
+│scsibus0–4      scsibus           ││ "PNP0C14", found on acpi0                                    │
+│sd0–2           sd                ││ "EXM4001", found on acpi0                                    │
+│softraid0       softraid          ││ "Intel 100 Series MEI", found on pci0                        │
+│spdmem0–1       spdmem            ││ "Intel 100 Series PMC", found on pci0                        │
+│spkr0           spkr              ││                                                              │
+│tpm0            tpm               ││                                                              │
+│ucom0           ucom              ││                                                              │
+│uftdi0          uftdi             ││                                                              │
+│uhub0           uhub              ││                                                              │
+│umass0          umass             ││                                                              │
+│usb0            usb               ││                                                              │
+│vmm0            vmm               ││                                                              │
+│vscsi0          vscsi             ││                                                              │
+│wsdisplay0      wsdisplay         ││                                                              │
+│wskbd0          wskbd             ││                                                              │
+│xhci0           xhci              ││                                                              │
+│10 devices      ⚠ no driver       ││ t shows them in the tree                                     │
+└──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
+ j k move  Enter manual  t tree  / find  1 2 3 tabs  ? help  q quit

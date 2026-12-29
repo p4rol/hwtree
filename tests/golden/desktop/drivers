@@ -1,0 +1,58 @@
+EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+DEVICES         DRIVER      WHAT IT IS (section 4 manual)
+acpi0           acpi        Advanced Configuration and Power Interface
+acpibtn0–1      acpibtn     ACPI button
+acpicmos0       acpicmos    CMOS memory manager
+acpicpu0–3      acpicpu     ACPI processor power and performance state
+acpiec0         acpiec      ACPI embedded controller
+acpihpet0       acpihpet    ACPI high precision event timer
+acpimadt0       acpimadt    ACPI APIC configuration
+acpimcfg0       acpimcfg    ACPI PCI Express configuration space
+acpipci0        acpipci     ACPI PCI host bridge
+acpiprt0–23     acpiprt     ACPI PCI routing table configuration
+acpipwrres0–27  acpipwrres  ACPI power resources
+acpitimer0      acpitimer   ACPI power management timer
+acpitz0–1       acpitz      ACPI thermal zone
+acpivideo0      acpivideo   ACPI video
+acpivout0       acpivout    ACPI video output
+ahci0           ahci        Advanced Host Controller Interface for Serial ATA
+audio0          audio       device-independent audio driver layer
+azalia0         azalia      generic High Definition Audio device
+bios0           bios        a driver for PC Firmware, aka BIOS
+cpu0–3          cpu         Central Processing Unit
+drm0            drm         Direct Rendering Manager device
+em0             em          Intel PRO/1000 10/100/1Gb Ethernet device
+ichiic0         ichiic      Intel ICH SMBus controller
+igc0            igc         Intel I225/I226 1Gb/2.5Gb Ethernet device
+iic0            iic         Inter IC (I2C) bus
+inteldrm0       inteldrm    Direct Rendering Manager device  → drm(4)
+intelpmc0       intelpmc    Intel power management controller
+ioapic0         ioapic      I/O Advanced Programmable Interrupt Controller
+isa0            isa         introduction to ISA bus support
+isadma0         isadma      introduction to ISA bus support  → isa(4)
+mainbus0        mainbus     device tree root
+mpath0          mpath       SCSI multipath
+pchb0           pchb        PCI-Host Bridge
+pci0–1          pci         introduction to PCI bus support
+pcib0           pcib        PCI-ISA bridge
+pckbc0          pckbc       PC (ISA) keyboard controller driver
+pckbd0          pckbd       PC keyboard driver for wscons
+pcppi0          pcppi       PC (ISA) control and timer port driver
+ppb0            ppb         PCI-PCI bridge
+scsibus0–4      scsibus     SCSI system  → scsi(4)
+sd0–2           sd          SCSI disk driver
+softraid0       softraid    software RAID
+spdmem0–1       spdmem      Serial Presence Detect memory
+spkr0           spkr        console speaker device driver  → speaker(4)
+tpm0            tpm         Trusted Platform Module device
+ucom0           ucom        USB tty support
+uftdi0          uftdi       FTDI USB serial adapter
+uhub0           uhub        introduction to Universal Serial Bus support  → usb(4)
+umass0          umass       USB mass storage support
+usb0            usb         introduction to Universal Serial Bus support
+vmm0            vmm         virtual machine monitor
+vscsi0          vscsi       virtual SCSI controller
+wsdisplay0      wsdisplay   generic display device support in wscons
+wskbd0          wskbd       generic keyboard support in wscons
+xhci0           xhci        USB eXtensible Host Controller Interface
+10 devices      ⚠ no driver  "PNP0C14" ×2, "PNP0C0B" ×5, "EXM4001", "Intel 100 Series MEI", "Intel …

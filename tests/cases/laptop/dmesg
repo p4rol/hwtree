@@ -1,0 +1,18 @@
+ bytes/sector, 1000213601 sectors
+umass0 at uhub0 port 1 configuration 1 interface 0 "SanDisk Ultra Fit" rev 3.20/1.00 addr 4
+umass0: using SCSI over Bulk-Only
+scsibus4 at umass0: 2 targets, initiator 0
+sd2 at scsibus4 targ 1 lun 0: <SanDisk, Ultra Fit, 1.00> removable serial.(hidden)
+sd2: 29358MB, 512 bytes/sector, 60125184 sectors
+iwx0: hw rev 0x350, fw 77.f92b5fed.0, address (hidden)
+sd2 detached
+scsibus4 detached
+umass0 detached
+uhidev0 at uhub0 port 3 configuration 1 interface 0 "Logitech USB Receiver" rev 2.00/12.10 addr 4
+uhidev0: iclass 3/1, 8 report ids
+ums0 at uhidev0 reportid 2: 16 buttons, Z and W dir
+wsmouse1 at ums0 mux 0
+ukbd0 at uhidev0 reportid 1: 8 variable keys, 6 key codes
+wskbd1 at ukbd0 mux 1
+ure0 at uhub0 port 4 configuration 1 interface 0 "Realtek USB 10/100/1G/2.5G LAN" rev 3.20/31.00 addr 5
+ure0: RTL8156B (0x7410), address (hidden)

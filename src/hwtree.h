@@ -1,0 +1,329 @@
+/*
+ * Copyright (c) 2026 p4rol
+ *
+ * Permission to use, copy, modify, and distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+#ifndef HWTREE_H
+#define HWTREE_H
+
+#include <stddef.h>
+#include <stdio.h>
+
+#define HWTREE_VERSION	"1.3.4"
+
+/* The sources of a snapshot, in the order of the files in it. */
+enum src {
+	SRC_DMESG_BOOT,		/* dmesg.boot: the boot messages */
+	SRC_DMESG,		/* dmesg: the live message buffer */
+	SRC_HW,			/* hw: sysctl hw and kern values */
+	SRC_SENSORS,		/* sensors: as sysctl hw.sensors prints them */
+	SRC_NET,		/* net: name, media, status */
+	SRC_MOUNTS,		/* mounts: device, mount point, type */
+	SRC_PCI,		/* pci: root only */
+	SRC_USB,		/* usb: root or wheel only */
+	SRC_DRIVERS,		/* drivers: driver, manual page, its NAME line */
+	NSRC
+};
+
+extern const char *const src_file[NSRC];
+
+/* A snapshot: the text of each source, NULL when the source is missing. */
+struct snap {
+	char	*text[NSRC];
+	int	 private;	/* read from a snapshot saved with -p */
+};
+
+/* util.c */
+void	*xmalloc(size_t);
+void	*xcalloc(size_t, size_t);
+void	*xreallocarray(void *, size_t, size_t);
+char	*xstrdup(const char *);
+char	*xstrndup(const char *, size_t);
+char	*xasprintf(const char *, ...)
+	    __attribute__((__format__ (printf, 1, 2)));
+
+struct buf {
+	char	*s;
+	size_t	 len, cap;
+};
+void	 buf_add(struct buf *, const char *);
+void	 buf_addn(struct buf *, const char *, size_t);
+void	 buf_printf(struct buf *, const char *, ...)
+	    __attribute__((__format__ (printf, 2, 3)));
+char	*buf_take(struct buf *);
+
+struct lines {
+	char	**v;
+	size_t	  n, cap;
+};
+void	 lines_add(struct lines *, char *);
+void	 lines_split(struct lines *, const char *);
+void	 lines_free(struct lines *);
+
+int	 starts(const char *, const char *);
+char	*trim(char *);
+size_t	 u8width(const char *);
+char	*u8cut(const char *, size_t, const char *);
+void	 put_padded(struct buf *, const char *, size_t);
+char	*fmt_size(long long);
+void	 snap_free(struct snap *);
+struct snap *snap_copy(const struct snap *);
+
+/* Characters for the views: UTF-8 or ASCII. */
+struct glyphs {
+	const char *tee, *ell, *bar, *gap;	/* tree branches */
+	const char *join;			/* between nodes of a chain */
+	const char *open, *closed, *leaf;	/* screen tree marks */
+	const char *deg, *dash, *warn, *times, *dot, *more, *arrow;
+	const char *h, *v, *tl, *tr, *bl, *br;	/* boxes */
+	const char *sel;
+	const char *sbranch, *slast, *sbar, *sleaf;	/* screen tree */
+};
+extern const struct glyphs *G;
+void	 glyphs_init(int);
+
+/* source.c: the live system. */
+struct live {
+	int	 pci;		/* read PCI configuration space (root) */
+	int	 usb;		/* read USB device information */
+	int	 boot;		/* read /var/run/dmesg.boot */
+};
+void	 live_read(struct snap *, const struct live *);
+char	*live_source(enum src);
+
+/* snapshot.c */
+int	 snap_load(struct snap *, const char *);
+int	 snap_mkdir(const char *);
+int	 snap_save(const struct snap *, const char *);
+
+/* manual.c: the section 4 manuals of the drivers. */
+#define MAN4DIR	"/usr/share/man/man4"
+char	*man_text(const char *);
+int	 man_header(const char *, struct lines *, char **);
+char	*drivers_text(const struct snap *);
+int	 man_heading(const char *);
+void	 man_section(const struct lines *, const char *, struct lines *);
+void	 man_links(const struct lines *, struct lines *);
+
+/* hide.c */
+void	 hide_snap(struct snap *);
+char	*hide_text(enum src, const char *);
+
+/* Classes of devices, for the blocks. */
+enum cls {
+	CL_BUS, CL_CPU, CL_MEMORY, CL_STORAGE, CL_NETWORK, CL_USB,
+	CL_GRAPHICS, CL_AUDIO, CL_INPUT, CL_SERIAL, CL_FIRMWARE, CL_SENSOR,
+	CL_OTHER, NCLS
+};
+extern const char *const cls_name[NCLS];
+
+enum state {
+	ST_ATTACHED,		/* attached at boot */
+	ST_LATE,		/* attached after boot */
+	ST_DETACHED,		/* detached after boot */
+	ST_NODRIVER,		/* "not configured" */
+	ST_NOLINE		/* named as a parent, but no attach line */
+};
+extern const char *const state_name[];
+
+struct sval {
+	char	*dev;		/* cpu0 */
+	char	*type;		/* temp */
+	int	 index;		/* 0 */
+	char	*value;		/* 57.00 degC, or (hidden) */
+	char	*desc;		/* zone temperature, or NULL */
+	char	*status;	/* OK, or NULL */
+	double	 num;		/* the number in value */
+	int	 has_num;
+};
+
+struct pcirow {
+	int	 domain, bus, dev, func;
+	unsigned vendor, product, class, subclass, rev;
+	int	 gen, width, maxgen, maxwidth;	/* PCI Express link, 0 if none */
+	int	 used;
+};
+
+struct usbrow {
+	char	*ctrl;		/* usb0 */
+	int	 addr, port, power;
+	unsigned vendor, product;
+	char	*speed, *serial, *drivers, *vstr, *pstr;
+};
+
+struct node {
+	char	*name;		/* ahci0; NULL for a device with no driver */
+	char	*driver;	/* ahci */
+	int	 unit;
+	char	*pname;		/* the parent's name as the line gives it */
+	struct node *parent, *child, *last, *next;
+	char	*loc;		/* dev 23 function 0 */
+	char	*desc;		/* Intel 100 Series AHCI */
+	char	*post;		/* rev 0x31 */
+	char	*detail;	/* msi, AHCI 1.3.1 */
+	struct lines more;	/* the "ahci0: ..." lines, text after ": " */
+	struct lines raw;	/* every boot message line of this device */
+	enum state state;
+	enum cls cls;
+	int	 order;
+	int	 isnew;		/* not there when the screen started */
+
+	/* Facts from the other sources. */
+	long long bytes;	/* disk size, -1 if not known */
+	char	*model;		/* disk model or CPU model */
+	int	 root;		/* the disk of / */
+	struct lines mounts;	/* "/dev/sd1a on /home" */
+	int	 port;		/* SATA or USB port, -1 */
+	char	*link;		/* SATA link: 6.0 Gb/s */
+	int	 isif;		/* a network interface */
+	char	*media, *status;
+	struct sval **sens;
+	size_t	 nsens;
+	struct pcirow *pci;
+	struct usbrow *usb;
+	int	 pcibus;	/* for pciN nodes: the bus number, -1 */
+	int	 domain;	/* for PCI nodes */
+
+	int	 visible;	/* shown when devices are named */
+	int	 mark;		/* scratch */
+};
+
+struct mdrv {
+	char	*driver;	/* uhub */
+	char	*page;		/* usb */
+	char	*desc;		/* introduction to Universal Serial Bus support */
+};
+
+struct model {
+	struct node **nodes;	/* every node, in the order of the lines */
+	size_t	 nnodes;
+	struct node *roots;	/* the nodes at root, linked by next */
+	struct lines others;	/* lines that are not about a device */
+	struct lines virt;	/* virtual interfaces */
+	struct sval **loose;	/* sensors of devices not in the tree */
+	size_t	 nloose;
+	struct sval *sens;	/* every sensor */
+	size_t	 nsens;
+	struct pcirow *pci;
+	size_t	 npci;
+	struct usbrow *usb;
+	size_t	 nusb;
+	struct mdrv *drv;	/* the drivers source */
+	size_t	 ndrv;
+	int	 have[NSRC];
+	int	 wrapped;	/* the live buffer lost lines */
+	int	 late;		/* lines after boot were read */
+	char	*rootdev;	/* sd1a */
+	char	*swapdev;
+	char	*os;		/* OpenBSD 8.0 */
+	long long realmem;
+
+	/* sysctl hw */
+	char	*machine, *hwmodel, *vendor, *product, *version, *serial, *uuid;
+	char	*ostype, *osrelease, *perfpolicy, *disknames, *ucomnames;
+	int	 ncpu, ncpufound, ncpuonline, smt, cpuspeed;
+	long long physmem, usermem;
+};
+
+/* model.c */
+struct model *model_build(const struct snap *);
+void	 model_free(struct model *);
+struct node *model_find(struct model *, const char *);
+const char *node_label(const struct node *);
+char	*node_summary(const struct model *, const struct node *);
+char	*node_place(const struct node *);
+char	*node_facts(const struct model *, const struct node *);
+char	*model_header(const struct model *);
+char	*cpu_model_clean(const char *);
+char	*memory_module(const char *);
+char	*fmt_temp(double);
+char	*fmt_ghz(double);
+long long model_memory(const struct model *, int *);
+int	 node_temp(const struct node *, double *);
+int	 node_freq(const struct node *, double *);
+int	 node_children(const struct node *);
+const char *speed_name(const char *);
+const struct mdrv *model_manual(const struct model *, const char *);
+
+/* dmesg.c */
+void	 dmesg_parse(struct model *, const char *, const char *);
+int	 dmesg_name(const char *, size_t);
+
+/* rows.c: the tree as rows, shared by the tree view and the screen. */
+enum rowkind { R_NODE, R_RUN, R_NODRIVER, R_TITLE, R_LOOSE, R_VIRT, R_OTHER };
+struct row {
+	enum rowkind kind;
+	int	 depth;
+	char	*prefix;	/* tree branches (printed tree only) */
+	char	*label;
+	char	*summary;
+	char	*facts;
+	struct node **nodes;	/* the nodes of the row: one, a chain or a run */
+	size_t	 nnodes;
+	struct node *last;	/* the node whose children follow */
+	int	 haskids;
+	int	 warn;
+	char	*key;		/* stays the same between models */
+};
+struct rows {
+	struct row *v;
+	size_t	 n, cap;
+};
+struct rowopts {
+	int	 verbose;	/* -v: unfold, virtual interfaces, other lines */
+	int	 filter;	/* only visible nodes */
+	int	 (*isopen)(const char *, void *);	/* screen: open rows */
+	void	*arg;
+};
+void	 rows_build(struct rows *, struct model *, const struct rowopts *);
+void	 rows_free(struct rows *);
+
+/* views: the blocks as tiles, for the screen. */
+#define NTILES	6
+struct btile {
+	char	*title;
+	struct lines l;
+	struct node **nodes;	/* the device of each line, or NULL */
+	size_t	 nn;
+};
+void	 blocks_layout(int, size_t *, size_t *);
+size_t	 blocks_tiles(struct model *, int, int, struct btile *);
+void	 btiles_free(struct btile *, size_t);
+
+/* views */
+char	*row_text(const struct row *, size_t, size_t);
+size_t	 rows_labelw(const struct rows *, size_t);
+void	 view_tree(FILE *, struct model *, int, int, int);
+void	 view_blocks(FILE *, struct model *, int, int);
+char	*blocks_text(struct model *, int, int);
+void	 view_list(FILE *, struct model *, int);
+void	 view_drivers(FILE *, struct model *, int, char **, int);
+struct drvrow {
+	const char *driver;
+	char	*devices;	/* sd0-2, with an en dash */
+	struct node **nodes;
+	size_t	 n;
+};
+size_t	 drivers_rows(struct model *, char **, int, struct drvrow **,
+	    struct lines *, struct node ***);
+void	 drivers_rows_free(struct drvrow *, size_t);
+char	*nodriver_text(const struct lines *);
+char	*driver_line(const struct model *, const char *);
+char	*unit_ranges(const char *, const int *, size_t);
+int	 model_select(struct model *, char **, int);
+
+/* screen.c */
+int	 screen_run(struct snap *, int, int, int, const char *);
+
+#endif

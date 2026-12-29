@@ -1,0 +1,58 @@
+EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+mainbus0
+├─ bios0                     SMBIOS 3.0, EXAMPLE EX01A 01/01/2016
+│  └─ acpi0                  ACPI 5.0
+│     ├─ acpitimer0          3579545 Hz, 24 bits
+│     ├─ acpimadt0           PC-AT compat
+│     ├─ acpimcfg0
+│     ├─ acpihpet0           23999999 Hz
+│     ├─ acpiprt0–23
+│     ├─ acpiec0             not present
+│     ├─ acpipci0
+│     ├─ acpicmos0
+│     ├─ acpibtn0            SLPB
+│     ├─ intelpmc0           PEPD
+│     ├─ acpibtn1            PWRB
+│     ├─ tpm0                TPM 1.2, EXM EXTPM12
+│     ├─ acpicpu0–3          C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33)…
+│     ├─ acpipwrres0–27
+│     ├─ acpitz0–1                                                 28 °C / 30 °C
+│     ├─ acpivideo0          GFX0
+│     │  └─ acpivout0        DD1F
+│     └─ ⚠ 8 not configured  PNP0C14 ×2, PNP0C0B ×5, EXM4001
+├─ cpu0–3                    Intel Core i5-7500T @ 2.70GHz  57 °C  2.55–2.70 GHz
+├─ ioapic0                   apid 2 pa 0xfec00000, version 20, 120 pins
+├─ pci0
+│  ├─ pchb0                  Intel Core 6G Host
+│  ├─ inteldrm0              Intel HD Graphics 630
+│  │  ├─ drm0
+│  │  └─ wsdisplay0          console (std, vt100 emulation), using wskbd0
+│  ├─ xhci0                  Intel 100 Series xHCI
+│  │  └─ usb0                USB revision 3.0
+│  │     └─ uhub0            Intel xHCI root hub
+│  │        ├─ uftdi0        FTDI FT232R USB UART                         port 4
+│  │        │  └─ ucom0                                               /dev/cuaU0
+│  │        └─ umass0        EXAMPLE Stick           port 2  attached after boot
+│  │           └─ scsibus4
+│  │              └─ sd2     EXAMPLE Stick                                 14.5G
+│  ├─ ahci0 ─ scsibus1       Intel 100 Series AHCI
+│  │  ├─ sd0                 EXAMPLE SSD 480G   port 0  447.1G  6.0 Gb/s  in use
+│  │  └─ sd1                 EXAMPLE SSD 240G     port 4  223.6G  6.0 Gb/s  root
+│  ├─ ppb0 ─ pci1            Intel 100 Series PCIE
+│  │  └─ igc0                Intel I225-V          1000baseT full-duplex  active
+│  ├─ pcib0 ─ isa0           Intel B150 LPC
+│  │  ├─ isadma0
+│  │  ├─ pckbc0 ─ pckbd0 ─ wskbd0  console keyboard
+│  │  └─ pcppi0 ─ spkr0
+│  ├─ azalia0 ─ audio0       Intel 100 Series HD Audio, Realtek ALC662
+│  ├─ ichiic0 ─ iic0         Intel 100 Series SMBus
+│  │  ├─ spdmem0             8G DDR4-2666 SO-DIMM
+│  │  └─ spdmem1             8G DDR4-2666 SO-DIMM
+│  ├─ em0                    Intel I219-V          1000baseT full-duplex  active
+│  └─ ⚠ 2 not configured     Intel 100 Series MEI, Intel 100 Series PMC
+└─ vmm0                      VMX/EPT
+mpath0 ─ scsibus0
+vscsi0 ─ scsibus2
+softraid0 ─ scsibus3
+not in the tree
+└─ nmea0                     sensors: indicator, timedelta, angle, distance, ve…

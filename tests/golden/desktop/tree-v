@@ -1,0 +1,140 @@
+EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+mainbus0
+├─ bios0                           SMBIOS 3.0, EXAMPLE EX01A 01/01/2016
+│  └─ acpi0                        ACPI 5.0
+│     ├─ acpitimer0                3579545 Hz, 24 bits
+│     ├─ acpimadt0                 PC-AT compat
+│     ├─ acpimcfg0
+│     ├─ acpihpet0                 23999999 Hz
+│     ├─ acpiprt0                  bus 0 (PCI0)
+│     ├─ acpiprt1                  bus -1 (PEG0)
+│     ├─ acpiprt2                  bus -1 (PEG1)
+│     ├─ acpiprt3                  bus -1 (PEG2)
+│     ├─ acpiprt4                  bus -1 (RP09)
+│     ├─ acpiprt5                  bus -1 (RP10)
+│     ├─ acpiprt6                  bus -1 (RP11)
+│     ├─ acpiprt7                  bus -1 (RP12)
+│     ├─ acpiprt8                  bus -1 (RP13)
+│     ├─ acpiprt9                  bus -1 (RP01)
+│     ├─ acpiprt10                 bus -1 (RP02)
+│     ├─ acpiprt11                 bus -1 (RP03)
+│     ├─ acpiprt12                 bus -1 (RP04)
+│     ├─ acpiprt13                 bus -1 (RP05)
+│     ├─ acpiprt14                 bus -1 (RP06)
+│     ├─ acpiprt15                 bus 1 (RP07)
+│     ├─ acpiprt16                 bus -1 (RP08)
+│     ├─ acpiprt17                 bus -1 (RP17)
+│     ├─ acpiprt18                 bus -1 (RP18)
+│     ├─ acpiprt19                 bus -1 (RP19)
+│     ├─ acpiprt20                 bus -1 (RP20)
+│     ├─ acpiprt21                 bus -1 (RP14)
+│     ├─ acpiprt22                 bus -1 (RP15)
+│     ├─ acpiprt23                 bus -1 (RP16)
+│     ├─ acpiec0                   not present
+│     ├─ acpipci0
+│     ├─ acpicmos0
+│     ├─ acpibtn0                  SLPB
+│     ├─ ⚠ "PNP0C14"
+│     ├─ intelpmc0                 PEPD
+│     ├─ acpibtn1                  PWRB
+│     ├─ tpm0                      TPM 1.2, EXM EXTPM12
+│     ├─ ⚠ "PNP0C0B"
+│     ├─ ⚠ "PNP0C0B"
+│     ├─ ⚠ "PNP0C0B"
+│     ├─ ⚠ "PNP0C0B"
+│     ├─ ⚠ "PNP0C0B"
+│     ├─ ⚠ "PNP0C14"
+│     ├─ ⚠ "EXM4001"
+│     ├─ acpicpu0                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
+│     ├─ acpicpu1                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
+│     ├─ acpicpu2                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
+│     ├─ acpicpu3                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
+│     ├─ acpipwrres0               PG00, resource for PEG0
+│     ├─ acpipwrres1               PG01, resource for PEG1
+│     ├─ acpipwrres2               PG02, resource for PEG2
+│     ├─ acpipwrres3               WRST
+│     ├─ acpipwrres4               WRST
+│     ├─ acpipwrres5               WRST
+│     ├─ acpipwrres6               WRST
+│     ├─ acpipwrres7               WRST
+│     ├─ acpipwrres8               WRST
+│     ├─ acpipwrres9               WRST
+│     ├─ acpipwrres10              WRST
+│     ├─ acpipwrres11              WRST
+│     ├─ acpipwrres12              WRST
+│     ├─ acpipwrres13              WRST
+│     ├─ acpipwrres14              WRST
+│     ├─ acpipwrres15              WRST
+│     ├─ acpipwrres16              WRST
+│     ├─ acpipwrres17              WRST
+│     ├─ acpipwrres18              WRST
+│     ├─ acpipwrres19              WRST
+│     ├─ acpipwrres20              WRST
+│     ├─ acpipwrres21              WRST
+│     ├─ acpipwrres22              WRST
+│     ├─ acpipwrres23              FN00, resource for FAN0
+│     ├─ acpipwrres24              FN01, resource for FAN1
+│     ├─ acpipwrres25              FN02, resource for FAN2
+│     ├─ acpipwrres26              FN03, resource for FAN3
+│     ├─ acpipwrres27              FN04, resource for FAN4
+│     ├─ acpitz0                                                                               28 °C
+│     ├─ acpitz1                                                                               30 °C
+│     └─ acpivideo0                GFX0
+│        └─ acpivout0              DD1F
+├─ cpu0                            Intel Core i5-7500T @ 2.70GHz                     57 °C  2.70 GHz
+├─ cpu1                            Intel Core i5-7500T @ 2.70GHz                            2.60 GHz
+├─ cpu2                            Intel Core i5-7500T @ 2.70GHz                            2.55 GHz
+├─ cpu3                            Intel Core i5-7500T @ 2.70GHz                            2.70 GHz
+├─ ioapic0                         apid 2 pa 0xfec00000, version 20, 120 pins
+├─ pci0
+│  ├─ pchb0                        Intel Core 6G Host
+│  ├─ inteldrm0                    Intel HD Graphics 630
+│  │  ├─ drm0
+│  │  └─ wsdisplay0                console (std, vt100 emulation), using wskbd0
+│  ├─ xhci0                        Intel 100 Series xHCI
+│  │  └─ usb0                      USB revision 3.0
+│  │     └─ uhub0                  Intel xHCI root hub
+│  │        ├─ uftdi0              FTDI FT232R USB UART                                       port 4
+│  │        │  └─ ucom0                                                                   /dev/cuaU0
+│  │        └─ umass0              EXAMPLE Stick                         port 2  attached after boot
+│  │           └─ scsibus4
+│  │              └─ sd2           EXAMPLE Stick                                               14.5G
+│  ├─ ⚠ "Intel 100 Series MEI"     dev 22 function 0
+│  ├─ ahci0 ─ scsibus1             Intel 100 Series AHCI
+│  │  ├─ sd0                       EXAMPLE SSD 480G                 port 0  447.1G  6.0 Gb/s  in use
+│  │  └─ sd1                       EXAMPLE SSD 240G                   port 4  223.6G  6.0 Gb/s  root
+│  ├─ ppb0 ─ pci1                  Intel 100 Series PCIE
+│  │  └─ igc0                      Intel I225-V                        1000baseT full-duplex  active
+│  ├─ pcib0 ─ isa0                 Intel B150 LPC
+│  │  ├─ isadma0
+│  │  ├─ pckbc0 ─ pckbd0 ─ wskbd0  console keyboard
+│  │  └─ pcppi0 ─ spkr0
+│  ├─ ⚠ "Intel 100 Series PMC"     dev 31 function 2
+│  ├─ azalia0 ─ audio0             Intel 100 Series HD Audio, Realtek ALC662
+│  ├─ ichiic0 ─ iic0               Intel 100 Series SMBus
+│  │  ├─ spdmem0                   8G DDR4-2666 SO-DIMM
+│  │  └─ spdmem1                   8G DDR4-2666 SO-DIMM
+│  └─ em0                          Intel I219-V                        1000baseT full-duplex  active
+└─ vmm0                            VMX/EPT
+mpath0 ─ scsibus0
+vscsi0 ─ scsibus2
+softraid0 ─ scsibus3
+not in the tree
+└─ nmea0                           sensors: indicator, timedelta, angle, distance, velocity
+virtual interfaces
+├─ lo0
+├─ enc0
+├─ pflog0
+└─ vlan10                                                               1000baseT full-duplex active
+other lines
+├─ real mem = 17045651456 (16255MB)
+├─ avail mem = 16014049280 (15272MB)
+├─ random: good seed from bootblocks
+├─ mtrr: Pentium Pro MTRR support, 10 var ranges, 88 fixed ranges
+├─ state 0: 0x7f:1:2:0x00:0x0000000000000060
+├─ counter: 0x7f:64:0:0x00:0x0000000000000632
+├─ frequency: 0
+├─ state 1: 0x7f:1:2:0x00:0x0000000000000060
+├─ counter: 0x7f:64:0:0x00:0x0000000000000632
+├─ frequency: 0
+└─ enable mbufs in high memory

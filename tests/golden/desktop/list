@@ -1,0 +1,132 @@
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+bios0	mainbus0	firmware	attached	-	bios(4)	SMBIOS 3.0, EXAMPLE EX01A 01/01/2016
+acpi0	bios0	firmware	attached	-	acpi(4)	ACPI 5.0
+acpitimer0	acpi0	firmware	attached	-	acpitimer(4)	3579545 Hz, 24 bits
+acpimadt0	acpi0	firmware	attached	-	acpimadt(4)	PC-AT compat
+acpimcfg0	acpi0	firmware	attached	-	acpimcfg(4)	
+acpihpet0	acpi0	firmware	attached	-	acpihpet(4)	23999999 Hz
+acpiprt0	acpi0	firmware	attached	-	acpiprt(4)	bus 0 (PCI0)
+acpiprt1	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (PEG0)
+acpiprt2	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (PEG1)
+acpiprt3	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (PEG2)
+acpiprt4	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP09)
+acpiprt5	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP10)
+acpiprt6	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP11)
+acpiprt7	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP12)
+acpiprt8	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP13)
+acpiprt9	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP01)
+acpiprt10	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP02)
+acpiprt11	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP03)
+acpiprt12	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP04)
+acpiprt13	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP05)
+acpiprt14	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP06)
+acpiprt15	acpi0	firmware	attached	-	acpiprt(4)	bus 1 (RP07)
+acpiprt16	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP08)
+acpiprt17	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP17)
+acpiprt18	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP18)
+acpiprt19	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP19)
+acpiprt20	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP20)
+acpiprt21	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP14)
+acpiprt22	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP15)
+acpiprt23	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP16)
+acpiec0	acpi0	firmware	attached	-	acpiec(4)	not present
+acpipci0	acpi0	bus	attached	-	acpipci(4)	
+acpicmos0	acpi0	firmware	attached	-	acpicmos(4)	
+acpibtn0	acpi0	firmware	attached	-	acpibtn(4)	SLPB
+"PNP0C14"	acpi0	other	no driver	-	-	PNP0C14
+intelpmc0	acpi0	other	attached	-	intelpmc(4)	PEPD
+acpibtn1	acpi0	firmware	attached	-	acpibtn(4)	PWRB
+tpm0	acpi0	firmware	attached	-	tpm(4)	TPM 1.2, EXM EXTPM12
+"PNP0C0B"	acpi0	other	no driver	-	-	PNP0C0B
+"PNP0C0B"	acpi0	other	no driver	-	-	PNP0C0B
+"PNP0C0B"	acpi0	other	no driver	-	-	PNP0C0B
+"PNP0C0B"	acpi0	other	no driver	-	-	PNP0C0B
+"PNP0C0B"	acpi0	other	no driver	-	-	PNP0C0B
+"PNP0C14"	acpi0	other	no driver	-	-	PNP0C14
+"EXM4001"	acpi0	other	no driver	-	-	EXM4001
+acpicpu0	acpi0	firmware	attached	-	acpicpu(4)	C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mwait.1), PSS
+acpicpu1	acpi0	firmware	attached	-	acpicpu(4)	C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mwait.1), PSS
+acpicpu2	acpi0	firmware	attached	-	acpicpu(4)	C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mwait.1), PSS
+acpicpu3	acpi0	firmware	attached	-	acpicpu(4)	C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mwait.1), PSS
+acpipwrres0	acpi0	firmware	attached	-	acpipwrres(4)	PG00, resource for PEG0
+acpipwrres1	acpi0	firmware	attached	-	acpipwrres(4)	PG01, resource for PEG1
+acpipwrres2	acpi0	firmware	attached	-	acpipwrres(4)	PG02, resource for PEG2
+acpipwrres3	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres4	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres5	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres6	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres7	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres8	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres9	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres10	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres11	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres12	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres13	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres14	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres15	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres16	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres17	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres18	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres19	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres20	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres21	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres22	acpi0	firmware	attached	-	acpipwrres(4)	WRST
+acpipwrres23	acpi0	firmware	attached	-	acpipwrres(4)	FN00, resource for FAN0
+acpipwrres24	acpi0	firmware	attached	-	acpipwrres(4)	FN01, resource for FAN1
+acpipwrres25	acpi0	firmware	attached	-	acpipwrres(4)	FN02, resource for FAN2
+acpipwrres26	acpi0	firmware	attached	-	acpipwrres(4)	FN03, resource for FAN3
+acpipwrres27	acpi0	firmware	attached	-	acpipwrres(4)	FN04, resource for FAN4
+acpitz0	acpi0	sensor	attached	-	acpitz(4)	28 °C
+acpitz1	acpi0	sensor	attached	-	acpitz(4)	30 °C
+acpivideo0	acpi0	firmware	attached	-	acpivideo(4)	GFX0
+acpivout0	acpivideo0	firmware	attached	-	acpivout(4)	DD1F
+cpu0	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 57 °C  2.70 GHz
+cpu1	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 2.60 GHz
+cpu2	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 2.55 GHz
+cpu3	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 2.70 GHz
+ioapic0	mainbus0	other	attached	-	ioapic(4)	apid 2 pa 0xfec00000, version 20, 120 pins
+pci0	mainbus0	bus	attached	-	pci(4)	
+pchb0	pci0	bus	attached	-	pchb(4)	Intel Core 6G Host
+inteldrm0	pci0	graphics	attached	-	drm(4)	Intel HD Graphics 630
+drm0	inteldrm0	graphics	attached	-	drm(4)	
+wsdisplay0	inteldrm0	graphics	attached	-	wsdisplay(4)	console (std, vt100 emulation), using wskbd0
+xhci0	pci0	usb	attached	-	xhci(4)	Intel 100 Series xHCI
+usb0	xhci0	usb	attached	-	usb(4)	USB revision 3.0
+uhub0	usb0	usb	attached	usb 8086:0000	usb(4)	Intel xHCI root hub
+uftdi0	uhub0	serial	attached	usb 0403:6001	uftdi(4)	FTDI FT232R USB UART, port 4
+ucom0	uftdi0	serial	attached	-	ucom(4)	/dev/cuaU0
+umass0	uhub0	storage	attached after boot	usb 1209:0001	umass(4)	EXAMPLE Stick, port 2  attached after boot
+scsibus4	umass0	bus	attached after boot	-	scsi(4)	
+sd2	scsibus4	storage	attached after boot	-	sd(4)	EXAMPLE Stick, 14.5G
+"Intel 100 Series MEI"	pci0	other	no driver	-	-	Intel 100 Series MEI
+ahci0	pci0	storage	attached	-	ahci(4)	Intel 100 Series AHCI
+scsibus1	ahci0	bus	attached	-	scsi(4)	
+sd0	scsibus1	storage	attached	-	sd(4)	EXAMPLE SSD 480G, port 0  447.1G  6.0 Gb/s  in use
+sd1	scsibus1	storage	attached	-	sd(4)	EXAMPLE SSD 240G, port 4  223.6G  6.0 Gb/s  root
+ppb0	pci0	bus	attached	-	ppb(4)	Intel 100 Series PCIE
+pci1	ppb0	bus	attached	-	pci(4)	
+igc0	pci1	network	attached	-	igc(4)	Intel I225-V, 1000baseT full-duplex  active
+pcib0	pci0	bus	attached	-	pcib(4)	Intel B150 LPC
+isa0	pcib0	bus	attached	-	isa(4)	
+isadma0	isa0	bus	attached	-	isa(4)	
+pckbc0	isa0	input	attached	-	pckbc(4)	
+pckbd0	pckbc0	input	attached	-	pckbd(4)	
+wskbd0	pckbd0	input	attached	-	wskbd(4)	console keyboard
+pcppi0	isa0	other	attached	-	pcppi(4)	
+spkr0	pcppi0	other	attached	-	speaker(4)	
+"Intel 100 Series PMC"	pci0	other	no driver	-	-	Intel 100 Series PMC
+azalia0	pci0	audio	attached	-	azalia(4)	Intel 100 Series HD Audio, Realtek ALC662
+audio0	azalia0	audio	attached	-	audio(4)	
+ichiic0	pci0	bus	attached	-	ichiic(4)	Intel 100 Series SMBus
+iic0	ichiic0	bus	attached	-	iic(4)	
+spdmem0	iic0	memory	attached	-	spdmem(4)	8G DDR4-2666 SO-DIMM
+spdmem1	iic0	memory	attached	-	spdmem(4)	8G DDR4-2666 SO-DIMM
+em0	pci0	network	attached	-	em(4)	Intel I219-V, 1000baseT full-duplex  active
+vmm0	mainbus0	other	attached	-	vmm(4)	VMX/EPT
+mpath0	-	bus	attached	-	mpath(4)	
+scsibus0	mpath0	bus	attached	-	scsi(4)	
+vscsi0	-	storage	attached	-	vscsi(4)	
+scsibus2	vscsi0	bus	attached	-	scsi(4)	
+softraid0	-	storage	attached	-	softraid(4)	
+scsibus3	softraid0	bus	attached	-	scsi(4)	

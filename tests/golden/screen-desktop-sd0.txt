@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ sd0 ────────────────────────────────────────┐
+│▾ mainbus0                     ││ sd(4): SCSI disk driver                     │
+│  ├─▾ bios0                    ││ EXAMPLE SSD 480G                            │
+│  │ └─▸ acpi0 (79)             ││ Attached to scsibus1: target 0, LUN 0       │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70…││ size 447.1G                                 │
+│  ├── ioapic0                  ││ link 6.0 Gb/s                               │
+│  ├─▾ pci0                     ││ /dev/sd0c on /archive type ffs              │
+│  │ ├── pchb0                  ││                                             │
+│  │ ├─▸ inteldrm0 (2)          ││ Press d to see what the kernel said about   │
+│  │ ├─▸ xhci0 (7)              ││ sd0 (2 lines)                               │
+│  │ ├─▾ ahci0 ─ scsibus1       ││                                             │
+│  │ │ ├── sd0  port 0  447.1G …││                                             │
+│  │ │ └── sd1  port 4  223.6G …││                                             │
+│  │ ├─▾ ppb0 ─ pci1            ││                                             │
+│  │ │ └── igc0  1000baseT full…││                                             │
+│  │ ├─▾ pcib0 ─ isa0           ││                                             │
+│  │ │ ├── isadma0              ││                                             │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │
+│  │ │ └── pcppi0 ─ spkr0       ││                                             │
+│  │ ├── azalia0 ─ audio0       ││                                             │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

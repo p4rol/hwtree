@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 ┌ Keys ────────────────────────────────────────────────────────────────┐
+┌ De│ 1, 2, 3: show the tree, the blocks, the drivers                      │───┐
+│▾ m│ Up, Down, k, j: move                                                 │   │
+│  ├│ PgUp, PgDn, Home, End: move a page, to the top, to the end           │   │
+│  ││ Right, l: open the row; on an open row, go to its first child        │   │
+│  ├│ Left, h: close the row; on a closed row, go to its parent            │   │
+│  ├│ Enter, Space: open or close the row                                  │   │
+│  ├│ +, -: open all rows, close all rows                                  │   │
+│  ││ b: show the blocks, or the tree again                                │   │
+│  ││ d: show what the kernel said about the device, or its details again  │   │
+│  ││ m: read the manual of the driver                                     │   │
+│  ││ t: show the device in the tree (drivers and blocks)                  │   │
+│  ││ Tab, Enter: go to a section or a link of a manual                    │   │
+│  ││ Esc: go back to the manual or the tab before                         │   │
+│  ││ /, n, N: find a device or a driver, the next match, the match before │   │
+│  ││ p: show or hide private values                                       │   │
+│  ││ r: read all sources again                                            │   │
+│  ││ ?: show this help                                                    │   │
+│  ││ q: quit                                                              │   │
+│  ││                                                                      │   │
+│  ││ Any key closes this help.                                            │   │
+└───└──────────────────────────────────────────────────────────────────────┘───┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

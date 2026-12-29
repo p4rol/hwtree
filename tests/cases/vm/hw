@@ -1,0 +1,17 @@
+hw.machine=amd64
+hw.model=QEMU Virtual CPU version 2.5+
+hw.ncpu=1
+hw.ncpufound=2
+hw.ncpuonline=1
+hw.smt=0
+hw.cpuspeed=2209
+hw.physmem=4177387520
+hw.usermem=4177383424
+hw.vendor=QEMU
+hw.product=Standard PC (i440FX + PIIX, 1996)
+hw.version=pc-i440fx
+hw.uuid=(hidden)
+hw.disknames=wd0:(hidden),cd0:,fd0:
+hw.ucomnames=
+kern.ostype=OpenBSD
+kern.osrelease=8.0

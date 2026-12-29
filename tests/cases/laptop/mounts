@@ -1,0 +1,3 @@
+/dev/sd1a	/	ffs
+/dev/sd1e	/home	ffs
+/dev/sd1d	/usr	ffs

@@ -1,0 +1,8 @@
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+pci0	mainbus0	bus	attached	-	pci(4)	
+ahci0	pci0	storage	attached	-	ahci(4)	Intel 100 Series AHCI
+scsibus1	ahci0	bus	attached	-	scsi(4)	
+sd0	scsibus1	storage	attached	-	sd(4)	EXAMPLE SSD 480G, port 0  447.1G  6.0 Gb/s  in use
+sd1	scsibus1	storage	attached	-	sd(4)	EXAMPLE SSD 240G, port 4  223.6G  6.0 Gb/s  root
+em0	pci0	network	attached	-	em(4)	Intel I219-V, 1000baseT full-duplex  active

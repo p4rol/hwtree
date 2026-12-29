@@ -1,0 +1,2 @@
+usb0	1	8086:0000	full	0	0		uhub0	Intel	UHCI root hub
+usb0	2	0627:0001	full	100	1	(hidden)	uhidev0	QEMU	QEMU USB Tablet

@@ -1,0 +1,60 @@
+EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0…
+mainbus0
+├─ bios0               SMBIOS 3.2, EXAMPLE EXL1.20 06/14/20…
+│  ├─ efi0             UEFI 2.7
+│  └─ acpi0            ACPI 6.3
+│     ├─ acpitimer0    3579545 Hz, 24 bits
+│     ├─ acpimadt0     PC-AT compat
+│     ├─ acpihpet0     19200000 Hz
+│     ├─ acpiprt0–2
+│     ├─ acpiec0
+│     ├─ acpipci0
+│     ├─ acpicmos0
+│     ├─ acpibat0      BAT0 model "EXB14" serial (hidden) t…
+│     ├─ acpiac0       AC unit online
+│     ├─ acpibtn0–1
+│     ├─ tpm0          TPM 2.0, INTC
+│     ├─ acpicpu0–3    C3(200@1034 mwait.1@0x60), C2(200@25…
+│     ├─ acpitz0                                       45 °C
+│     ├─ acpivideo0    GFX0
+│     │  └─ acpivout0  DD1F
+│     └─ ⚠ 2 not configured  INTC1055, ACPI0010
+├─ cpu0–3              12th Gen Intel…  52 °C  0.80–2.10 GHz
+├─ ioapic0             apid 2 pa 0xfec00000, version 20, 12…
+├─ pci0
+│  ├─ pchb0            Intel Core 12G Host
+│  ├─ inteldrm0        Intel Iris Xe Graphics
+│  │  ├─ drm0
+│  │  └─ wsdisplay0    console (std, vt100 emulation), usin…
+│  ├─ xhci0            Intel 600 Series xHCI
+│  │  └─ usb0          USB revision 3.0
+│  │     └─ uhub0      Intel xHCI root hub
+│  │        ├─ uvideo0  Chicony Integrated Camera     port 6
+│  │        │  └─ video0
+│  │        ├─ ugen0   Intel AX201 Bluetooth         port 10
+│  │        ├─ umass0  SanDisk Ultra Fit    port 1  detached
+│  │        │  └─ scsibus4
+│  │        │     └─ sd2  SanDisk Ultra Fit            28.7G
+│  │        ├─ uhidev0  Logitech USB Receiver  port 3  atta…
+│  │        │  ├─ ums0 ─ wsmouse1  16 buttons, Z and W dir
+│  │        │  └─ ukbd0 ─ wskbd1  8 variable keys, 6 key co…
+│  │        └─ ure0    Realtek USB 10/100/1G/2.5G LAN  port…
+│  ├─ iwx0             Intel Wi-Fi 6 AX201   HE-MCS9  active
+│  ├─ ppb0 ─ pci1      Intel 600 Series PCIE
+│  │  └─ nvme0 ─ scsibus1  Samsung SM981/PM981 NVMe
+│  │     └─ sd0        SAMSUNG MZVLB512               476.9G
+│  ├─ pcib0 ─ isa0     Intel 600 Series LPC
+│  │  ├─ isadma0
+│  │  ├─ pckbc0
+│  │  │  ├─ pckbd0 ─ wskbd0  console keyboard
+│  │  │  └─ pms0 ─ wsmouse0
+│  │  └─ pcppi0 ─ spkr0
+│  ├─ azalia0 ─ audio0  Intel 600 Series HD Audio, Realtek …
+│  ├─ ichiic0 ─ iic0   Intel 600 Series SMBus
+│  └─ ⚠ 1 not configured  Intel 600 Series SPI
+└─ vmm0                VMX/EPT
+mpath0 ─ scsibus0
+vscsi0 ─ scsibus2
+softraid0 ─ scsibus3
+└─ sd1                 OPENBSD SR CRYPTO        476.9G  root
+The message buffer has wrapped: devices attached after boot…

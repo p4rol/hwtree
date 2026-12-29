@@ -1,0 +1,23 @@
+OpenBSD VMM · i5-7500T · 1 CPU · 1008M · OpenBSD 8.0 amd64
+DEVICES     DRIVER    WHAT IT IS (section 4 manual)
+bios0       bios      a driver for PC Firmware, aka BIOS
+com0        com       serial communications interface
+cpu0        cpu       Central Processing Unit
+isa0        isa       introduction to ISA bus support
+isadma0     isadma    introduction to ISA bus support  → isa(4)
+mainbus0    mainbus   device tree root
+mpath0      mpath     SCSI multipath
+pchb0       pchb      PCI-Host Bridge
+pci0        pci       introduction to PCI bus support
+pvbus0      pvbus     paravirtual device tree root
+pvclock0    pvclock   paravirtual clock driver
+scsibus0–3  scsibus   SCSI system  → scsi(4)
+sd0         sd        SCSI disk driver
+softraid0   softraid  software RAID
+vio0        vio       VirtIO network device
+vioblk0     vioblk    VirtIO disk
+viornd0     viornd    VirtIO random number device
+virtio0–3   virtio    VirtIO support driver
+vmmci0      vmmci     VMM control interface
+vscsi0      vscsi     virtual SCSI controller
+1 device    ⚠ no driver  "acpi"

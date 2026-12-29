@@ -1,0 +1,215 @@
+#!/bin/sh
+#
+# Copyright (c) 2026 p4rol
+#
+# Permission to use, copy, modify, and distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+#
+# test_screen.sh [-g]: runs the screen (-i) in tmux(1) on the snapshots in
+# tests/cases, sends keys, and compares each screen with
+# tests/golden/screen-NAME.txt. The captures are text only. The runs use
+# TERM=screen-256color, the terminal that tmux is, so that keys such as
+# End arrive as curses knows them. With -g it writes the golden files
+# instead; check them with git diff. The manuals come from tests/man, so
+# that the screens do not change with the manuals of the system.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+top=$(pwd)
+gold=0
+[ "${1:-}" = -g ] && gold=1
+if ! command -v tmux >/dev/null 2>&1; then
+	echo "test_screen: no tmux(1): skipped"
+	exit 0
+fi
+
+tmp=$(mktemp -d /tmp/hwtree-screen.XXXXXXXXXX) || exit 1
+sock=hwtree-screen-$$
+trap 'tmux -L "$sock" kill-server 2>/dev/null; rm -rf "$tmp"' 0
+trap 'exit 1' 1 2 15
+unset TMUX
+fail=0
+n=0
+
+# settle: waits until the screen stays the same for 0.2 seconds.
+settle() {
+	prev=
+	i=0
+	sleep 0.2
+	while [ "$i" -lt 50 ]; do
+		cur=$(tmux -L "$sock" capture-pane -p -t hw)
+		if [ -n "$cur" ] && [ "$cur" = "$prev" ]; then
+			return
+		fi
+		prev=$cur
+		sleep 0.2
+		i=$((i + 1))
+	done
+}
+
+# start COLS LINES LOCALE ARGS...: runs hwtree ARGS in a new window, in the
+# folder of the snapshots, so that the screens show no temporary path.
+start() {
+	w=$1 h=$2 l=$3
+	shift 3
+	tmux -L "$sock" kill-server 2>/dev/null
+	tmux -L "$sock" -f /dev/null new-session -d -s hw -x "$w" -y "$h" \
+	    "cd $top/tests/cases && env -i HOME=$tmp PATH=/bin:/usr/bin \
+	    MANPATH=$top/tests/man TERM=screen-256color LC_CTYPE=$l TZ=UTC $top/hwtree $*;
+	    echo exit \$?; sleep 600"
+	tmux -L "$sock" set-option -t hw status off >/dev/null
+	settle
+}
+
+keys() {
+	tmux -L "$sock" send-keys -t hw "$@"
+	settle
+}
+
+resize() {
+	tmux -L "$sock" resize-window -t hw -x "$1" -y "$2"
+	settle
+}
+
+# check NAME: compares the screen with tests/golden/screen-NAME.txt.
+check() {
+	n=$((n + 1))
+	tmux -L "$sock" capture-pane -p -t hw | sed -e 's/ *$//' \
+	    >"$tmp/screen-$1.txt"
+	# An empty capture: tmux did not start; never a golden file.
+	if ! [ -s "$tmp/screen-$1.txt" ]; then
+		echo "FAIL screen-$1: no screen" >&2
+		fail=$((fail + 1))
+	elif [ "$gold" -eq 1 ]; then
+		cp "$tmp/screen-$1.txt" "tests/golden/screen-$1.txt"
+	elif ! cmp -s "$tmp/screen-$1.txt" "tests/golden/screen-$1.txt"; then
+		echo "FAIL screen-$1:" >&2
+		diff -u "tests/golden/screen-$1.txt" "$tmp/screen-$1.txt" >&2
+		fail=$((fail + 1))
+	fi
+}
+
+# 1. The desktop at 80x24: the tree, a found device and its ports, the
+#    boot messages, the help, the blocks and a clean exit.
+start 80 24 en_US.UTF-8 -i -f desktop
+check desktop
+keys / a h c i 0 Enter
+check desktop-ahci0
+keys d
+check desktop-ahci0-messages
+keys d l j
+check desktop-sd0
+keys '?'
+check help
+keys x b
+check desktop-blocks
+keys b q
+check quit
+
+# 2. Runs open and close, and the cursor keys.
+start 80 24 en_US.UTF-8 -i -f desktop
+keys Down Down Down Right
+check run-open
+keys Left Left
+check run-parent
+keys End
+check end
+keys Home - Right
+check close-all
+# A name finds that device first: em0, not spdmem0, which holds "em0".
+keys / e m 0 Enter
+check find-name
+
+# 3. The laptop at 120x40: a disk that went away, devices attached after
+#    boot, USB details, and every row open.
+start 120 40 en_US.UTF-8 -i -f laptop
+check laptop
+keys / s d 2 Enter
+check laptop-sd2
+keys / u r e 0 Enter
+check laptop-ure0
+keys +
+check laptop-open
+keys n
+check laptop-next
+
+# 4. ASCII, in the C locale; a resize to a small window and back.
+start 80 24 C -i -f vm
+check ascii
+resize 50 10
+check small
+resize 100 30
+check resized
+
+# 5. Private values: the question, and no is the answer.
+start 80 24 en_US.UTF-8 -i -f pi4
+keys p
+check private-question
+keys n
+check private-no
+
+# 6. The verbose screen shows the virtual interfaces and other lines.
+start 80 24 en_US.UTF-8 -i -v -f vmd
+keys End
+check verbose-end
+
+# 7. The drivers tab: a driver, its manual, a link and back, a manual that
+#    is not there, a device in the tree, a found driver, no driver.
+start 100 30 en_US.UTF-8 -i -f desktop
+keys 3
+check drivers
+keys j
+check drivers-acpibtn
+keys Enter
+check manual
+keys Tab Tab
+check manual-section
+keys Tab Tab Enter
+check manual-link
+keys Escape
+check manual-back
+keys Tab Enter
+check manual-missing
+keys m t
+check drivers-tree
+keys 3 / a z a Enter
+check drivers-find
+keys End
+check drivers-none
+keys q
+
+# 8. The blocks tab: the selection moves down to the tile below, right,
+#    and into the tree; Home, and the manual of the selected device; a tab
+#    key closes the manual.
+start 120 36 en_US.UTF-8 -i -f desktop
+keys 2
+check blocks
+# The details in the blocks have no hint for d, which works in the tree.
+keys Right
+check blocks-memory
+keys Left j j
+check blocks-down
+keys l
+check blocks-right
+keys j Enter
+check blocks-tree
+keys 2 Home Right Right m
+check blocks-manual
+keys 1
+check blocks-tab
+keys q
+
+[ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
+if [ "$gold" -eq 1 ]; then
+	echo "test_screen: wrote $n golden screens"
+else
+	echo "test_screen: $n screens as expected"
+fi

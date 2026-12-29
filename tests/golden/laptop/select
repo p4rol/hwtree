@@ -1,0 +1,15 @@
+EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
+mainbus0 ─ pci0 ─ xhci0      Intel 600 Series xHCI
+└─ usb0                      USB revision 3.0
+   └─ uhub0                  Intel xHCI root hub
+      ├─ uvideo0             Chicony Integrated Camera                    port 6
+      │  └─ video0
+      ├─ ugen0               Intel AX201 Bluetooth                       port 10
+      ├─ umass0              SanDisk Ultra Fit                  port 1  detached
+      │  └─ scsibus4
+      │     └─ sd2           SanDisk Ultra Fit                             28.7G
+      ├─ uhidev0             Logitech USB Receiver   port 3  attached after boot
+      │  ├─ ums0 ─ wsmouse1  16 buttons, Z and W dir
+      │  └─ ukbd0 ─ wskbd1   8 variable keys, 6 key codes
+      └─ ure0                Realtek USB 10/100/1G/2.5G LAN  port 4  2500baseT …
+The message buffer has wrapped: devices attached after boot may be missing.

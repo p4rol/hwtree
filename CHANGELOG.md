@@ -1,0 +1,74 @@
+# Changes
+
+## 1.3.4 (2026-12-29)
+
+- Memory modules show the standard data rate: PC4-21300 is DDR4-2666, not
+  DDR4-2662, and PC3-10600 is DDR3-1333.
+- The desktop test snapshot describes made-up parts, and the README has a
+  Bugs section.
+
+## 1.3.3 (2026-12-29)
+
+- The details say where a device is in words: "Attached to pci1: device
+  0, function 0", not "at pci1 dev 0 function 0". The short words of the
+  kernel are in full (device, target, address), and a device with no
+  driver is "Found on" its parent.
+
+## 1.3.2 (2026-12-29)
+
+- The hint for `d` says what it does: "Press d to see what the kernel said
+  about ahci0 (8 lines)". It comes once for each row, after the details,
+  and it goes on the next line when the screen is narrow. The lines end
+  with "Press d to go back to the details of ahci0".
+
+## 1.3.1 (2026-12-29)
+
+- The tabs are in a new order: 1 Tree, 2 Blocks, 3 Drivers. The two
+  layouts of the devices are next to each other.
+- The details say what the keys do: "d shows its boot messages (3 lines)",
+  "Enter reads the manual". The hint for d shows only in the tree, where d
+  works. The boot messages end with "d shows the details again".
+
+## 1.3.0 (2026-12-29)
+
+- The tree on the screen has lines that join each device to its parent. A
+  mark at the end of each branch shows if the row is open or closed, and a
+  closed device gives the number of devices under it.
+- The highlight of the selected row covers its text, not the lines.
+- The blocks and the drivers (`-b`, `-d` and the Drivers tab) show only the
+  devices that are there now. A device that detached stays in the tree,
+  dim.
+
+## 1.2.0 (2026-12-29)
+
+- The screen has three tabs: Tree, Drivers and Blocks. The keys `1`, `2`
+  and `3` change the tab.
+- The Drivers tab lists the drivers, as `-d` prints them, with the
+  DESCRIPTION section of the manual of the selected driver.
+- `m` opens the manual of a driver on the screen. `Tab` and `Enter` go to
+  its sections and to the manuals that it names; `Esc` goes back.
+- In the Blocks tab, the arrow keys move between the devices, and `Enter`
+  shows the selected device in the tree.
+
+## 1.1.0 (2026-12-29)
+
+- `-d` prints the drivers: their devices, and the line of each driver's
+  section 4 manual that says what it is. A driver that has no manual of its
+  own points to the manual that describes it, as `apropos` finds it.
+- Snapshots hold a new file, `drivers`, with those lines. For an older
+  snapshot, hwtree reads the manuals of the machine it runs on.
+- The list (`-l`) has a column for the manual, and the screen shows the
+  line of the manual first.
+
+## 1.0.0 (2026-12-29)
+
+The first release.
+
+- The tree of the devices, from the boot messages and the message buffer,
+  with the devices that attached or detached after boot.
+- Facts from the other sources: sensors, network media, mounts, disk sizes,
+  and as root, PCI and USB IDs and link speeds.
+- Four views: the tree, the blocks (`-b`), the list (`-l`) and the screen
+  (`-i`).
+- Snapshots (`-S`, `-f`), and private values hidden unless `-p` is given.
+- The manual `hwtree(1)` and completions for the fish shell.

@@ -1,0 +1,10 @@
+/dev/sd1a	/	ffs
+/dev/sd1k	/home	ffs
+/dev/sd1d	/tmp	ffs
+/dev/sd1f	/usr	ffs
+/dev/sd1g	/usr/X11R6	ffs
+/dev/sd1h	/usr/local	ffs
+/dev/sd1j	/usr/obj	ffs
+/dev/sd1i	/usr/src	ffs
+/dev/sd1e	/var	ffs
+/dev/sd0c	/archive	ffs

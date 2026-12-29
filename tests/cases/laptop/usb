@@ -1,0 +1,5 @@
+usb0	1	8086:0000	super	0	0		uhub0	Intel	xHCI root hub
+usb0	2	04f2:b7b6	high	500	6		uvideo0	Chicony Electronics Co.,Ltd.	Integrated Camera
+usb0	3	8087:0026	full	100	10		ugen0	Intel	AX201 Bluetooth
+usb0	4	046d:c52b	full	98	3		uhidev0,uhidev1	Logitech	USB Receiver
+usb0	5	0bda:8156	super	256	4	(hidden)	ure0	Realtek	USB 10/100/1G/2.5G LAN

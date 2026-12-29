@@ -1,0 +1,144 @@
+# hwtree
+
+hwtree shows the hardware of an OpenBSD machine in a terminal. It shows
+each device under its parent, as the kernel attached them. Beside each
+device are the facts of the other sources: disk sizes, mount points,
+network media, temperatures and frequencies.
+
+hwtree has four views: a tree, blocks, a list and a full screen. It only
+reads, and it opens no network connection.
+
+```
+$ hwtree ahci0 em0
+EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+mainbus0 ─ pci0
+├─ ahci0 ─ scsibus1  Intel 100 Series AHCI
+│  ├─ sd0            EXAMPLE SSD 480G           port 0  447.1G  6.0 Gb/s  in use
+│  └─ sd1            EXAMPLE SSD 240G             port 4  223.6G  6.0 Gb/s  root
+└─ em0               Intel I219-V                  1000baseT full-duplex  active
+```
+
+![The screen of hwtree, with the SATA ports of ahci0](docs/screenshots/screen.svg)
+
+## Install
+
+On OpenBSD 8.0:
+
+1. Run `make`.
+2. Run `doas make install`.
+
+This installs `/usr/local/bin/hwtree`, the manual `hwtree(1)` and the
+completions for the fish shell.
+
+hwtree is tested on OpenBSD 8.0 (amd64). Its output for arm64 is checked
+with test snapshots only.
+
+## Use
+
+| Option | What it does |
+|--------|--------------|
+| `-b` | Prints the blocks: CPU, memory, storage, network, USB and the other devices. |
+| `-d` | Prints the drivers, with the line of each driver's manual that says what it is. |
+| `-f dir` | Reads the snapshot in `dir`, not the machine. |
+| `-i` | Opens the screen. |
+| `-l` | Prints a list of the devices, with a tab between the fields. |
+| `-p` | Shows the private values. |
+| `-S dir` | Saves a snapshot in `dir`. |
+| `-V` | Prints the version. |
+| `-v` | Shows more: each device on its own row, the virtual interfaces and the other boot messages. |
+
+Give the names of devices, such as `em0`, to see only those devices, their
+parents and their children.
+
+`-d` gives each driver with the line of its section 4 manual:
+
+```
+$ hwtree -d
+EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+DEVICES         DRIVER      WHAT IT IS (section 4 manual)
+acpi0           acpi        Advanced Configuration and Power Interface
+acpibtn0–1      acpibtn     ACPI button
+ahci0           ahci        Advanced Host Controller Interface for Serial ATA
+azalia0         azalia      generic High Definition Audio device
+inteldrm0       inteldrm    Direct Rendering Manager device  → drm(4)
+sd0–2           sd          SCSI disk driver
+…
+```
+
+Run hwtree as root to see the PCI vendor and product IDs and the speed of
+each PCI Express link. To see the USB IDs, run it as root or as a member of
+the group wheel.
+
+## The screen
+
+`hwtree -i` opens the screen. It has three tabs:
+
+- **Tree** shows the tree on the left and the selected device on the right.
+  A closed device gives the number of devices under it, as `acpi0 (79)`.
+- **Blocks** shows the blocks. The arrow keys move between the devices.
+- **Drivers** lists the drivers. The right side shows what the selected
+  driver is, its devices and the DESCRIPTION section of its manual.
+
+`m` opens the manual of the driver. The left side of a manual lists its
+sections and the manuals that it names. On the machine, the screen reads
+the changing sources again every 2 seconds: new devices are green.
+
+![The drivers tab](docs/screenshots/drivers.svg)
+
+| Key | What it does |
+|-----|--------------|
+| `1`, `2`, `3` | Shows the Tree, Blocks or Drivers tab. |
+| `Up`, `Down`, `k`, `j` | Moves one row. In a manual, scrolls one line. |
+| `PgUp`, `PgDn`, `Home`, `End` | Moves one page, or to the first or last row. |
+| `Right`, `l` | Opens the row, or moves to its first child. |
+| `Left`, `h` | Closes the row, or moves to its parent. |
+| `Enter`, `Space` | Opens or closes the row. On a driver, opens its manual. |
+| `+`, `-` | Opens all rows, or closes all rows. |
+| `b` | Shows the blocks, or the tree again. |
+| `d` | Shows what the kernel said about the device, or its details again. |
+| `m` | Opens the manual of the driver. In a manual, closes every manual. |
+| `t` | Shows the device in the tree. |
+| `Tab`, `Enter` | In a manual, selects the next section or manual, or goes to it. |
+| `Esc` | Goes back to the manual before, or to the tab. |
+| `/`, `n`, `N` | Finds a device or a driver, then the next match, or the match before. |
+| `p` | Shows the private values, after a question, or hides them again. |
+| `r` | Reads all sources again. |
+| `?` | Shows the keys. |
+| `q` | Quits. |
+
+## Private values
+
+Some values can identify the machine or tell where it is: network
+addresses, serial numbers, DUIDs, the position of a GPS sensor. hwtree
+shows `(hidden)` in their place, unless you give `-p`. The manual lists
+each kind.
+
+## Snapshots
+
+A snapshot is a folder that holds the sources of hwtree as text files.
+Use a snapshot to show the hardware of a machine to other people:
+
+1. Run `doas hwtree -S /tmp/pc` on the machine.
+2. Look at the files in `/tmp/pc`.
+3. Send the folder.
+4. On the other machine, run `hwtree -f pc`.
+
+Without `-p`, the snapshot holds no private values. With `-p`, it holds
+them, and a file named `PRIVATE` marks it.
+
+## Documents
+
+- The manual, `hwtree(1)`, gives each option, key and source.
+- [development.md](docs/development.md) tells how the code works and how
+  to test it.
+- [writing.md](docs/writing.md) gives the rules for the text people read.
+- [SECURITY.md](SECURITY.md) tells how to report a vulnerability.
+
+## Bugs
+
+Report bugs in [GitHub Issues](https://github.com/p4rol/hwtree/issues).
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
+
+## Licence
+
+ISC. See [LICENSE](LICENSE).

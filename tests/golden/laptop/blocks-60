@@ -1,0 +1,38 @@
+EXAMPLE Laptop 14 - i7-1260P - 4 CPUs - 15.8G - OpenBSD 8...
++ CPU -----------------------------------------------------+
+| 12th Gen Intel Core i7-1260P                             |
+| 4 CPUs, 4 online, SMT off                                |
+| 52 degC   0.80-2.10 GHz                                  |
+| cache L2 1MB, L3 18MB                                    |
++----------------------------------------------------------+
++ Memory  15.8G -------------------------------------------+
+| kernel sees 15.8G, user 15.8G                            |
++----------------------------------------------------------+
++ Storage -------------------------------------------------+
+| nvme0                                                    |
+|   sd0  476.9G  SAMSUNG MZVLB512                          |
+| softraid0                                                |
+|   sd1  476.9G  root  OPENBSD SR CRYPTO                   |
++----------------------------------------------------------+
++ Network -------------------------------------------------+
+| iwx0  Intel Wi-Fi 6 AX201                                |
+|       HE-MCS9  active                                    |
+| ure0  Realtek USB 10/100/1G/2.5G LAN                     |
+|       2500baseT full-duplex  active                      |
+| 3 virtual interfaces (-v)                                |
++----------------------------------------------------------+
++ USB -----------------------------------------------------+
+| xhci0  USB 3.0                                           |
+|   port 6  Chicony Electronics Co.,Ltd. Integrated Camera |
+|   port 10  Intel AX201 Bluetooth                         |
+|   port 3  Logitech USB Receiver                          |
+|   port 4  Realtek USB 10/100/1G/2.5G LAN                 |
++----------------------------------------------------------+
++ Other ---------------------------------------------------+
+| Graphics  Intel Iris Xe Graphics                         |
+| Audio     Realtek ALC257                                 |
+| TPM       2.0, INTC                                      |
+| Sensors   acpibat0, acpiac0, acpitz0 45 degC             |
+| ! 3 devices with no driver                               |
++----------------------------------------------------------+
+The message buffer has wrapped: devices attached after boot may be missing.

@@ -1,0 +1,15 @@
+hw.machine=amd64
+hw.model=Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz
+hw.ncpu=1
+hw.ncpufound=1
+hw.ncpuonline=1
+hw.smt=0
+hw.cpuspeed=2794
+hw.physmem=1056952320
+hw.usermem=1056940032
+hw.vendor=OpenBSD
+hw.product=VMM
+hw.disknames=sd0:(hidden)
+hw.ucomnames=
+kern.ostype=OpenBSD
+kern.osrelease=8.0

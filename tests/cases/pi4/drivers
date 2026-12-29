@@ -1,0 +1,31 @@
+agtimer	agtimer	ARM generic timer
+apm	apm	power management interface
+bcmaux	bcmaux	Broadcom BCM283x auxiliary peripherals
+bcmdmac	bcmdmac	Broadcom BCM238x DMA controller
+bcmdog	bcmdog	Broadcom BCM283x watchdog timer
+bcmgpio	bcmgpio	Broadcom BCM283x GPIO controller
+bcmmbox	bcmmbox	Broadcom BCM283x VideoCore Mailboxes
+bcmpcie	bcmpcie	Broadcom BCM2711 Host/PCIe bridge
+bcmtmon	bcmtmon	Broadcom BCM2711/BCM2712 temperature monitor
+brgphy	brgphy	Broadcom BCM54xx/BCM57xx 10/100/1Gb/2.5Gb Ethernet PHY
+bse	bse	Broadcom GENET 10/100/1Gb Ethernet device
+efi	efi	Unified Extensible Firmware Interface
+gpio	gpio	General Purpose Input/Output
+mainbus	mainbus	device tree root
+pci	pci	introduction to PCI bus support
+pluart	pluart	ARM PrimeCell PL011 UART
+ppb	ppb	PCI-PCI bridge
+psci	psci	Power State Coordination Interface
+rgephy	rgephy	Realtek 8169S/8110S/8211B/8211C 10/100/1Gb Ethernet PHY
+scsibus	scsi	SCSI system
+sd	sd	SCSI disk driver
+sdhc	sdhc	SD Host Controller
+sdmmc	sdmmc	SD bus
+simplefb	simplefb	simple frame buffer
+softraid	softraid	software RAID
+uhub	usb	introduction to Universal Serial Bus support
+ure	ure	Realtek RTL8152/RTL8153/RTL8156/RTL8157 10/100/1Gb/2.5Gb/5Gb \
+usb	usb	introduction to Universal Serial Bus support
+vscsi	vscsi	virtual SCSI controller
+wsdisplay	wsdisplay	generic display device support in wscons
+xhci	xhci	USB eXtensible Host Controller Interface

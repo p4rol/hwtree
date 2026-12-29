@@ -1,0 +1,62 @@
+EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
+DEVICES     DRIVER     WHAT IT IS (section 4 manual)
+acpi0       acpi       Advanced Configuration and Power Interface
+acpiac0     acpiac     ACPI AC adapter
+acpibat0    acpibat    ACPI control method battery
+acpibtn0–1  acpibtn    ACPI button
+acpicmos0   acpicmos   CMOS memory manager
+acpicpu0–3  acpicpu    ACPI processor power and performance state
+acpiec0     acpiec     ACPI embedded controller
+acpihpet0   acpihpet   ACPI high precision event timer
+acpimadt0   acpimadt   ACPI APIC configuration
+acpipci0    acpipci    ACPI PCI host bridge
+acpiprt0–2  acpiprt    ACPI PCI routing table configuration
+acpitimer0  acpitimer  ACPI power management timer
+acpitz0     acpitz     ACPI thermal zone
+acpivideo0  acpivideo  ACPI video
+acpivout0   acpivout   ACPI video output
+audio0      audio      device-independent audio driver layer
+azalia0     azalia     generic High Definition Audio device
+bios0       bios       a driver for PC Firmware, aka BIOS
+cpu0–3      cpu        Central Processing Unit
+drm0        drm        Direct Rendering Manager device
+efi0        efi        Unified Extensible Firmware Interface
+ichiic0     ichiic     Intel ICH SMBus controller
+iic0        iic        Inter IC (I2C) bus
+inteldrm0   inteldrm   Direct Rendering Manager device  → drm(4)
+ioapic0     ioapic     I/O Advanced Programmable Interrupt Controller
+isa0        isa        introduction to ISA bus support
+isadma0     isadma     introduction to ISA bus support  → isa(4)
+iwx0        iwx        Intel AX200/AX201/AX210/AX211 IEEE 802.11a/ac/ax/b/g/n wireless network devi…
+mainbus0    mainbus    device tree root
+mpath0      mpath      SCSI multipath
+nvme0       nvme       Non-Volatile Memory Host Controller Interface
+pchb0       pchb       PCI-Host Bridge
+pci0–1      pci        introduction to PCI bus support
+pcib0       pcib       PCI-ISA bridge
+pckbc0      pckbc      PC (ISA) keyboard controller driver
+pckbd0      pckbd      PC keyboard driver for wscons
+pcppi0      pcppi      PC (ISA) control and timer port driver
+pms0        pms        PS/2 auxiliary port mouse driver
+ppb0        ppb        PCI-PCI bridge
+scsibus0–3  scsibus    SCSI system  → scsi(4)
+sd0–1       sd         SCSI disk driver
+softraid0   softraid   software RAID
+spkr0       spkr       console speaker device driver  → speaker(4)
+tpm0        tpm        Trusted Platform Module device
+ugen0       ugen       USB generic device support
+uhidev0     uhidev     USB Human Interface Device support
+uhub0       uhub       introduction to Universal Serial Bus support  → usb(4)
+ukbd0       ukbd       USB keyboard support
+ums0        ums        USB HID mouse, touchscreen and digitiser devices
+ure0        ure        Realtek RTL8152/RTL8153/RTL8156/RTL8157 10/100/1Gb/2.5Gb/5Gb \
+usb0        usb        introduction to Universal Serial Bus support
+uvideo0     uvideo     USB video devices
+video0      video      device-independent video driver layer
+vmm0        vmm        virtual machine monitor
+vscsi0      vscsi      virtual SCSI controller
+wsdisplay0  wsdisplay  generic display device support in wscons
+wskbd0–1    wskbd      generic keyboard support in wscons
+wsmouse0–1  wsmouse    generic mouse support in wscons
+xhci0       xhci       USB eXtensible Host Controller Interface
+3 devices   ⚠ no driver  "INTC1055", "ACPI0010", "Intel 600 Series SPI"

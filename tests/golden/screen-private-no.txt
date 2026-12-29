@@ -1,0 +1,24 @@
+ hwtree  Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A7…
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ mainbus0 ───────────────────────────────────┐
+│▾ mainbus0                     ││ mainbus(4): device tree root                │
+│  ├─▸ cpu0–3  47 °C            ││ The root of the tree                        │
+│  ├── efi0                     ││                                             │
+│  ├── apm0                     ││ Press d to see what the kernel said about   │
+│  ├── psci0                    ││ mainbus0 (1 line)                           │
+│  ├── agtimer0                 ││                                             │
+│  ├─▾ simplebus0               ││                                             │
+│  │ ├── bcmintc0               ││                                             │
+│  │ ├── bcmdog0                ││                                             │
+│  │ ├── pluart0                ││                                             │
+│  │ ├── bcmmbox0               ││                                             │
+│  │ ├─▸ bcmgpio0 (2)           ││                                             │
+│  │ ├── bcmaux0                ││                                             │
+│  │ ├── bcmdmac0               ││                                             │
+│  │ ├─▸ bse0 (1)  1000baseT fu…││                                             │
+│  │ ├─▸ sdhc0 (3)              ││                                             │
+│  │ ├── bcmtmon0  47 °C        ││                                             │
+│  │ ├─▾ bcmpcie0 ─ pci0 ─ ppb0…││                                             │
+│  │ │ └─▸ xhci0 (5)            ││                                             │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

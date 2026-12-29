@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ em0 ────────────────────────────────────────┐
+│▾ mainbus0                     ││ em(4): Intel PRO/1000 10/100/1Gb Ethernet … │
+│  ├─▸ bios0 (80)               ││ Intel I219-V                                │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70…││ Attached to pci0: device 31, function 6     │
+│  ├── ioapic0                  ││ rev 0x31                                    │
+│  ├─▾ pci0                     ││ msi, address (hidden)                       │
+│  │ ├── pchb0                  ││ media 1000baseT full-duplex                 │
+│  │ ├─▸ inteldrm0 (2)          ││ status active                               │
+│  │ ├─▸ xhci0 (7)              ││                                             │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││ PCI IDs, class and link: run as root        │
+│  │ ├─▸ ppb0 ─ pci1 (1)        ││                                             │
+│  │ ├─▸ pcib0 ─ isa0 (6)       ││ Press d to see what the kernel said about   │
+│  │ ├── azalia0 ─ audio0       ││ em0 (1 line)                                │
+│  │ ├─▸ ichiic0 ─ iic0 (2)     ││                                             │
+│  │ ├── em0  1000baseT full-du…││                                             │
+│  │ └─▸ ⚠ 2 not configured     ││                                             │
+│  └── vmm0                     ││                                             │
+│  mpath0 ─ scsibus0            ││                                             │
+│  vscsi0 ─ scsibus2            ││                                             │
+│  softraid0 ─ scsibus3         ││                                             │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

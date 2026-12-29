@@ -1,0 +1,3 @@
+usb0	1	1106:0000	super	0	0		uhub0	VIA	xHCI root hub
+usb0	2	2109:3431	high	100	1		uhub1	VIA Labs, Inc.	USB2.0 Hub
+usb0	3	0bda:8153	super	288	3	(hidden)	ure0	Realtek	USB 10/100/1000 LAN

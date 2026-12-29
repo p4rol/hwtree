@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   [acpi(4)]
+┌ acpi(4) ───────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
+│▶ NAME              ││NAME                                                                        │
+│  SYNOPSIS          ││     acpi - Advanced Configuration and Power Interface                      │
+│  DESCRIPTION       ││                                                                            │
+│  SEE ALSO          ││SYNOPSIS                                                                    │
+│                    ││     acpi0 at bios?                                                         │
+│Devices             ││                                                                            │
+│  acpi0             ││DESCRIPTION                                                                 │
+│                    ││     The acpi driver reads the tables of the firmware and attaches the      │
+│See also            ││     devices that they name, such as buttons, batteries and thermal zones.  │
+│  acpibtn(4)        ││                                                                            │
+│                    ││     This page is a test page of hwtree(1): the real page comes with the    │
+│                    ││     system.                                                                │
+│                    ││                                                                            │
+│                    ││SEE ALSO                                                                    │
+│                    ││     acpibtn(4)                                                             │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+└────────────────────┘└────────────────────────────────────────────────────────────────────────────┘
+ j k scroll  Tab next  Enter go  Esc back  m close  ? help  q quit

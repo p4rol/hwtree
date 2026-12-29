@@ -1,0 +1,60 @@
+acpi	acpi	Advanced Configuration and Power Interface
+acpiac	acpiac	ACPI AC adapter
+acpibat	acpibat	ACPI control method battery
+acpibtn	acpibtn	ACPI button
+acpicmos	acpicmos	CMOS memory manager
+acpicpu	acpicpu	ACPI processor power and performance state
+acpiec	acpiec	ACPI embedded controller
+acpihpet	acpihpet	ACPI high precision event timer
+acpimadt	acpimadt	ACPI APIC configuration
+acpipci	acpipci	ACPI PCI host bridge
+acpiprt	acpiprt	ACPI PCI routing table configuration
+acpitimer	acpitimer	ACPI power management timer
+acpitz	acpitz	ACPI thermal zone
+acpivideo	acpivideo	ACPI video
+acpivout	acpivout	ACPI video output
+audio	audio	device-independent audio driver layer
+azalia	azalia	generic High Definition Audio device
+bios	bios	a driver for PC Firmware, aka BIOS
+cpu	cpu	Central Processing Unit
+drm	drm	Direct Rendering Manager device
+efi	efi	Unified Extensible Firmware Interface
+ichiic	ichiic	Intel ICH SMBus controller
+iic	iic	Inter IC (I2C) bus
+inteldrm	drm	Direct Rendering Manager device
+ioapic	ioapic	I/O Advanced Programmable Interrupt Controller
+isa	isa	introduction to ISA bus support
+isadma	isa	introduction to ISA bus support
+iwx	iwx	Intel AX200/AX201/AX210/AX211 IEEE 802.11a/ac/ax/b/g/n wireless network device
+mainbus	mainbus	device tree root
+mpath	mpath	SCSI multipath
+nvme	nvme	Non-Volatile Memory Host Controller Interface
+pchb	pchb	PCI-Host Bridge
+pci	pci	introduction to PCI bus support
+pcib	pcib	PCI-ISA bridge
+pckbc	pckbc	PC (ISA) keyboard controller driver
+pckbd	pckbd	PC keyboard driver for wscons
+pcppi	pcppi	PC (ISA) control and timer port driver
+pms	pms	PS/2 auxiliary port mouse driver
+ppb	ppb	PCI-PCI bridge
+scsibus	scsi	SCSI system
+sd	sd	SCSI disk driver
+softraid	softraid	software RAID
+spkr	speaker	console speaker device driver
+tpm	tpm	Trusted Platform Module device
+ugen	ugen	USB generic device support
+uhidev	uhidev	USB Human Interface Device support
+uhub	usb	introduction to Universal Serial Bus support
+ukbd	ukbd	USB keyboard support
+umass	umass	USB mass storage support
+ums	ums	USB HID mouse, touchscreen and digitiser devices
+ure	ure	Realtek RTL8152/RTL8153/RTL8156/RTL8157 10/100/1Gb/2.5Gb/5Gb \
+usb	usb	introduction to Universal Serial Bus support
+uvideo	uvideo	USB video devices
+video	video	device-independent video driver layer
+vmm	vmm	virtual machine monitor
+vscsi	vscsi	virtual SCSI controller
+wsdisplay	wsdisplay	generic display device support in wscons
+wskbd	wskbd	generic keyboard support in wscons
+wsmouse	wsmouse	generic mouse support in wscons
+xhci	xhci	USB eXtensible Host Controller Interface

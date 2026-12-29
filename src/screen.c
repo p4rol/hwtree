@@ -1,0 +1,2346 @@
+/*
+ * Copyright (c) 2026 p4rol
+ *
+ * Permission to use, copy, modify, and distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+/*
+ * The screen: three tabs (the tree, the drivers, the blocks) and the
+ * manuals of the drivers.
+ *
+ * pledge(2) kills the sysctl(2) calls that read the message buffer and
+ * the hw values, so a live screen reads them in a child process that
+ * unveil(2) limits to /var/run/dmesg.boot and /dev, read-only.  The
+ * screen itself runs with "stdio tty" only.  The child also runs man(1)
+ * for the manuals, which its unveil(2) allows.
+ */
+
+#include <sys/types.h>
+#include <sys/wait.h>
+
+#include <ctype.h>
+#include <curses.h>
+#include <err.h>
+#include <errno.h>
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "hwtree.h"
+
+#define REFRESH_MS	2000
+#define MAN		"/usr/bin/man"
+#define MSTACK		8	/* manuals open one over the other */
+#define MCACHE		16	/* manuals kept */
+
+/* The keys of the screen, as "?" shows them; the manual lists each one. */
+static const char *const help_text[] = {
+	"1, 2, 3: show the tree, the blocks, the drivers",
+	"Up, Down, k, j: move",
+	"PgUp, PgDn, Home, End: move a page, to the top, to the end",
+	"Right, l: open the row; on an open row, go to its first child",
+	"Left, h: close the row; on a closed row, go to its parent",
+	"Enter, Space: open or close the row",
+	"+, -: open all rows, close all rows",
+	"b: show the blocks, or the tree again",
+	"d: show what the kernel said about the device, or its details again",
+	"m: read the manual of the driver",
+	"t: show the device in the tree (drivers and blocks)",
+	"Tab, Enter: go to a section or a link of a manual",
+	"Esc: go back to the manual or the tab before",
+	"/, n, N: find a device or a driver, the next match, the match before",
+	"p: show or hide private values",
+	"r: read all sources again",
+	"?: show this help",
+	"q: quit",
+	NULL
+};
+
+enum openmode { OPEN_DEFAULT, OPEN_ALL, CLOSE_ALL };
+enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS };
+
+/* A manual on the screen: its text, and the place in it. */
+struct mpage {
+	char	*page, *sec;
+	size_t	 top, sel;
+};
+
+struct mcache {
+	char	*key;		/* sec/page/width */
+	struct lines text;
+	int	 ok;
+};
+
+struct ui {
+	struct snap	*raw;		/* the sources as read: not hidden */
+	struct model	*m;
+	struct rows	 rows;
+	struct lines	 opened, closed, first;
+	enum openmode	 mode;
+	size_t		 sel, top;
+	enum tab	 tab;
+	int		 msgs, priv, verbose, live, colour, reader;
+	int		 btop, dtop;
+	int		 dwidth;	/* of the details in the tree */
+	/* The drivers tab */
+	struct drvrow	*drv;
+	size_t		 ndrv, dsel, dlist;
+	struct lines	 nd;
+	struct node	**ndn;
+	/* The blocks tab: the selected tile and the device of its line */
+	size_t		 bt, bl;
+	char		*bname;
+	/* Manuals */
+	struct mpage	 mstack[MSTACK];
+	int		 mdepth;
+	struct mcache	 cache[MCACHE];
+	size_t		 cnext;
+	char		*find;
+	char		 msg[256];
+	int		 req, resp;	/* pipes to the reader child */
+	pid_t		 child;
+};
+
+static void	rebuild_drivers(struct ui *);
+
+/* The reader child */
+
+static int
+write_all(int fd, const void *p, size_t n)
+{
+	const char *c = p;
+	ssize_t w;
+
+	while (n > 0) {
+		if ((w = write(fd, c, n)) == -1) {
+			if (errno == EINTR)
+				continue;
+			return -1;
+		}
+		c += w;
+		n -= w;
+	}
+	return 0;
+}
+
+static int
+read_all(int fd, void *p, size_t n)
+{
+	char *c = p;
+	ssize_t r;
+
+	while (n > 0) {
+		if ((r = read(fd, c, n)) == -1) {
+			if (errno == EINTR)
+				continue;
+			return -1;
+		}
+		if (r == 0)
+			return -1;
+		c += r;
+		n -= r;
+	}
+	return 0;
+}
+
+static int
+is_light(int i)
+{
+	return i == SRC_DMESG || i == SRC_SENSORS || i == SRC_NET ||
+	    i == SRC_MOUNTS;
+}
+
+/* A name of a manual or an architecture: letters, digits, _ . + -. */
+static int
+safe_word(const char *s, size_t max)
+{
+	size_t n = strlen(s), i;
+
+	if (n == 0 || n > max || s[0] == '-' || s[0] == '.')
+		return 0;
+	for (i = 0; i < n; i++)
+		if (!isalnum((unsigned char)s[i]) && strchr("_.+-", s[i]) == NULL)
+			return 0;
+	return 1;
+}
+
+static int
+read_word(int fd, char *s, size_t size)
+{
+	int32_t n;
+
+	if (read_all(fd, &n, sizeof(n)) == -1 || n < 0 || (size_t)n >= size ||
+	    read_all(fd, s, n) == -1)
+		return -1;
+	s[n] = '\0';
+	return 0;
+}
+
+/*
+ * The text of a manual, as "man -c -T ascii" prints it, without the
+ * overstrike of bold and underline.  man(1) runs in a new process: exec
+ * clears unveil(2), and man finds the page as apropos(1) would.  NULL if
+ * there is no such manual.
+ */
+static char *
+run_man(int width, const char *arch, const char *sec, const char *page)
+{
+	struct buf b = { 0 }, out = { 0 };
+	char chunk[8192], w[32];
+	const char *argv[12];
+	ssize_t n;
+	size_t i;
+	pid_t pid;
+	int p[2], status, k = 0;
+
+	if (!safe_word(page, 64) || !safe_word(sec, 8) ||
+	    (*arch && !safe_word(arch, 16)) || pipe(p) == -1)
+		return NULL;
+	snprintf(w, sizeof(w), "width=%d", width < 20 ? 20 : width);
+	argv[k++] = "man";
+	argv[k++] = "-c";
+	argv[k++] = "-T";
+	argv[k++] = "ascii";
+	argv[k++] = "-O";
+	argv[k++] = w;
+	if (*arch) {
+		argv[k++] = "-S";
+		argv[k++] = arch;
+	}
+	argv[k++] = sec;
+	argv[k++] = page;
+	argv[k] = NULL;
+	switch (pid = fork()) {
+	case -1:
+		close(p[0]);
+		close(p[1]);
+		return NULL;
+	case 0:
+		dup2(p[1], STDOUT_FILENO);
+		dup2(p[1], STDERR_FILENO);
+		close(p[0]);
+		close(p[1]);
+		{
+			char *av[12];	/* execv(2) wants them writable */
+			int j;
+
+			for (j = 0; j <= k; j++)
+				av[j] = argv[j] ? xstrdup(argv[j]) : NULL;
+			execv(MAN, av);
+		}
+		_exit(127);
+	default:
+		break;
+	}
+	close(p[1]);
+	while ((n = read(p[0], chunk, sizeof(chunk))) > 0 ||
+	    (n == -1 && errno == EINTR))
+		if (n > 0)
+			buf_addn(&b, chunk, n);
+	close(p[0]);
+	while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
+		;
+	if (b.s == NULL || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+		free(b.s);
+		return NULL;
+	}
+	/* "X\bX" is bold and "_\bX" underlined: keep X. */
+	buf_add(&out, "");
+	for (i = 0; i < b.len; i++) {
+		if (i + 1 < b.len && b.s[i + 1] == '\b') {
+			i++;	/* and the loop steps over the backspace */
+			continue;
+		}
+		buf_addn(&out, &b.s[i], 1);
+	}
+	free(b.s);
+	return buf_take(&out);
+}
+
+/*
+ * 'f' reads every source, 'l' only those that change while we look.  The
+ * drivers source comes from the sources read so far and the manuals, whose
+ * index manual.c keeps, so it is cheap to make again.
+ */
+static void __dead
+reader(int req, int resp)
+{
+	struct live how = { 0, 1, 1 };
+	struct snap own;
+	char cmd;
+	int i;
+	int32_t len;
+
+	memset(&own, 0, sizeof(own));
+	how.pci = geteuid() == 0;
+	if (unveil("/var/run/dmesg.boot", "r") == -1 ||
+	    unveil("/dev", "r") == -1 ||
+	    (unveil(MAN4DIR, "r") == -1 && errno != ENOENT) ||
+	    (unveil(MAN, "x") == -1 && errno != ENOENT) ||
+	    unveil(NULL, NULL) == -1)
+		_exit(1);
+	while (read_all(req, &cmd, 1) == 0) {
+		if (cmd == 'm') {	/* a manual: width, arch, sec, page */
+			char arch[32], sec[16], page[128], *t;
+			int32_t width;
+
+			if (read_all(req, &width, sizeof(width)) == -1 ||
+			    read_word(req, arch, sizeof(arch)) == -1 ||
+			    read_word(req, sec, sizeof(sec)) == -1 ||
+			    read_word(req, page, sizeof(page)) == -1)
+				_exit(1);
+			t = run_man(width, arch, sec, page);
+			len = t ? (int32_t)strlen(t) : -1;
+			if (write_all(resp, &len, sizeof(len)) == -1 ||
+			    (t && write_all(resp, t, len) == -1))
+				_exit(1);
+			free(t);
+			continue;
+		}
+		for (i = 0; i < NSRC; i++) {
+			char *t;
+
+			if (i == SRC_DRIVERS)
+				t = drivers_text(&own);
+			else if (cmd == 'l' && !is_light(i)) {
+				len = -2;	/* unchanged */
+				if (write_all(resp, &len, sizeof(len)) == -1)
+					_exit(1);
+				continue;
+			} else if ((i == SRC_PCI && !how.pci) ||
+			    (i == SRC_USB && !how.usb))
+				t = NULL;
+			else
+				t = live_source(i);
+			free(own.text[i]);
+			own.text[i] = t ? xstrdup(t) : NULL;
+			len = t ? (int32_t)strlen(t) : -1;
+			if (write_all(resp, &len, sizeof(len)) == -1 ||
+			    (t && write_all(resp, t, len) == -1))
+				_exit(1);
+			free(t);
+		}
+	}
+	_exit(0);
+}
+
+static int
+ask_reader(struct ui *u, char cmd)
+{
+	int32_t len;
+	int i;
+
+	if (write_all(u->req, &cmd, 1) == -1)
+		return -1;
+	for (i = 0; i < NSRC; i++) {
+		if (read_all(u->resp, &len, sizeof(len)) == -1)
+			return -1;
+		if (len == -2)
+			continue;
+		free(u->raw->text[i]);
+		u->raw->text[i] = NULL;
+		if (len < 0)
+			continue;
+		if (len > 64 * 1024 * 1024)
+			return -1;
+		u->raw->text[i] = xmalloc(len + 1);
+		if (read_all(u->resp, u->raw->text[i], len) == -1)
+			return -1;
+		u->raw->text[i][len] = '\0';
+	}
+	return 0;
+}
+
+static int
+send_word(int fd, const char *s)
+{
+	int32_t n = strlen(s);
+
+	return write_all(fd, &n, sizeof(n)) == -1 || write_all(fd, s, n) == -1 ?
+	    -1 : 0;
+}
+
+/* The text of a manual from the reader child, or NULL. */
+static char *
+ask_man(struct ui *u, int width, const char *sec, const char *page)
+{
+	const char *arch = u->m->machine ? u->m->machine : "";
+	int32_t w = width, len;
+	char *t;
+
+	if (!u->reader)
+		return NULL;
+	if (write_all(u->req, "m", 1) == -1 ||
+	    write_all(u->req, &w, sizeof(w)) == -1 || send_word(u->req, arch) ||
+	    send_word(u->req, sec) || send_word(u->req, page) ||
+	    read_all(u->resp, &len, sizeof(len)) == -1) {
+		u->reader = 0;
+		return NULL;
+	}
+	if (len < 0)
+		return NULL;
+	if (len > 16 * 1024 * 1024) {
+		u->reader = 0;
+		return NULL;
+	}
+	t = xmalloc(len + 1);
+	if (read_all(u->resp, t, len) == -1) {
+		free(t);
+		u->reader = 0;
+		return NULL;
+	}
+	t[len] = '\0';
+	return t;
+}
+
+/*
+ * A manual at a width, from the cache or the reader child: its lines from
+ * NAME to the end, without the line of the title and the last line.
+ */
+static struct mcache *
+manual(struct ui *u, int width, const char *sec, const char *page)
+{
+	struct mcache *c;
+	struct lines all = { 0 };
+	char *key, *t;
+	size_t i, first = 0, last;
+
+	key = xasprintf("%s/%s/%d", sec, page, width);
+	for (i = 0; i < MCACHE; i++)
+		if (u->cache[i].key != NULL && strcmp(u->cache[i].key, key) == 0) {
+			free(key);
+			return &u->cache[i];
+		}
+	c = &u->cache[u->cnext];
+	u->cnext = (u->cnext + 1) % MCACHE;
+	free(c->key);
+	lines_free(&c->text);
+	c->key = key;
+	c->ok = 0;
+	if ((t = ask_man(u, width, sec, page)) == NULL)
+		return c;
+	lines_split(&all, t);
+	free(t);
+	for (i = 0; i < all.n; i++)
+		if (man_heading(all.v[i])) {
+			first = i;
+			break;
+		}
+	last = all.n;
+	while (last > first && *all.v[last - 1] == '\0')
+		last--;
+	if (last > first && all.v[last - 1][0] != ' ' && !man_heading(all.v[last - 1]))
+		last--;
+	for (i = first; i < last; i++)
+		lines_add(&c->text, xstrdup(all.v[i]));
+	lines_free(&all);
+	c->ok = c->text.n > 0;
+	return c;
+}
+
+static int
+start_reader(struct ui *u)
+{
+	int a[2], b[2];
+
+	if (pipe(a) == -1 || pipe(b) == -1)
+		return -1;
+	switch (u->child = fork()) {
+	case -1:
+		return -1;
+	case 0:
+		close(a[1]);
+		close(b[0]);
+		reader(a[0], b[1]);
+	default:
+		break;
+	}
+	close(a[0]);
+	close(b[1]);
+	u->req = a[1];
+	u->resp = b[0];
+	return 0;
+}
+
+/* Open rows */
+
+static int
+in_lines(const struct lines *l, const char *s)
+{
+	size_t i;
+
+	for (i = 0; i < l->n; i++)
+		if (strcmp(l->v[i], s) == 0)
+			return 1;
+	return 0;
+}
+
+static void
+drop_line(struct lines *l, const char *s)
+{
+	size_t i;
+
+	for (i = 0; i < l->n; i++)
+		if (strcmp(l->v[i], s) == 0) {
+			free(l->v[i]);
+			l->v[i] = l->v[--l->n];
+			return;
+		}
+}
+
+static int
+node_depth(const struct node *n)
+{
+	int d = 0;
+
+	for (; n->parent != NULL; n = n->parent)
+		d++;
+	return d;
+}
+
+static int
+default_open(struct ui *u, const char *key)
+{
+	struct node *n;
+
+	if (starts(key, "t:"))
+		return 1;
+	if (strchr(key, ':') != NULL)
+		return 0;		/* runs and groups start folded */
+	if ((n = model_find(u->m, key)) == NULL)
+		return 0;
+	return node_depth(n) < 2 || n->cls == CL_BUS;
+}
+
+static int
+ui_isopen(const char *key, void *arg)
+{
+	struct ui *u = arg;
+
+	if (in_lines(&u->closed, key))
+		return 0;
+	if (in_lines(&u->opened, key))
+		return 1;
+	if (u->mode == OPEN_ALL)
+		return 1;
+	if (u->mode == CLOSE_ALL)
+		return 0;
+	return default_open(u, key);
+}
+
+static void
+set_open(struct ui *u, const char *key, int open)
+{
+	drop_line(&u->opened, key);
+	drop_line(&u->closed, key);
+	lines_add(open ? &u->opened : &u->closed, xstrdup(key));
+}
+
+static void
+rebuild_rows(struct ui *u)
+{
+	struct rowopts o = { u->verbose, 0, ui_isopen, u };
+	char *key = NULL;
+	size_t i;
+
+	if (u->rows.n > 0 && u->sel < u->rows.n)
+		key = xstrdup(u->rows.v[u->sel].key);
+	rows_free(&u->rows);
+	rows_build(&u->rows, u->m, &o);
+	/* Keep the selected row; when it went, keep its place. */
+	if (key != NULL) {
+		for (i = 0; i < u->rows.n; i++)
+			if (strcmp(u->rows.v[i].key, key) == 0) {
+				u->sel = i;
+				break;
+			}
+		free(key);
+	}
+	if (u->sel >= u->rows.n)
+		u->sel = u->rows.n > 0 ? u->rows.n - 1 : 0;
+}
+
+static void
+rebuild_model(struct ui *u)
+{
+	struct snap *s = snap_copy(u->raw);
+	struct model *old = u->m;
+	size_t i;
+
+	if (!u->priv)
+		hide_snap(s);
+	u->m = model_build(s);
+	snap_free(s);
+	if (u->first.n == 0)
+		for (i = 0; i < u->m->nnodes; i++) {
+			if (u->m->nodes[i]->name != NULL)
+				lines_add(&u->first, xstrdup(u->m->nodes[i]->name));
+		}
+	else
+		for (i = 0; i < u->m->nnodes; i++) {
+			struct node *n = u->m->nodes[i];
+
+			if (n->name != NULL && !in_lines(&u->first, n->name))
+				n->isnew = 1;
+		}
+	rebuild_rows(u);
+	rebuild_drivers(u);
+	model_free(old);
+}
+
+/* Drawing */
+
+static void
+put_at(int y, int x, const char *s, size_t width, int attr)
+{
+	char *c;
+	size_t w;
+
+	if (width == 0)
+		return;
+	c = u8cut(s, width, G->more);
+	w = u8width(c);
+	attron(attr);
+	mvaddstr(y, x, c);
+	while (w++ < width)
+		addch(' ');
+	attroff(attr);
+	free(c);
+}
+
+static void
+box_at(int y, int x, int h, int w, const char *title)
+{
+	struct buf b = { 0 };
+	int i;
+	char *t;
+
+	t = u8cut(title, w > 6 ? w - 6 : 0, G->more);
+	buf_printf(&b, "%s %s ", G->tl, t);
+	for (i = u8width(t) + 4; i < w; i++)
+		buf_add(&b, G->h);
+	buf_add(&b, G->tr);
+	mvaddstr(y, x, b.s);
+	free(b.s);
+	free(t);
+	for (i = 1; i < h - 1; i++) {
+		mvaddstr(y + i, x, G->v);
+		mvaddstr(y + i, x + w - 1, G->v);
+	}
+	memset(&b, 0, sizeof(b));
+	buf_add(&b, G->bl);
+	for (i = 2; i < w; i++)
+		buf_add(&b, G->h);
+	buf_add(&b, G->br);
+	mvaddstr(y + h - 1, x, b.s);
+	free(b.s);
+}
+
+static void
+detail_node(struct ui *u, struct lines *l, struct node *n)
+{
+	struct model *m = u->m;
+	const struct mdrv *man;
+	char *s;
+	size_t i;
+
+	if ((man = model_manual(m, n->driver)) != NULL)
+		lines_add(l, xasprintf("%s(4): %s", man->page, man->desc));
+	s = node_summary(m, n);
+	if (s != NULL && *s)
+		lines_add(l, s);
+	else
+		free(s);
+	if ((s = node_place(n)) != NULL)
+		lines_add(l, s);
+	if (n->post != NULL)
+		lines_add(l, xstrdup(n->post));
+	if (n->detail != NULL && n->desc != NULL)
+		lines_add(l, xstrdup(n->detail));
+	if (n->state != ST_ATTACHED)
+		lines_add(l, xasprintf("state: %s", state_name[n->state]));
+	if (n->isnew)
+		lines_add(l, xstrdup("new since the screen started"));
+	if (n->bytes >= 0) {
+		s = fmt_size(n->bytes);
+		lines_add(l, xasprintf("size %s%s", s, n->root ? ", root" : ""));
+		free(s);
+	}
+	if (n->link != NULL)
+		lines_add(l, xasprintf("link %s", n->link));
+	for (i = 0; i < n->mounts.n; i++)
+		lines_add(l, xstrdup(n->mounts.v[i]));
+	if (n->isif) {
+		lines_add(l, xasprintf("media %s", n->media ? n->media : "none"));
+		if (n->status)
+			lines_add(l, xasprintf("status %s", n->status));
+	}
+	/* SATA ports of a controller and their disks. */
+	if (n->driver != NULL && strcmp(n->driver, "ahci") == 0) {
+		lines_add(l, xstrdup(""));
+		lines_add(l, xstrdup("port  link       device"));
+		for (i = 0; i < n->more.n; i++) {
+			const char *t = n->more.v[i];
+			int port = -1;
+			char link[32] = "";
+			size_t k;
+
+			if (sscanf(t, "port %d: %31[^,]", &port, link) == 2) {
+				char *g = strstr(link, "Gb/s");
+
+				if (g != NULL)
+					snprintf(g, sizeof(link) - (g - link), " Gb/s");
+			} else if (sscanf(t, "PHY offline on port %d", &port) == 1)
+				strlcpy(link, "offline", sizeof(link));
+			else
+				continue;
+			s = NULL;
+			for (k = 0; k < m->nnodes; k++) {
+				struct node *d = m->nodes[k];
+
+				if (d->port == port && d->parent && d->parent->parent ==
+				    n && d->name) {
+					char *sz = fmt_size(d->bytes);
+
+					s = xasprintf("%s  %s%s", d->name, sz,
+					    d->root ? "  root" : "");
+					free(sz);
+					break;
+				}
+			}
+			lines_add(l, xasprintf("%-4d  %-9s  %s", port, link,
+			    s ? s : ""));
+			free(s);
+		}
+	}
+	if (n->nsens > 0) {
+		lines_add(l, xstrdup(""));
+		for (i = 0; i < n->nsens; i++) {
+			struct sval *v = n->sens[i];
+			char *val = NULL;
+			int bad = v->status && strcmp(v->status, "OK") != 0;
+
+			if (v->has_num && strcmp(v->type, "temp") == 0)
+				val = fmt_temp(v->num);
+			else if (v->has_num && strcmp(v->type, "frequency") == 0)
+				val = fmt_ghz(v->num);
+			lines_add(l, xasprintf("%s%d  %s%s%s%s%s%s", v->type,
+			    v->index, val ? val : v->value, v->desc ? "  " : "",
+			    v->desc ? v->desc : "", bad ? "  " : "",
+			    bad ? v->status : "", bad ? G->warn : ""));
+			free(val);
+		}
+	}
+	if (n->usb != NULL) {
+		lines_add(l, xstrdup(""));
+		lines_add(l, xasprintf("USB %04x:%04x, %s, %d mA", n->usb->vendor,
+		    n->usb->product, speed_name(n->usb->speed), n->usb->power));
+		if (*n->usb->serial)
+			lines_add(l, xasprintf("serial %s", n->usb->serial));
+	} else if (n->parent && n->parent->driver &&
+	    strcmp(n->parent->driver, "uhub") == 0 && !m->have[SRC_USB]) {
+		lines_add(l, xstrdup(""));
+		lines_add(l, xstrdup("USB IDs and speed: run as root"));
+	}
+	if (n->pci != NULL) {
+		lines_add(l, xstrdup(""));
+		lines_add(l, xasprintf("PCI %04x:%04x, class %02x/%02x, rev %02x",
+		    n->pci->vendor, n->pci->product, n->pci->class,
+		    n->pci->subclass, n->pci->rev));
+		if (n->pci->maxwidth > 0)
+			lines_add(l, xasprintf("PCIe link gen%d x%d, can do gen%d x%d",
+			    n->pci->gen, n->pci->width, n->pci->maxgen,
+			    n->pci->maxwidth));
+	} else if (n->parent && n->parent->pcibus >= 0 && !m->have[SRC_PCI]) {
+		lines_add(l, xstrdup(""));
+		lines_add(l, xstrdup("PCI IDs, class and link: run as root"));
+	}
+}
+
+static char *
+row_title(const struct row *r)
+{
+	if (r->kind == R_OTHER)
+		return xstrdup("Line");
+	if (r->kind == R_NODRIVER && r->nnodes == 1)
+		return xasprintf("\"%s\"", r->nodes[0]->desc ? r->nodes[0]->desc : "");
+	return xstrdup(r->label);
+}
+
+/*
+ * Adds text in lines of at most width columns, split at the blanks.  A tab
+ * is a blank that does not split: "(8\tlines)".
+ */
+static void
+add_wrapped(struct lines *l, const char *text, int width)
+{
+	struct buf b = { 0 };
+	const char *s = text;
+
+	while (*s) {
+		size_t n = strcspn(s, " "), i;
+		char *w = xstrndup(s, n);
+
+		for (i = 0; i < n; i++)
+			if (w[i] == '\t')
+				w[i] = ' ';
+
+		if (b.len > 0 && (int)(u8width(b.s) + 1 + u8width(w)) > width) {
+			lines_add(l, buf_take(&b));
+			memset(&b, 0, sizeof(b));
+		}
+		buf_printf(&b, "%s%s", b.len > 0 ? " " : "", w);
+		free(w);
+		s += n;
+		while (*s == ' ')
+			s++;
+	}
+	if (b.len > 0)
+		lines_add(l, buf_take(&b));
+}
+
+/* What the hints call a row: "ahci0", "cpu0–3", "these devices". */
+static char *
+row_name(const struct row *r)
+{
+	if (r->nnodes == 1)
+		return r->nodes[0]->name ? xstrdup(r->nodes[0]->name) :
+		    xasprintf("\"%s\"", r->nodes[0]->desc ? r->nodes[0]->desc : "?");
+	if (r->kind == R_NODRIVER)
+		return xstrdup("these devices");
+	if (r->nnodes == 0)
+		return xstrdup("this row");
+	return xstrdup(r->label);
+}
+
+static void
+row_details(struct ui *u, const struct row *r, struct lines *l)
+{
+	size_t i, nraw = 0;
+	char *name = row_name(r), *t, *c;
+
+	for (c = name; *c; c++)	/* the name stays on one line */
+		if (*c == ' ')
+			*c = '\t';
+
+	for (i = 0; i < r->nnodes; i++)
+		nraw += r->nodes[i]->raw.n;
+	if (u->msgs) {
+		for (i = 0; i < r->nnodes; i++) {
+			size_t k;
+
+			for (k = 0; k < r->nodes[i]->raw.n; k++)
+				lines_add(l, xstrdup(r->nodes[i]->raw.v[k]));
+		}
+		if (l->n == 0) {
+			t = xasprintf("The kernel said nothing about %s.", name);
+			add_wrapped(l, t, u->dwidth);
+			free(t);
+		}
+		lines_add(l, xstrdup(""));
+		t = xasprintf("Press d to go back to the details of %s", name);
+		add_wrapped(l, t, u->dwidth);
+		free(t);
+		free(name);
+		return;
+	}
+	switch (r->kind) {
+	case R_NODE:
+		for (i = 0; i < r->nnodes; i++) {
+			if (r->nnodes > 1) {
+				if (i > 0)
+					lines_add(l, xstrdup(""));
+				lines_add(l, xstrdup(r->nodes[i]->name));
+			}
+			detail_node(u, l, r->nodes[i]);
+		}
+		break;
+	case R_RUN:
+	case R_NODRIVER:
+		if (r->kind == R_NODRIVER && r->nnodes == 1) {
+			detail_node(u, l, r->nodes[0]);
+			break;
+		}
+		lines_add(l, xasprintf("%zu devices; Right or Enter opens the row",
+		    r->nnodes));
+		lines_add(l, xstrdup(""));
+		for (i = 0; i < r->nnodes; i++) {
+			char *s = node_summary(u->m, r->nodes[i]);
+
+			lines_add(l, xasprintf("%s  %s", node_label(r->nodes[i]),
+			    s ? s : ""));
+			free(s);
+		}
+		break;
+	default:
+		if (r->kind == R_OTHER) {
+			lines_add(l, xstrdup(r->label));
+			lines_add(l, xstrdup(""));
+			lines_add(l, xstrdup("A boot message that names no device."));
+		}
+		if (r->summary)
+			lines_add(l, xstrdup(r->summary));
+		if (r->facts)
+			lines_add(l, xstrdup(r->facts));
+		if (r->kind == R_TITLE && strcmp(r->key, "t:loose") == 0)
+			lines_add(l, xstrdup("Devices in hw.sensors that no attach "
+			    "line names."));
+		break;
+	}
+	/* The lines of the message buffer that name the devices of the row. */
+	if (nraw > 0) {
+		lines_add(l, xstrdup(""));
+		t = xasprintf("Press d to see what the kernel said about %s "
+		    "(%zu\tline%s)", name, nraw, nraw == 1 ? "" : "s");
+		add_wrapped(l, t, u->dwidth);
+		free(t);
+	}
+	free(name);
+}
+
+/* An open row shows its children; a run or a group never stays open. */
+static int
+row_isopen(struct ui *u, const struct row *r)
+{
+	return r->haskids && ui_isopen(r->key, u) && r->kind != R_RUN &&
+	    !(r->kind == R_NODRIVER && r->nnodes > 1);
+}
+
+/* The devices under a device, at every depth. */
+static size_t
+descendants(const struct node *n)
+{
+	const struct node *c;
+	size_t k = 0;
+
+	for (c = n->child; c != NULL; c = c->next)
+		k += 1 + descendants(c);
+	return k;
+}
+
+/*
+ * The lines of the tree on the left of each row, and its mark: open,
+ * closed or nothing to open.  From the last row up, more[d] says that a
+ * row of the same parent follows at depth d.
+ */
+static char **
+tree_prefixes(struct ui *u)
+{
+	size_t n = u->rows.n, i;
+	int maxd = 0, d, k, *more;
+	char **pre = xcalloc(n > 0 ? n : 1, sizeof(*pre));
+
+	for (i = 0; i < n; i++)
+		if (u->rows.v[i].depth > maxd)
+			maxd = u->rows.v[i].depth;
+	more = xcalloc(maxd + 1, sizeof(*more));
+	for (i = n; i-- > 0; ) {
+		struct row *r = &u->rows.v[i];
+		struct buf b = { 0 };
+
+		d = r->depth;
+		buf_add(&b, "");
+		if (d > 0) {
+			buf_add(&b, "  ");
+			for (k = 1; k < d; k++)
+				buf_add(&b, more[k] ? G->sbar : "  ");
+			buf_add(&b, more[d] ? G->sbranch : G->slast);
+		}
+		buf_add(&b, !r->haskids ? (d > 0 ? G->sleaf : G->leaf) :
+		    row_isopen(u, r) ? G->open : G->closed);
+		pre[i] = buf_take(&b);
+		more[d] = 1;
+		for (k = d + 1; k <= maxd; k++)
+			more[k] = 0;
+	}
+	free(more);
+	return pre;
+}
+
+static void
+draw_tree(struct ui *u, int y0, int h)
+{
+	int lw = COLS * 42 / 100, rw, i, pw;
+	struct lines det = { 0 };
+	char *title, **pre;
+	size_t j;
+
+	if (lw < 30)
+		lw = 30;
+	rw = COLS - lw;
+	box_at(y0, 0, h, lw, "Devices");
+	pre = tree_prefixes(u);
+	if (u->sel < u->top)
+		u->top = u->sel;
+	if (u->sel >= u->top + (size_t)(h - 2))
+		u->top = u->sel - (h - 3);
+	for (i = 0; i < h - 2; i++) {
+		struct row *r;
+		struct buf b = { 0 };
+		int attr = 0;
+
+		j = u->top + i;
+		if (j >= u->rows.n) {
+			put_at(y0 + 1 + i, 1, "", lw - 2, 0);
+			continue;
+		}
+		r = &u->rows.v[j];
+		buf_add(&b, r->label);
+		/* A closed device says how many devices it hides. */
+		if (r->kind == R_NODE && r->haskids && !row_isopen(u, r) &&
+		    r->last != NULL)
+			buf_printf(&b, " (%zu)", descendants(r->last));
+		if (r->facts != NULL) {
+			buf_add(&b, "  ");
+			buf_add(&b, r->facts);
+		}
+		if (j == u->sel)
+			attr = A_REVERSE;
+		else if (r->warn && u->colour)
+			attr = COLOR_PAIR(1);
+		else if (r->nnodes > 0 && r->nodes[0]->state == ST_DETACHED)
+			attr = A_DIM;
+		else if (r->nnodes > 0 && r->nodes[0]->isnew && u->colour)
+			attr = COLOR_PAIR(2);
+		/* The lines stay plain; the highlight is on the row's text. */
+		pw = u8width(pre[j]);
+		if (pw > lw - 2)
+			pw = lw - 2;
+		put_at(y0 + 1 + i, 1, pre[j], pw, 0);
+		put_at(y0 + 1 + i, 1 + pw, b.s, lw - 2 - pw, attr);
+		free(b.s);
+	}
+	for (j = 0; j < u->rows.n; j++)
+		free(pre[j]);
+	free(pre);
+	if (u->rows.n == 0)
+		return;
+	u->dwidth = rw - 4;
+	row_details(u, &u->rows.v[u->sel], &det);
+	title = row_title(&u->rows.v[u->sel]);
+	box_at(y0, lw, h, rw, title);
+	free(title);
+	if (u->dtop > 0 && (size_t)u->dtop >= det.n)
+		u->dtop = det.n > 0 ? det.n - 1 : 0;
+	for (i = 0; i < h - 2; i++) {
+		size_t k = u->dtop + i;
+
+		put_at(y0 + 1 + i, lw + 2, k < det.n ? det.v[k] : "", rw - 4, 0);
+	}
+	lines_free(&det);
+}
+
+/* Keys */
+
+static void
+open_path(struct ui *u, struct node *n)
+{
+	struct node *p;
+
+	for (p = n->parent; p != NULL; p = p->parent)
+		if (p->name != NULL)
+			set_open(u, p->name, 1);
+}
+
+/* Selects the row that holds n, opening its parents, run or group. */
+static int
+select_node(struct ui *u, struct node *n)
+{
+	size_t i, k;
+	int pass;
+
+	open_path(u, n);
+	for (pass = 0; pass < 2; pass++) {
+		rebuild_rows(u);
+		for (i = 0; i < u->rows.n; i++)
+			for (k = 0; k < u->rows.v[i].nnodes; k++)
+				if (u->rows.v[i].nodes[k] == n) {
+					if (pass == 0 && (u->rows.v[i].kind == R_RUN ||
+					    (u->rows.v[i].kind == R_NODRIVER &&
+					    u->rows.v[i].nnodes > 1))) {
+						set_open(u, u->rows.v[i].key, 1);
+						goto again;
+					}
+					u->sel = i;
+					return 1;
+				}
+again:		;
+	}
+	return 0;
+}
+
+static int
+matches(struct model *m, struct node *n, const char *what)
+{
+	char *s;
+	int hit;
+
+	if (n->name && strcasestr(n->name, what))
+		return 1;
+	if (n->desc && strcasestr(n->desc, what))
+		return 1;
+	s = node_summary(m, n);
+	hit = s != NULL && strcasestr(s, what) != NULL;
+	free(s);
+	return hit;
+}
+
+static void
+find_next(struct ui *u, int dir)
+{
+	struct row *r;
+	struct node *c;
+	size_t i, start = 0, n = u->m->nnodes;
+
+	if (u->find == NULL || *u->find == '\0') {
+		snprintf(u->msg, sizeof(u->msg), " Nothing to find: press / first");
+		return;
+	}
+	if (u->sel < u->rows.n && (r = &u->rows.v[u->sel])->nnodes > 0)
+		start = r->nodes[0]->order;
+	/* A new search goes to the device of that name first. */
+	if (dir == 0) {
+		if ((c = model_find(u->m, u->find)) != NULL &&
+		    select_node(u, c)) {
+			u->msg[0] = '\0';
+			return;
+		}
+		dir = 1;
+	}
+	for (i = 1; i <= n; i++) {
+		size_t k = dir > 0 ? (start + i) % n : (start + n - i) % n;
+
+		c = u->m->nodes[k];
+		if (matches(u->m, c, u->find) && select_node(u, c)) {
+			u->msg[0] = '\0';
+			return;
+		}
+	}
+	snprintf(u->msg, sizeof(u->msg), " No device matches \"%s\"", u->find);
+}
+
+static char *
+prompt(const char *question)
+{
+	struct buf b = { 0 };
+	int ch;
+
+	buf_add(&b, "");
+	for (;;) {
+		char *t = xasprintf(" %s%s", question, b.s);
+
+		put_at(LINES - 1, 0, t, COLS, A_BOLD);
+		free(t);
+		refresh();
+		ch = getch();
+		if (ch == ERR)
+			continue;
+		if (ch == '\n' || ch == '\r' || ch == KEY_ENTER)
+			return buf_take(&b);
+		if (ch == 27) {
+			free(b.s);
+			return NULL;
+		}
+		if ((ch == KEY_BACKSPACE || ch == 127 || ch == 8) && b.len > 0) {
+			b.s[--b.len] = '\0';
+			continue;
+		}
+		if (ch >= 32 && ch < 127 && b.len < 64) {
+			char c = ch;
+
+			buf_addn(&b, &c, 1);
+		}
+	}
+}
+
+static int
+ask_yes(const char *question)
+{
+	char *t = xasprintf(" %s", question);
+	int ch;
+
+	put_at(LINES - 1, 0, t, COLS, A_BOLD);
+	free(t);
+	refresh();
+	timeout(-1);
+	ch = getch();
+	return ch == 'y' || ch == 'Y';
+}
+
+static void
+go_parent(struct ui *u)
+{
+	size_t i;
+	int depth = u->rows.v[u->sel].depth;
+
+	for (i = u->sel; i > 0; i--)
+		if (u->rows.v[i - 1].depth < depth) {
+			u->sel = i - 1;
+			return;
+		}
+}
+
+static void
+open_or_close(struct ui *u, int want)
+{
+	struct row *r = &u->rows.v[u->sel];
+	int open;
+
+	if (!r->haskids)
+		return;
+	open = row_isopen(u, r);
+	if (want < 0)
+		want = !open;
+	if (want == open)
+		return;
+	set_open(u, r->key, want);
+	rebuild_rows(u);
+}
+
+/* The drivers tab and the manuals */
+
+/* The rows of the drivers tab: the drivers, then one for no driver. */
+static size_t
+drv_count(const struct ui *u)
+{
+	return u->ndrv + (u->nd.n > 0);
+}
+
+static void
+rebuild_drivers(struct ui *u)
+{
+	char *keep = u->dsel < u->ndrv ? xstrdup(u->drv[u->dsel].driver) : NULL;
+	size_t i;
+
+	drivers_rows_free(u->drv, u->ndrv);
+	free(u->ndn);
+	lines_free(&u->nd);
+	u->ndrv = drivers_rows(u->m, NULL, 0, &u->drv, &u->nd, &u->ndn);
+	if (keep != NULL) {
+		for (i = 0; i < u->ndrv; i++)
+			if (strcmp(u->drv[i].driver, keep) == 0)
+				u->dsel = i;
+		free(keep);
+	}
+	if (u->dsel >= drv_count(u))
+		u->dsel = drv_count(u) > 0 ? drv_count(u) - 1 : 0;
+}
+
+/* The page of a driver's manual: its own, or the page that names it. */
+static const char *
+driver_page(struct ui *u, const char *driver)
+{
+	const struct mdrv *d = model_manual(u->m, driver);
+
+	return d != NULL ? d->page : driver;
+}
+
+/* The sections of a manual and the line where each starts. */
+static void
+man_sections(const struct lines *t, struct lines *sections, size_t **at)
+{
+	size_t i;
+
+	*at = NULL;
+	for (i = 0; i < t->n; i++)
+		if (man_heading(t->v[i])) {
+			*at = xreallocarray(*at, sections->n + 1, sizeof(**at));
+			(*at)[sections->n] = i;
+			lines_add(sections, xstrdup(t->v[i]));
+		}
+}
+
+#define MAN_LW	22	/* the left side of a manual */
+
+static int
+man_width(void)
+{
+	return COLS - MAN_LW - 3;
+}
+
+/* The manual on top, at the width of the screen; NULL if it went. */
+static struct lines *
+man_top(struct ui *u)
+{
+	struct mpage *p = &u->mstack[u->mdepth - 1];
+	struct mcache *c = manual(u, man_width(), p->sec, p->page);
+
+	return c->ok ? &c->text : NULL;
+}
+
+/* Opens the manual page(sec) over the screen. */
+static void
+man_open(struct ui *u, const char *page, const char *sec)
+{
+	struct mpage *p;
+
+	if (!manual(u, man_width(), sec, page)->ok) {
+		snprintf(u->msg, sizeof(u->msg), u->reader ?
+		    " The manual %s(%s) cannot be read" :
+		    " Manuals cannot be read: the reader process stopped", page, sec);
+		return;
+	}
+	if (u->mdepth == MSTACK) {
+		free(u->mstack[0].page);
+		free(u->mstack[0].sec);
+		memmove(&u->mstack[0], &u->mstack[1],
+		    (MSTACK - 1) * sizeof(u->mstack[0]));
+		u->mdepth--;
+	}
+	p = &u->mstack[u->mdepth++];
+	p->page = xstrdup(page);
+	p->sec = xstrdup(sec);
+	p->top = 0;
+	p->sel = 0;
+}
+
+static void
+man_back(struct ui *u)
+{
+	if (u->mdepth == 0)
+		return;
+	u->mdepth--;
+	free(u->mstack[u->mdepth].page);
+	free(u->mstack[u->mdepth].sec);
+}
+
+/* The manual of the driver of a device. */
+static void
+man_of_node(struct ui *u, const struct node *n)
+{
+	if (n == NULL || n->driver == NULL) {
+		snprintf(u->msg, sizeof(u->msg), " This row has no driver");
+		return;
+	}
+	man_open(u, driver_page(u, n->driver), "4");
+}
+
+static void
+draw_tabs(struct ui *u, int y)
+{
+	static const char *const names[] = { "1 Tree", "2 Blocks", "3 Drivers" };
+	int x = 1, i, on;
+
+	put_at(y, 0, "", COLS, 0);
+	for (i = 0; i < 3; i++) {
+		char *t;
+
+		on = (int)u->tab == i && u->mdepth == 0;
+		t = xasprintf(on ? "[%s]" : " %s ", names[i]);
+		put_at(y, x, t, u8width(t), on ? A_REVERSE : 0);
+		x += u8width(t) + 1;
+		free(t);
+	}
+	if (u->mdepth > 0) {
+		struct mpage *p = &u->mstack[u->mdepth - 1];
+		char *t = xasprintf("[%s(%s)]", p->page, p->sec);
+
+		put_at(y, x + 1, t, u8width(t), A_REVERSE);
+		free(t);
+	}
+}
+
+/* The right side of the drivers tab, for a driver. */
+static char *
+driver_details(struct ui *u, struct drvrow *r, int width, struct lines *det)
+{
+	const struct mdrv *d = model_manual(u->m, r->driver);
+	struct mcache *c;
+	struct lines desc = { 0 }, sec = { 0 };
+	struct buf b = { 0 };
+	size_t *at, k, nk;
+
+	if (d != NULL) {
+		lines_add(det, xstrdup(d->desc));
+		if (strcmp(d->page, r->driver) != 0)
+			lines_add(det, xasprintf("%s is described in %s(4)", r->driver,
+			    d->page));
+	} else
+		lines_add(det, xstrdup("(no manual page)"));
+	lines_add(det, xstrdup(""));
+	for (k = 0; k < r->n && k < 8; k++) {
+		struct node *n = r->nodes[k], *ch;
+		char *s = node_summary(u->m, n);
+
+		lines_add(det, xasprintf("%-8s %s", n->name, s ? s : ""));
+		free(s);
+		if (r->n > 3)
+			continue;
+		if ((s = node_place(n)) != NULL) {
+			lines_add(det, xasprintf("%-8s %s", "", s));
+			free(s);
+		}
+		for (ch = n->child, nk = 0; ch != NULL; ch = ch->next) {
+			if (ch->name == NULL)
+				continue;
+			if (nk++ < 4)
+				lines_add(det, xasprintf("%-8s %s %s", "", G->arrow,
+				    ch->name));
+		}
+		if (nk > 4)
+			lines_add(det, xasprintf("%-8s %s and %zu more", "", G->arrow,
+			    nk - 4));
+	}
+	if (r->n > 8)
+		lines_add(det, xasprintf("and %zu more", r->n - 8));
+	c = manual(u, width, "4", driver_page(u, r->driver));
+	if (c->ok) {
+		man_section(&c->text, "DESCRIPTION", &desc);
+		lines_add(det, xstrdup(""));
+		lines_add(det, xstrdup("DESCRIPTION"));
+		for (k = 0; k < desc.n; k++)
+			lines_add(det, xstrdup(desc.v[k]));
+		man_sections(&c->text, &sec, &at);
+		free(at);
+		for (k = 0; k < sec.n; k++)
+			if (strcmp(sec.v[k], "NAME") != 0 &&
+			    strcmp(sec.v[k], "SYNOPSIS") != 0 &&
+			    strcmp(sec.v[k], "DESCRIPTION") != 0)
+				buf_printf(&b, "%s%s", b.len ? ", " : "", sec.v[k]);
+		if (b.len) {
+			lines_add(det, xstrdup(""));
+			lines_add(det, xasprintf("Sections: %s", b.s));
+		}
+		free(b.s);
+		lines_free(&desc);
+		lines_free(&sec);
+	}
+	return d != NULL ? xasprintf("%s(4)", d->page) : xstrdup(r->driver);
+}
+
+static void
+draw_drivers(struct ui *u, int y0, int h)
+{
+	int lw = COLS * 36 / 100, rw, i, hint;
+	struct lines det = { 0 };
+	struct node *first;
+	size_t n = drv_count(u), k, dw = 4;
+	char *title;
+
+	if (lw < 28)
+		lw = 28;
+	rw = COLS - lw;
+	for (k = 0; k < u->ndrv; k++)
+		if (u8width(u->drv[k].devices) > dw)
+			dw = u8width(u->drv[k].devices);
+	if (dw > (size_t)lw / 2)
+		dw = lw / 2;
+	title = xasprintf("Drivers %zu", u->ndrv);
+	box_at(y0, 0, h, lw, title);
+	free(title);
+	if (u->dsel < u->dlist)
+		u->dlist = u->dsel;
+	if (u->dsel >= u->dlist + (size_t)(h - 2))
+		u->dlist = u->dsel - (h - 3);
+	for (i = 0; i < h - 2; i++) {
+		struct buf b = { 0 };
+		int attr = 0;
+
+		k = u->dlist + i;
+		if (k < u->ndrv) {
+			char *c = u8cut(u->drv[k].devices, dw, G->more);
+
+			put_padded(&b, c, dw);
+			buf_printf(&b, "  %s", u->drv[k].driver);
+			free(c);
+		} else if (k < n) {
+			char *c = xasprintf("%zu device%s", u->nd.n,
+			    u->nd.n == 1 ? "" : "s"), *cut = u8cut(c, dw, G->more);
+
+			put_padded(&b, cut, dw);
+			free(cut);
+			buf_printf(&b, "  %s no driver", G->warn);
+			free(c);
+			if (u->colour)
+				attr = COLOR_PAIR(1);
+		}
+		put_at(y0 + 1 + i, 1, b.s ? b.s : "", lw - 2, k == u->dsel ?
+		    A_REVERSE : attr);
+		free(b.s);
+	}
+	if (n == 0) {
+		box_at(y0, lw, h, rw, "");
+		return;
+	}
+	if (u->dsel < u->ndrv) {
+		title = driver_details(u, &u->drv[u->dsel], rw - 4, &det);
+		first = u->drv[u->dsel].nodes[0];
+	} else {
+		lines_add(&det, xstrdup("No driver attached to these devices."));
+		lines_add(&det, xstrdup(""));
+		for (k = 0; k < u->nd.n; k++)
+			lines_add(&det, xasprintf("\"%s\", found on %s", u->nd.v[k],
+			    u->ndn[k]->pname ? u->ndn[k]->pname : "?"));
+		title = xstrdup("no driver");
+		first = u->ndn[0];
+	}
+	box_at(y0, lw, h, rw, title);
+	free(title);
+	/* The last two lines say what the keys do. */
+	hint = h >= 10 ? h - 4 : h;
+	for (i = 0; i < h - 2; i++)
+		if (i < hint)
+			put_at(y0 + 1 + i, lw + 2, (size_t)i < det.n ? det.v[i] : "",
+			    rw - 4, 0);
+	if (hint < h) {
+		char *t = u->dsel < u->ndrv ? xasprintf("t shows %s in the tree",
+		    first->name) : xstrdup("t shows them in the tree");
+
+		put_at(y0 + 1 + hint, lw + 2, u->dsel < u->ndrv ?
+		    "Enter reads the manual" : "", rw - 4, A_DIM);
+		put_at(y0 + 2 + hint, lw + 2, t, rw - 4, A_DIM);
+		free(t);
+	}
+	lines_free(&det);
+}
+
+static void
+draw_manual(struct ui *u, int y0, int h)
+{
+	struct mpage *p = &u->mstack[u->mdepth - 1];
+	struct lines *text = man_top(u), none = { 0 };
+	struct lines sec = { 0 }, links = { 0 }, left = { 0 };
+	size_t *at = NULL, nitems, i, sel_line = (size_t)-1, ltop = 0;
+	int rw = COLS - MAN_LW, y;
+	char *t;
+
+	if (text == NULL)
+		text = &none;
+	man_sections(text, &sec, &at);
+	man_links(text, &links);
+	nitems = sec.n + links.n;
+	if (p->sel >= nitems)
+		p->sel = nitems > 0 ? nitems - 1 : 0;
+	/* The left side: sections, the devices of the driver, the links. */
+	for (i = 0; i < sec.n; i++) {
+		if (i == p->sel)
+			sel_line = left.n;
+		lines_add(&left, xasprintf("%s %s", i == p->sel ? G->sel : " ",
+		    sec.v[i]));
+	}
+	if (strcmp(p->sec, "4") == 0) {
+		struct buf b = { 0 };
+		size_t k;
+
+		for (k = 0; k < u->m->nnodes; k++) {
+			struct node *n = u->m->nodes[k];
+
+			if (n->name != NULL && n->driver != NULL &&
+			    strcmp(driver_page(u, n->driver), p->page) == 0)
+				buf_printf(&b, "%s%s", b.len ? " " : "", n->name);
+		}
+		if (b.len) {
+			lines_add(&left, xstrdup(""));
+			lines_add(&left, xstrdup("Devices"));
+			lines_add(&left, xasprintf("  %s", b.s));
+		}
+		free(b.s);
+	}
+	if (links.n > 0) {
+		lines_add(&left, xstrdup(""));
+		lines_add(&left, xstrdup("See also"));
+		for (i = 0; i < links.n; i++) {
+			if (sec.n + i == p->sel)
+				sel_line = left.n;
+			lines_add(&left, xasprintf("%s %s", sec.n + i == p->sel ?
+			    G->sel : " ", links.v[i]));
+		}
+	}
+	if (sel_line != (size_t)-1 && sel_line >= (size_t)(h - 2))
+		ltop = sel_line - (h - 3);
+	t = xasprintf("%s(%s)", p->page, p->sec);
+	box_at(y0, 0, h, MAN_LW, t);
+	free(t);
+	for (y = 0; y < h - 2; y++) {
+		i = ltop + y;
+		put_at(y0 + 1 + y, 1, i < left.n ? left.v[i] : "", MAN_LW - 2,
+		    i == sel_line ? A_REVERSE : 0);
+	}
+	box_at(y0, MAN_LW, h, rw, "manual");
+	if (p->top + (h - 2) > text->n)
+		p->top = text->n > (size_t)(h - 2) ? text->n - (h - 2) : 0;
+	for (y = 0; y < h - 2; y++) {
+		i = p->top + y;
+		put_at(y0 + 1 + y, MAN_LW + 1, i < text->n ? text->v[i] : "", rw - 2,
+		    i < text->n && man_heading(text->v[i]) ? A_BOLD : 0);
+	}
+	free(at);
+	lines_free(&sec);
+	lines_free(&links);
+	lines_free(&left);
+}
+
+/* The keys of a manual. */
+static void
+man_key(struct ui *u, int ch, int page)
+{
+	struct mpage *p = &u->mstack[u->mdepth - 1];
+	struct lines *text = man_top(u), sec = { 0 }, links = { 0 };
+	size_t *at = NULL, nitems;
+
+	if (text == NULL) {
+		man_back(u);
+		return;
+	}
+	man_sections(text, &sec, &at);
+	man_links(text, &links);
+	nitems = sec.n + links.n;
+	switch (ch) {
+	case KEY_UP: case 'k':
+		if (p->top > 0)
+			p->top--;
+		break;
+	case KEY_DOWN: case 'j':
+		p->top++;
+		break;
+	case KEY_PPAGE:
+		p->top = p->top > (size_t)page ? p->top - page : 0;
+		break;
+	case KEY_NPAGE: case ' ':
+		p->top += page;
+		break;
+	case KEY_HOME: case 'g':
+		p->top = 0;
+		break;
+	case KEY_END: case 'G':
+		p->top = text->n;
+		break;
+	case '\t': case KEY_BTAB:
+		if (nitems == 0)
+			break;
+		if (ch == '\t')
+			p->sel = (p->sel + 1) % nitems;
+		else
+			p->sel = (p->sel + nitems - 1) % nitems;
+		if (p->sel < sec.n)
+			p->top = at[p->sel];
+		break;
+	case '\n': case '\r': case KEY_ENTER:
+		if (p->sel < sec.n && p->sel < nitems)
+			p->top = at[p->sel];
+		else if (p->sel < nitems) {
+			char *l = xstrdup(links.v[p->sel - sec.n]), *o = strchr(l, '(');
+
+			*o++ = '\0';
+			o[strlen(o) - 1] = '\0';
+			man_open(u, l, o);
+			free(l);
+		}
+		break;
+	case 27: case KEY_LEFT: case 'h': case KEY_BACKSPACE: case 127: case 8:
+		man_back(u);
+		break;
+	case 'm':
+		while (u->mdepth > 0)
+			man_back(u);
+		break;
+	default:
+		break;
+	}
+	free(at);
+	lines_free(&sec);
+	lines_free(&links);
+}
+
+static int
+driver_matches(struct ui *u, size_t k, const char *what)
+{
+	const struct mdrv *d = model_manual(u->m, u->drv[k].driver);
+	size_t i;
+
+	if (strcasestr(u->drv[k].driver, what) != NULL ||
+	    (d != NULL && (strcasestr(d->desc, what) != NULL ||
+	    strcasestr(d->page, what) != NULL)))
+		return 1;
+	for (i = 0; i < u->drv[k].n; i++)
+		if (strcasestr(u->drv[k].nodes[i]->name, what) != NULL)
+			return 1;
+	return 0;
+}
+
+static void
+find_driver(struct ui *u, int dir)
+{
+	size_t i, n = u->ndrv;
+
+	if (u->find == NULL || *u->find == '\0') {
+		snprintf(u->msg, sizeof(u->msg), " Nothing to find: press / first");
+		return;
+	}
+	for (i = dir == 0 ? 0 : 1; i <= n && n > 0; i++) {
+		size_t k = dir >= 0 ? (u->dsel + i) % n : (u->dsel + n - i) % n;
+
+		if (driver_matches(u, k, u->find)) {
+			u->dsel = k;
+			return;
+		}
+	}
+	snprintf(u->msg, sizeof(u->msg), " No driver matches \"%s\"", u->find);
+}
+
+static void
+drivers_key(struct ui *u, int ch, int page)
+{
+	size_t n = drv_count(u);
+
+	if (n == 0)
+		return;
+	switch (ch) {
+	case KEY_UP: case 'k':
+		if (u->dsel > 0)
+			u->dsel--;
+		break;
+	case KEY_DOWN: case 'j':
+		if (u->dsel + 1 < n)
+			u->dsel++;
+		break;
+	case KEY_PPAGE:
+		u->dsel = u->dsel > (size_t)page ? u->dsel - page : 0;
+		break;
+	case KEY_NPAGE: case ' ':
+		u->dsel = u->dsel + page < n ? u->dsel + page : n - 1;
+		break;
+	case KEY_HOME: case 'g':
+		u->dsel = 0;
+		break;
+	case KEY_END: case 'G':
+		u->dsel = n - 1;
+		break;
+	case '\n': case '\r': case KEY_ENTER: case KEY_RIGHT: case 'l': case 'm':
+		if (u->dsel < u->ndrv)
+			man_open(u, driver_page(u, u->drv[u->dsel].driver), "4");
+		else
+			snprintf(u->msg, sizeof(u->msg), " These devices have no "
+			    "driver, so no manual");
+		break;
+	case 't':
+		if (select_node(u, u->dsel < u->ndrv ? u->drv[u->dsel].nodes[0] :
+		    u->ndn[0])) {
+			u->tab = TAB_TREE;
+			u->dtop = 0;
+		}
+		break;
+	case '/': {
+		char *f = prompt("Find a driver: ");
+
+		if (f != NULL) {
+			free(u->find);
+			u->find = f;
+			find_driver(u, 0);
+		}
+		break;
+	}
+	case 'n':
+		find_driver(u, 1);
+		break;
+	case 'N':
+		find_driver(u, -1);
+		break;
+	default:
+		break;
+	}
+}
+
+/* The blocks tab */
+
+/* The selected line of the blocks: tile *t, line *l; -1 if none. */
+static int
+blocks_sel(struct ui *u, struct btile *tiles, size_t nt, size_t *t, size_t *l)
+{
+	size_t i, j;
+
+	if (u->bt >= nt)
+		u->bt = 0;
+	/* The line it was on, if it still shows that device. */
+	if (u->bname != NULL && u->bt < nt && u->bl < tiles[u->bt].l.n &&
+	    tiles[u->bt].nodes[u->bl] != NULL &&
+	    tiles[u->bt].nodes[u->bl]->name != NULL &&
+	    strcmp(tiles[u->bt].nodes[u->bl]->name, u->bname) == 0) {
+		*t = u->bt;
+		*l = u->bl;
+		return 0;
+	}
+	/* Else the device of that name, in the tile it was in. */
+	for (j = 0; u->bname != NULL && u->bt < nt && j < tiles[u->bt].l.n; j++)
+		if (tiles[u->bt].nodes[j] != NULL &&
+		    tiles[u->bt].nodes[j]->name != NULL &&
+		    strcmp(tiles[u->bt].nodes[j]->name, u->bname) == 0) {
+			*t = u->bt;
+			*l = j;
+			return 0;
+		}
+	/* Else the first device of that tile, or of a tile after it. */
+	for (i = 0; i < nt; i++) {
+		size_t k = (u->bt + i) % nt;
+
+		for (j = 0; j < tiles[k].l.n; j++)
+			if (tiles[k].nodes[j] != NULL) {
+				*t = k;
+				*l = j;
+				return 0;
+			}
+	}
+	return -1;
+}
+
+static void
+blocks_pick(struct ui *u, struct btile *tiles, size_t t, size_t l)
+{
+	u->bt = t;
+	u->bl = l;
+	free(u->bname);
+	u->bname = tiles[t].nodes[l]->name ? xstrdup(tiles[t].nodes[l]->name) :
+	    NULL;
+}
+
+static void
+draw_blocks(struct ui *u, int y0, int h)
+{
+	struct btile tiles[NTILES];
+	struct lines l = { 0 }, det = { 0 };
+	size_t nt, cols, tw, st = 0, sl = 0, i, k, rowy = 0, ys = 0, skip;
+	char *text = blocks_text(u->m, COLS, u->verbose);
+	char *head = model_header(u->m);
+	int dh, hb, y, have;
+
+	skip = *head != '\0';	/* the title bar shows the header */
+	free(head);
+	lines_split(&l, text);
+	free(text);
+	blocks_layout(COLS, &cols, &tw);
+	nt = blocks_tiles(u->m, COLS, u->verbose, tiles);
+	have = blocks_sel(u, tiles, nt, &st, &sl) == 0;
+	/* Where the selected line is in the text. */
+	for (i = 0; i < nt; i += cols) {
+		size_t rh = 0;
+
+		for (k = i; k < i + cols && k < nt; k++)
+			if (tiles[k].l.n > rh)
+				rh = tiles[k].l.n;
+		if (st >= i && st < i + cols)
+			ys = rowy + 1 + sl;
+		rowy += rh + 2;
+	}
+	/*
+	 * The box of the selected device goes under the blocks when it fits,
+	 * or at the bottom of a tall screen.  Else the line of the tabs shows
+	 * the device.
+	 */
+	dh = 7;
+	if (rowy + dh <= (size_t)h)
+		hb = rowy;
+	else if (h >= 40)
+		hb = h - dh;
+	else {
+		dh = 0;
+		hb = h;
+	}
+	if (have) {
+		if (ys < (size_t)u->btop)
+			u->btop = ys > 0 ? ys - 1 : 0;
+		if (ys + 2 > (size_t)u->btop + hb)
+			u->btop = ys + 2 - hb;
+	}
+	if (u->btop > 0 && (size_t)u->btop + skip >= l.n)
+		u->btop = l.n > skip ? l.n - skip - 1 : 0;
+	for (y = 0; y < hb; y++) {
+		k = skip + u->btop + y;
+		put_at(y0 + y, 0, k < l.n ? l.v[k] : "", COLS, 0);
+	}
+	if (have && ys >= (size_t)u->btop && ys < (size_t)u->btop + hb) {
+		int x = (st % cols) * (tw + 1);
+
+		put_at(y0 + ys - u->btop, x + 1, G->sel, 1, 0);
+		put_at(y0 + ys - u->btop, x + 2, tiles[st].l.v[sl], tw - 4,
+		    A_REVERSE);
+	}
+	if (dh > 0) {
+		struct node *n = have ? tiles[st].nodes[sl] : NULL;
+
+		if (n != NULL)
+			detail_node(u, &det, n);
+		box_at(y0 + hb, 0, dh, COLS, n == NULL ? "" : n->name ? n->name :
+		    "no driver");
+		for (y = 0; y < dh - 2; y++)
+			put_at(y0 + hb + 1 + y, 2, (size_t)y < det.n ? det.v[y] : "",
+			    COLS - 4, 0);
+	} else if (have && tiles[st].nodes[sl] != NULL) {
+		struct node *n = tiles[st].nodes[sl];
+		char *sum = node_summary(u->m, n), *t;
+
+		t = xasprintf("%s %s  %s", G->sel, n->name ? n->name : "no driver",
+		    sum ? sum : "");
+		put_at(y0 - 1, 34, t, COLS - 34, 0);
+		free(t);
+		free(sum);
+	}
+	lines_free(&det);
+	lines_free(&l);
+	btiles_free(tiles, nt);
+}
+
+/* Moves the selection of the blocks: dy lines, or dx tiles. */
+static void
+blocks_move(struct ui *u, int dy, int dx)
+{
+	struct btile tiles[NTILES];
+	size_t nt, cols, tw, t, l, k;
+	long j;
+
+	blocks_layout(COLS, &cols, &tw);
+	nt = blocks_tiles(u->m, COLS, u->verbose, tiles);
+	if (blocks_sel(u, tiles, nt, &t, &l) == -1) {
+		btiles_free(tiles, nt);
+		return;
+	}
+	if (dy != 0) {
+		/* The next line with another device, in this tile or the next. */
+		struct node *cur = tiles[t].nodes[l];
+
+		for (j = (long)l + dy; ; j += dy) {
+			if (j < 0 || (size_t)j >= tiles[t].l.n) {
+				if ((dy < 0 && t < cols) || (dy > 0 && t + cols >= nt))
+					break;
+				t = dy > 0 ? t + cols : t - cols;
+				j = dy > 0 ? -1 : (long)tiles[t].l.n;
+				continue;
+			}
+			if (tiles[t].nodes[j] != NULL && tiles[t].nodes[j] != cur) {
+				blocks_pick(u, tiles, t, j);
+				break;
+			}
+		}
+	} else {
+		/* The first device of the tile beside it in the same row. */
+		for (k = t; ; ) {
+			if ((dx < 0 && k % cols == 0) ||
+			    (dx > 0 && (k % cols == cols - 1 || k + 1 >= nt)))
+				break;
+			k += dx;
+			for (l = 0; l < tiles[k].l.n; l++)
+				if (tiles[k].nodes[l] != NULL)
+					break;
+			if (l < tiles[k].l.n) {
+				blocks_pick(u, tiles, k, l);
+				break;
+			}
+		}
+	}
+	btiles_free(tiles, nt);
+}
+
+/* The device of the selected line of the blocks. */
+static struct node *
+blocks_node(struct ui *u)
+{
+	struct btile tiles[NTILES];
+	struct node *n = NULL;
+	size_t nt, t, l;
+
+	nt = blocks_tiles(u->m, COLS, u->verbose, tiles);
+	if (blocks_sel(u, tiles, nt, &t, &l) == 0)
+		n = tiles[t].nodes[l];
+	btiles_free(tiles, nt);
+	return n;
+}
+
+static void
+blocks_key(struct ui *u, int ch, int page)
+{
+	struct node *n;
+	int i;
+
+	switch (ch) {
+	case KEY_UP: case 'k':
+		blocks_move(u, -1, 0);
+		break;
+	case KEY_DOWN: case 'j':
+		blocks_move(u, 1, 0);
+		break;
+	case KEY_LEFT: case 'h':
+		blocks_move(u, 0, -1);
+		break;
+	case KEY_RIGHT: case 'l':
+		blocks_move(u, 0, 1);
+		break;
+	case KEY_PPAGE: case KEY_NPAGE: case ' ':
+		for (i = 0; i < page; i++)
+			blocks_move(u, ch == KEY_PPAGE ? -1 : 1, 0);
+		break;
+	case KEY_HOME: case 'g':
+		u->bt = u->bl = 0;
+		free(u->bname);
+		u->bname = NULL;
+		u->btop = 0;
+		break;
+	case '\n': case '\r': case KEY_ENTER: case 't':
+		if ((n = blocks_node(u)) != NULL && select_node(u, n)) {
+			u->tab = TAB_TREE;
+			u->dtop = 0;
+		}
+		break;
+	case 'm':
+		man_of_node(u, blocks_node(u));
+		break;
+	default:
+		break;
+	}
+}
+
+static void
+draw_help(void)
+{
+	int n, i, w = 0, h, y, x;
+
+	for (n = 0; help_text[n] != NULL; n++)
+		if ((int)u8width(help_text[n]) > w)
+			w = u8width(help_text[n]);
+	w += 4;
+	h = n + 4;
+	if (w > COLS)
+		w = COLS;
+	if (h > LINES)
+		h = LINES;
+	y = (LINES - h) / 2;
+	x = (COLS - w) / 2;
+	for (i = 0; i < h; i++)
+		put_at(y + i, x, "", w, 0);
+	box_at(y, x, h, w, "Keys");
+	for (i = 0; i < n && i < h - 4; i++)
+		put_at(y + 1 + i, x + 2, help_text[i], w - 4, 0);
+	put_at(y + h - 2, x + 2, "Any key closes this help.", w - 4, 0);
+}
+
+static void
+draw(struct ui *u, int help)
+{
+	char *h, *t;
+	const char *keys;
+
+	erase();
+	if (COLS < 60 || LINES < 12) {
+		mvaddstr(0, 0, "hwtree needs a screen of 60x12 or more");
+		refresh();
+		return;
+	}
+	h = model_header(u->m);
+	t = xasprintf(" hwtree  %s", h);
+	put_at(0, 0, t, COLS, A_REVERSE);
+	free(t);
+	free(h);
+	draw_tabs(u, 1);
+	if (u->mdepth > 0) {
+		draw_manual(u, 2, LINES - 3);
+		keys = " j k scroll  Tab next  Enter go  Esc back  m close  "
+		    "? help  q quit";
+	} else if (u->tab == TAB_DRIVERS) {
+		draw_drivers(u, 2, LINES - 3);
+		keys = " j k move  Enter manual  t tree  / find  1 2 3 tabs  "
+		    "? help  q quit";
+	} else if (u->tab == TAB_BLOCKS) {
+		draw_blocks(u, 2, LINES - 3);
+		keys = " arrows move  Enter tree  m manual  1 2 3 tabs  "
+		    "? help  q quit";
+	} else {
+		draw_tree(u, 2, LINES - 3);
+		keys = " j k move  h l close, open  m manual  / find  1 2 3 tabs  "
+		    "? help  q quit";
+	}
+	put_at(LINES - 1, 0, u->msg[0] ? u->msg : keys, COLS,
+	    u->msg[0] ? A_BOLD : 0);
+	if (help)
+		draw_help();
+	refresh();
+}
+
+static void
+reload(struct ui *u, char how)
+{
+	if (!u->live) {
+		snprintf(u->msg, sizeof(u->msg), " A snapshot does not change");
+		return;
+	}
+	if (ask_reader(u, how) == -1) {
+		snprintf(u->msg, sizeof(u->msg), " The sources cannot be read "
+		    "again; the screen shows the last values");
+		u->live = 0;
+		return;
+	}
+	rebuild_model(u);
+}
+
+static long
+now_ms(void)
+{
+	struct timespec ts;
+
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static void
+tree_key(struct ui *u, int ch, int page)
+{
+	struct row *r;
+
+	if (u->rows.n == 0)
+		return;
+	r = &u->rows.v[u->sel];
+	switch (ch) {
+	case KEY_UP: case 'k':
+		if (u->sel > 0)
+			u->sel--;
+		u->dtop = 0;
+		break;
+	case KEY_DOWN: case 'j':
+		if (u->sel + 1 < u->rows.n)
+			u->sel++;
+		u->dtop = 0;
+		break;
+	case KEY_PPAGE:
+		u->sel = u->sel > (size_t)page ? u->sel - page : 0;
+		u->dtop = 0;
+		break;
+	case KEY_NPAGE:
+		u->sel = u->sel + page < u->rows.n ? u->sel + page :
+		    u->rows.n - 1;
+		u->dtop = 0;
+		break;
+	case KEY_HOME: case 'g':
+		u->sel = 0;
+		break;
+	case KEY_END: case 'G':
+		u->sel = u->rows.n - 1;
+		break;
+	case KEY_RIGHT: case 'l':
+		if (r->haskids && !row_isopen(u, r))
+			open_or_close(u, 1);
+		else if (u->sel + 1 < u->rows.n &&
+		    u->rows.v[u->sel + 1].depth > r->depth)
+			u->sel++;
+		break;
+	case KEY_LEFT: case 'h':
+		if (row_isopen(u, r))
+			open_or_close(u, 0);
+		else
+			go_parent(u);
+		break;
+	case '\n': case '\r': case KEY_ENTER: case ' ':
+		open_or_close(u, -1);
+		break;
+	case '+':
+		lines_free(&u->opened);
+		lines_free(&u->closed);
+		u->mode = OPEN_ALL;
+		rebuild_rows(u);
+		break;
+	case '-':
+		lines_free(&u->opened);
+		lines_free(&u->closed);
+		u->mode = CLOSE_ALL;
+		rebuild_rows(u);
+		break;
+	case 'd':
+		u->msgs = !u->msgs;
+		u->dtop = 0;
+		break;
+	case 'm':
+		man_of_node(u, r->nnodes > 0 ? r->nodes[0] : NULL);
+		break;
+	case '/': {
+		char *f = prompt("Find: ");
+
+		if (f != NULL) {
+			free(u->find);
+			u->find = f;
+			find_next(u, 0);
+		}
+		break;
+	}
+	case 'n':
+		find_next(u, 1);
+		break;
+	case 'N':
+		find_next(u, -1);
+		break;
+	default:
+		break;
+	}
+}
+
+static void
+toggle_private(struct ui *u)
+{
+	if (u->priv) {
+		u->priv = 0;
+		rebuild_model(u);
+		snprintf(u->msg, sizeof(u->msg), " Private values are hidden");
+	} else if (ask_yes("Show private values (serial numbers, addresses, "
+	    "position)? y/n ")) {
+		u->priv = 1;
+		rebuild_model(u);
+		snprintf(u->msg, sizeof(u->msg), " Private values are shown: "
+		    "p hides them again");
+	}
+}
+
+static void
+run(struct ui *u)
+{
+	long last = now_ms();
+	int ch, help = 0, page;
+
+	for (;;) {
+		draw(u, help);
+		timeout(250);
+		ch = getch();
+		if (ch == ERR) {
+			if (u->live && now_ms() - last >= REFRESH_MS) {
+				reload(u, 'l');
+				last = now_ms();
+			}
+			continue;
+		}
+		if (help) {
+			help = 0;
+			continue;
+		}
+		u->msg[0] = '\0';
+		page = LINES - 5 > 1 ? LINES - 5 : 1;
+		/* The keys of every tab and of the manuals. */
+		switch (ch) {
+		case '1': case '2': case '3':
+			while (u->mdepth > 0)
+				man_back(u);
+			u->tab = ch == '1' ? TAB_TREE : ch == '2' ? TAB_BLOCKS :
+			    TAB_DRIVERS;
+			continue;
+		case 'p':
+			toggle_private(u);
+			continue;
+		case 'r':
+			reload(u, 'f');
+			continue;
+		case '?':
+			help = 1;
+			continue;
+		case 12:	/* ^L */
+			clear();
+			continue;
+		case 'q':
+			return;
+		default:
+			break;
+		}
+		if (u->mdepth > 0)
+			man_key(u, ch, page);
+		else if (ch == 'b')
+			u->tab = u->tab == TAB_BLOCKS ? TAB_TREE : TAB_BLOCKS;
+		else if (u->tab == TAB_DRIVERS)
+			drivers_key(u, ch, page);
+		else if (u->tab == TAB_BLOCKS)
+			blocks_key(u, ch, page);
+		else
+			tree_key(u, ch, page);
+	}
+}
+
+int
+screen_run(struct snap *snap, int live, int private, int verbose,
+    const char *dir)
+{
+	struct ui u;
+	size_t i;
+
+	memset(&u, 0, sizeof(u));
+	u.raw = snap;
+	u.priv = private;
+	u.verbose = verbose;
+	u.live = live;
+	if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+		warnx("-i needs a terminal");
+		return 1;
+	}
+	if (live) {
+		if (start_reader(&u) == -1 || ask_reader(&u, 'f') == -1) {
+			warnx("cannot read the sources");
+			return 1;
+		}
+		if (snap->text[SRC_DMESG_BOOT] == NULL &&
+		    snap->text[SRC_DMESG] == NULL) {
+			warnx("no boot messages: /var/run/dmesg.boot and the "
+			    "message buffer cannot be read");
+			return 1;
+		}
+	} else {
+		/* curses reads the terminal database, so no unveil(2) here. */
+		if (snap_load(snap, dir) == -1)
+			return 1;
+		if (snap->private)
+			warnx("%s was saved with -p: it holds private values",
+			    dir);
+		if (snap->text[SRC_DRIVERS] == NULL)
+			snap->text[SRC_DRIVERS] = drivers_text(snap);
+		/* Only for the manuals. */
+		if (start_reader(&u) == -1)
+			u.child = 0;
+	}
+	u.reader = u.child > 0;
+	if (initscr() == NULL)
+		errx(1, "the terminal cannot be used");
+	if (pledge("stdio tty", NULL) == -1)
+		err(1, "pledge");
+	cbreak();
+	noecho();
+	keypad(stdscr, TRUE);
+	curs_set(0);
+	ESCDELAY = 25;
+	if (has_colors() && getenv("NO_COLOR") == NULL) {
+		start_color();
+		use_default_colors();
+		init_pair(1, COLOR_YELLOW, -1);
+		init_pair(2, COLOR_GREEN, -1);
+		u.colour = 1;
+	}
+	rebuild_model(&u);
+	run(&u);
+	endwin();
+	if (u.child > 0) {
+		close(u.req);
+		close(u.resp);
+		waitpid(u.child, NULL, 0);
+	}
+	rows_free(&u.rows);
+	drivers_rows_free(u.drv, u.ndrv);
+	free(u.ndn);
+	lines_free(&u.nd);
+	while (u.mdepth > 0)
+		man_back(&u);
+	for (i = 0; i < MCACHE; i++) {
+		free(u.cache[i].key);
+		lines_free(&u.cache[i].text);
+	}
+	free(u.bname);
+	model_free(u.m);
+	lines_free(&u.opened);
+	lines_free(&u.closed);
+	lines_free(&u.first);
+	free(u.find);
+	snap_free(u.raw);
+	return 0;
+}

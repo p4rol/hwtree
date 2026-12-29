@@ -1,0 +1,585 @@
+/*
+ * Copyright (c) 2026 p4rol
+ *
+ * Permission to use, copy, modify, and distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+/*
+ * Unit tests: the line shapes of the boot messages, the join of boot and
+ * live messages, the private values and the small formatters.  Test MAC
+ * addresses are made at run time, so that no file holds one.
+ */
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "hwtree.h"
+
+static int checks, failures;
+
+#define CHECK(c) check((c), #c, __FILE__, __LINE__)
+#define EQ(a, b) eq((a), (b), #a, __FILE__, __LINE__)
+
+static void
+check(int ok, const char *what, const char *file, int line)
+{
+	checks++;
+	if (!ok) {
+		failures++;
+		fprintf(stderr, "%s:%d: failed: %s\n", file, line, what);
+	}
+}
+
+static void
+eq(const char *got, const char *want, const char *what, const char *file,
+    int line)
+{
+	checks++;
+	if ((got == NULL) != (want == NULL) || (got && strcmp(got, want) != 0)) {
+		failures++;
+		fprintf(stderr, "%s:%d: %s\n  got:  %s\n  want: %s\n", file, line,
+		    what, got ? got : "(null)", want ? want : "(null)");
+	}
+}
+
+static struct model *
+build(const char *boot, const char *live)
+{
+	struct snap s;
+
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG_BOOT] = boot ? xstrdup(boot) : NULL;
+	s.text[SRC_DMESG] = live ? xstrdup(live) : NULL;
+	{
+		struct model *m = model_build(&s);
+		int i;
+
+		for (i = 0; i < NSRC; i++)
+			free(s.text[i]);
+		return m;
+	}
+}
+
+static char *
+mac(int last)
+{
+	return xasprintf("%02x:%02x:%02x:%02x:%02x:%02x", 0, 0, 0x5e, 0, 0x53,
+	    last);
+}
+
+static void
+test_names(void)
+{
+	CHECK(dmesg_name("ahci0", 5));
+	CHECK(dmesg_name("acpipwrres27", 12));
+	CHECK(dmesg_name("mpi3mr0", 7));
+	CHECK(!dmesg_name("acpi", 4));
+	CHECK(!dmesg_name("0abc1", 5));
+	CHECK(!dmesg_name("cpu0:", 5));
+	CHECK(!dmesg_name("Intel0", 6));
+}
+
+static void
+test_shapes(void)
+{
+	struct model *m;
+	struct node *n;
+	char *s;
+
+	m = build(
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec  7 14:23:53 MST 2026\n"
+	    "    (hidden)\n"
+	    "mainbus0 at root\n"
+	    "pci0 at mainbus0 bus 0\n"
+	    "ahci0 at pci0 dev 23 function 0 \"Intel 100 Series AHCI\" rev 0x31: msi, AHCI 1.3.1\n"
+	    "ahci0: port 4: 6.0Gb/s\n"
+	    "igc0 at pci0 dev 0 function 0 \"Intel I225-V\" rev 0x03, msix, 4 queues, address (hidden)\n"
+	    "\"Intel 100 Series MEI\" rev 0x31 at pci0 dev 22 function 0 not configured\n"
+	    "\"PNP0C0B\" at acpi0 not configured\n"
+	    "acpi0 at mainbus0: ACPI 5.0\n"
+	    "acpi at bios0 not configured\n"
+	    "tpm0 at acpi0 TPM_ 1.2 (TIS) addr 0xfed40000/0x5000, EXM EXTPM12 rev 0x1\n"
+	    "scsibus1 at ahci0: 32 targets\n"
+	    "sd1 at scsibus1 targ 4 lun 0: <ATA, EXAMPLE SSD 240G, EX02> naa.(hidden)\n"
+	    "sd1: 228936MB, 512 bytes/sector, 468862128 sectors, thin\n"
+	    "xhci0 at mainbus0, xHCI 1.10\n"
+	    "pppoe0: received unexpected PADO\n"
+	    "root on sd1a ((hidden).a) swap on sd1b dump on sd1b\n"
+	    "real mem = 17045651456 (16255MB)\n", NULL);
+	EQ(m->os, "OpenBSD 8.0");
+	CHECK(m->realmem == 17045651456LL);
+	EQ(m->rootdev, "sd1a");
+	EQ(m->swapdev, "sd1b");
+
+	n = model_find(m, "ahci0");
+	CHECK(n != NULL && n->parent == model_find(m, "pci0"));
+	EQ(n->loc, "dev 23 function 0");
+	EQ(n->desc, "Intel 100 Series AHCI");
+	EQ(n->post, "rev 0x31");
+	EQ(n->detail, "msi, AHCI 1.3.1");
+	CHECK(n->more.n == 1 && strcmp(n->more.v[0], "port 4: 6.0Gb/s") == 0);
+
+	/* No ": ": the detail comes after the first ", " of the post. */
+	n = model_find(m, "igc0");
+	EQ(n->post, "rev 0x03");
+	EQ(n->detail, "msix, 4 queues, address (hidden)");
+	s = node_summary(m, n);
+	EQ(s, "Intel I225-V");
+	free(s);
+
+	/* acpi0 was named as a parent first, then attached: one node. */
+	n = model_find(m, "acpi0");
+	CHECK(n->state == ST_ATTACHED && n->parent == model_find(m, "mainbus0"));
+	CHECK(n->child != NULL && n->child->state == ST_NODRIVER);
+	EQ(n->child->desc, "PNP0C0B");
+
+	/* Unquoted: a driver that is turned off. */
+	n = model_find(m, "bios0");
+	CHECK(n != NULL && n->state == ST_NOLINE);
+	CHECK(n->child != NULL && n->child->state == ST_NODRIVER);
+	EQ(n->child->desc, "acpi");
+
+	n = model_find(m, "tpm0");
+	s = node_summary(m, n);
+	EQ(s, "TPM 1.2, EXM EXTPM12");
+	free(s);
+
+	n = model_find(m, "sd1");
+	CHECK(n->bytes == 468862128LL * 512);
+	EQ(n->model, "EXAMPLE SSD 240G");
+	CHECK(n->root == 1);
+	CHECK(n->port == 4);
+	EQ(n->link, "6.0 Gb/s");
+
+	n = model_find(m, "xhci0");
+	CHECK(n != NULL && n->parent == model_find(m, "mainbus0"));
+	EQ(n->detail, "xHCI 1.10");
+	CHECK(m->others.n == 2 && strcmp(m->others.v[0],
+	    "pppoe0: received unexpected PADO") == 0);
+	model_free(m);
+}
+
+static const char boot_text[] =
+    "OpenBSD 8.0 (GENERIC) #1: Mon Dec  7 14:23:53 MST 2026\n"
+    "    (hidden)\n"
+    "mainbus0 at root\n"
+    "usb0 at mainbus0: USB revision 3.0\n"
+    "uhub0 at usb0 configuration 1 interface 0 \"root hub\" rev 3.00/1.00 addr 1\n"
+    "uftdi0 at uhub0 port 4 configuration 1 interface 0 \"FTDI UART\" rev 2.00/6.00 addr 2\n"
+    "ucom0 at uftdi0 portno 1: usb0.0.00004.0\n";
+
+static void
+test_join(void)
+{
+	struct model *m;
+	char *live;
+
+	/* The live buffer: the boot part, then more. */
+	live = xasprintf("%sucom0 detached\nuftdi0 detached\n"
+	    "uftdi0 at uhub0 port 4 configuration 1 interface 0 \"FTDI UART\" rev 2.00/6.00 addr 2\n"
+	    "umass0 at uhub0 port 2 configuration 1 interface 0 \"Stick\" rev 2.00/1.00 addr 3\n",
+	    boot_text);
+	m = build(boot_text, live);
+	CHECK(m->late == 1 && m->wrapped == 0);
+	CHECK(model_find(m, "uftdi0")->state == ST_LATE);
+	CHECK(model_find(m, "ucom0")->state == ST_DETACHED);
+	CHECK(model_find(m, "umass0")->state == ST_LATE);
+	CHECK(model_find(m, "umass0")->parent == model_find(m, "uhub0"));
+	model_free(m);
+	free(live);
+
+	/* Wrapped, but the end of the boot part is still there. */
+	m = build(boot_text, "ion 0 \"root hub\" rev 3.00/1.00 addr 1\n"
+	    "uftdi0 at uhub0 port 4 configuration 1 interface 0 \"FTDI UART\" rev 2.00/6.00 addr 2\n"
+	    "ucom0 at uftdi0 portno 1: usb0.0.00004.0\n"
+	    "umass0 at uhub0 port 2 configuration 1 interface 0 \"Stick\" rev 2.00/1.00 addr 3\n");
+	CHECK(m->wrapped == 0 && m->late == 1);
+	CHECK(model_find(m, "umass0")->state == ST_LATE);
+	CHECK(model_find(m, "uftdi0")->state == ST_ATTACHED);
+	model_free(m);
+
+	/* Wrapped past the boot part: lines may be missing. */
+	m = build(boot_text, "ached\n"
+	    "umass0 at uhub0 port 2 configuration 1 interface 0 \"Stick\" rev 2.00/1.00 addr 3\n");
+	CHECK(m->wrapped == 1);
+	CHECK(model_find(m, "umass0")->state == ST_LATE);
+	CHECK(model_find(m, "ached") == NULL);
+	model_free(m);
+
+	/* Two boots in dmesg.boot: only the last one counts. */
+	live = xasprintf("OpenBSD 7.9 (GENERIC) #9: old\n    (hidden)\n"
+	    "mainbus0 at root\noldbus0 at mainbus0\n%s", boot_text);
+	m = build(live, NULL);
+	CHECK(model_find(m, "oldbus0") == NULL);
+	CHECK(model_find(m, "ucom0") != NULL);
+	EQ(m->os, "OpenBSD 8.0");
+	model_free(m);
+	free(live);
+
+	/* Only the live buffer, with no header: the cut first line goes. */
+	m = build(NULL, "us0 at mainbus0\nmainbus0 at root\npci0 at mainbus0 bus 0\n");
+	CHECK(m->wrapped == 1);
+	CHECK(model_find(m, "pci0") != NULL);
+	CHECK(model_find(m, "us0") == NULL);
+	model_free(m);
+
+	/* A device named before its parent's attach line. */
+	m = build("foo0 at bar0\nbar0 at mainbus0\nmainbus0 at root\n", NULL);
+	CHECK(model_find(m, "foo0")->parent == model_find(m, "bar0"));
+	CHECK(model_find(m, "bar0")->parent == model_find(m, "mainbus0"));
+	CHECK(model_find(m, "bar0")->state == ST_ATTACHED);
+	model_free(m);
+}
+
+static void
+hide_eq(enum src src, const char *in, const char *want, int line)
+{
+	char *got = hide_text(src, in);
+
+	eq(got, want, in, __FILE__, line);
+	free(got);
+}
+
+#define HIDE(src, in, want) hide_eq((src), (in), (want), __LINE__)
+
+static void
+test_hide(void)
+{
+	char *a = mac(1), *in, *want;
+
+	in = xasprintf("em0 at pci0 dev 31 function 6 \"Intel I219-V\" rev 0x31: "
+	    "msi, address %s\n", a);
+	HIDE(SRC_DMESG, in, "em0 at pci0 dev 31 function 6 \"Intel I219-V\" rev "
+	    "0x31: msi, address (hidden)\n");
+	free(in);
+	in = xasprintf("arp info overwritten for 10.1.2.3 by %s on vport0\n", a);
+	HIDE(SRC_DMESG, in, "arp info overwritten for (hidden) by (hidden) on "
+	    "vport0\n");
+	free(in);
+	HIDE(SRC_DMESG, "nd6: 2001:db8::1 and fe80::1%em0 duplicated\n",
+	    "nd6: (hidden) and (hidden) duplicated\n");
+	HIDE(SRC_DMESG, "root on sd1a (0123456789abcdef.a) swap on sd1b\n",
+	    "root on sd1a ((hidden).a) swap on sd1b\n");
+	HIDE(SRC_DMESG, "sd0 at scsibus1 targ 0 lun 0: <ATA, X, 1> naa.5000c500a1b2c3d4\n",
+	    "sd0 at scsibus1 targ 0 lun 0: <ATA, X, 1> naa.(hidden)\n");
+	HIDE(SRC_DMESG, "sd2 at scsibus4 targ 1 lun 0: <hp, v1, 0.00> removable "
+	    "serial.03f0330700001234\n",
+	    "sd2 at scsibus4 targ 1 lun 0: <hp, v1, 0.00> removable serial.(hidden)\n");
+	HIDE(SRC_DMESG, "acpibat0 at acpi0: BAT0 model \"X1\" serial 1234 type LiP\n",
+	    "acpibat0 at acpi0: BAT0 model \"X1\" serial (hidden) type LiP\n");
+	HIDE(SRC_DMESG, "nvme0: SAMSUNG X, firmware 5M2Q, serial S4ABC123\n",
+	    "nvme0: SAMSUNG X, firmware 5M2Q, serial (hidden)\n");
+	/* The build line after the header names a user and a host. */
+	HIDE(SRC_DMESG, "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec 7 2026\n"
+	    "    someone@example.org:/usr/src/sys/arch/amd64/compile/GENERIC.MP\n",
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec 7 2026\n    (hidden)\n");
+	/* Not private: these stay. */
+	HIDE(SRC_DMESG, "cpu0: mwait min=64, max=64, C-substates=0.2.1.2.4.1, IBE\n",
+	    "cpu0: mwait min=64, max=64, C-substates=0.2.1.2.4.1, IBE\n");
+	HIDE(SRC_DMESG, "ucom0 at uftdi0 portno 1: usb0.0.00004.0\n",
+	    "ucom0 at uftdi0 portno 1: usb0.0.00004.0\n");
+	HIDE(SRC_DMESG, "iwx0: hw rev 0x350, fw 77.f92b5fed.0, AHCI 1.3.1\n",
+	    "iwx0: hw rev 0x350, fw 77.f92b5fed.0, AHCI 1.3.1\n");
+	HIDE(SRC_DMESG, "state 0: 0x7f:1:2:0x00:0x0000000000000060\n",
+	    "state 0: 0x7f:1:2:0x00:0x0000000000000060\n");
+	HIDE(SRC_DMESG, "uhub0 at usb0 \"hub\" rev 3.00/1.00 addr 1\n",
+	    "uhub0 at usb0 \"hub\" rev 3.00/1.00 addr 1\n");
+
+	HIDE(SRC_HW, "hw.serialno=ABC123\nhw.uuid=7f000000-0000-0000-0000-000000000001\n"
+	    "hw.model=Intel(R) Core(TM) i5\n",
+	    "hw.serialno=(hidden)\nhw.uuid=(hidden)\nhw.model=Intel(R) Core(TM) i5\n");
+	HIDE(SRC_HW, "hw.disknames=sd0:0123456789abcdef,cd0:,sd1:fedcba9876543210\n",
+	    "hw.disknames=sd0:(hidden),cd0:,sd1:(hidden)\n");
+	HIDE(SRC_SENSORS, "hw.sensors.nmea0.angle0=12.3456 degrees (Latitude), OK\n"
+	    "hw.sensors.nmea0.distance0=100.000 m (Altitude), OK\n"
+	    "hw.sensors.cpu0.temp0=57.00 degC\n",
+	    "hw.sensors.nmea0.angle0=(hidden) (Latitude), OK\n"
+	    "hw.sensors.nmea0.distance0=(hidden) (Altitude), OK\n"
+	    "hw.sensors.cpu0.temp0=57.00 degC\n");
+	HIDE(SRC_USB, "usb0\t2\t0403:6001\tfull\t90\t4\tA5ABCDEF\tuftdi0\tFTDI\tUART\n"
+	    "usb0\t1\t8086:0000\tsuper\t0\t0\t\tuhub0\tIntel\thub\n",
+	    "usb0\t2\t0403:6001\tfull\t90\t4\t(hidden)\tuftdi0\tFTDI\tUART\n"
+	    "usb0\t1\t8086:0000\tsuper\t0\t0\t\tuhub0\tIntel\thub\n");
+	HIDE(SRC_MOUNTS, "server.example:/export\t/mnt\tnfs\n/dev/sd0a\t/\tffs\n"
+	    "0123456789abcdef.e\t/home\tffs\n",
+	    "(hidden)\t/mnt\tnfs\n/dev/sd0a\t/\tffs\n(hidden).e\t/home\tffs\n");
+	want = xstrdup("igc0\t1000baseT full-duplex\tactive\n");
+	HIDE(SRC_NET, want, want);
+	free(want);
+	free(a);
+}
+
+static void
+test_formats(void)
+{
+	char *s;
+
+	glyphs_init(1);
+	s = fmt_size(468862128LL * 512);
+	EQ(s, "223.6G");
+	free(s);
+	s = fmt_size(32LL << 30);
+	EQ(s, "32G");
+	free(s);
+	s = fmt_size(1056952320LL);
+	EQ(s, "1008M");
+	free(s);
+	s = fmt_size(-1);
+	EQ(s, "?");
+	free(s);
+	s = memory_module("16GB DDR4 SDRAM PC4-25600 SO-DIMM");
+	EQ(s, "16G DDR4-3200 SO-DIMM");
+	free(s);
+	/* The PC number is rounded: 21300 / 8 is 2662, the rate is 2666. */
+	s = memory_module("8GB DDR4 SDRAM PC4-21300 SO-DIMM");
+	EQ(s, "8G DDR4-2666 SO-DIMM");
+	free(s);
+	s = memory_module("4GB DDR3 SDRAM PC3-10600");
+	EQ(s, "4G DDR3-1333");
+	free(s);
+	s = memory_module("2GB DDR2 SDRAM PC2-6400");
+	EQ(s, "2G DDR2-800");
+	free(s);
+	s = memory_module("8GB DDR3 SDRAM ECC PC3-12800 registered");
+	EQ(s, "8G DDR3-1600 ECC registered");
+	free(s);
+	s = cpu_model_clean("Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz");
+	EQ(s, "Intel Core i5-7500T @ 2.70GHz");
+	free(s);
+	s = cpu_model_clean("AMD Ryzen 7 5800X 8-Core Processor   ");
+	EQ(s, "AMD Ryzen 7 5800X 8-Core Processor");
+	free(s);
+	CHECK(u8width("├─ sd0 °C") == 9);
+	s = u8cut("Intel 100 Series AHCI", 10, "…");
+	EQ(s, "Intel 100…");
+	free(s);
+	s = u8cut("short", 10, "…");
+	EQ(s, "short");
+	free(s);
+	s = fmt_temp(27.8);
+	EQ(s, "28 °C");
+	free(s);
+	s = fmt_ghz(2.8e9);
+	EQ(s, "2.80 GHz");
+	free(s);
+	s = fmt_ghz(8e8);
+	EQ(s, "800 MHz");
+	free(s);
+	glyphs_init(0);
+	s = fmt_temp(57);
+	EQ(s, "57 degC");
+	free(s);
+}
+
+static void
+test_sources(void)
+{
+	struct snap s;
+	struct model *m;
+	struct node *n;
+
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG_BOOT] = xstrdup(
+	    "mainbus0 at root\npci0 at mainbus0 bus 0\n"
+	    "ppb0 at pci0 dev 28 function 0 \"PCIE\" rev 0xf1: msi\n"
+	    "pci1 at ppb0 bus 1\n"
+	    "igc0 at pci1 dev 0 function 0 \"Intel I225-V\" rev 0x03, msix\n"
+	    "cpu0 at mainbus0: apid 0 (boot processor)\n"
+	    "cpu0: Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz, 2793.50 MHz, 06-9e-09\n"
+	    "spdmem0 at mainbus0 addr 0x50: 8GB DDR4 SDRAM PC4-21300 SO-DIMM\n");
+	s.text[SRC_SENSORS] = xstrdup(
+	    "hw.sensors.cpu0.temp0=57.00 degC\n"
+	    "hw.sensors.cpu0.frequency0=2800000000.00 Hz\n"
+	    "hw.sensors.nmea0.timedelta0=0.003471 secs (GPS autonomous), OK, Tue Dec 29 10:11:11.003\n"
+	    "hw.sensors.nmea0.angle0=(hidden) (Latitude), OK\n");
+	s.text[SRC_NET] = xstrdup("lo0\nigc0\t1000baseT full-duplex\tactive\n");
+	s.text[SRC_PCI] = xstrdup("0 1:0:0 vendor 8086 product 15f3 class 02 "
+	    "subclass 00 rev 03 link gen2 x1 max gen2 x1\n"
+	    "0 0:28:0 vendor 8086 product a116 class 06 subclass 04 rev f1\n");
+	s.text[SRC_HW] = xstrdup("hw.physmem=17045651456\nhw.ncpufound=4\n");
+	m = model_build(&s);
+	n = model_find(m, "cpu0");
+	CHECK(n->nsens == 2);
+	CHECK(m->nloose == 2);
+	EQ(m->loose[0]->desc, "GPS autonomous");
+	EQ(m->loose[0]->status, "OK");
+	CHECK(m->loose[1]->has_num == 0);
+	n = model_find(m, "igc0");
+	CHECK(n->isif && n->cls == CL_NETWORK);
+	EQ(n->media, "1000baseT full-duplex");
+	EQ(n->status, "active");
+	CHECK(n->pci != NULL && n->pci->product == 0x15f3 && n->pci->gen == 2);
+	CHECK(model_find(m, "ppb0")->pci->product == 0xa116);
+	CHECK(m->virt.n == 1 && strcmp(m->virt.v[0], "lo0") == 0);
+	{
+		int modules;
+
+		CHECK(model_memory(m, &modules) == 8LL << 30 && modules);
+	}
+	model_free(m);
+	snap_free(snap_copy(&s));
+	for (int i = 0; i < NSRC; i++)
+		free(s.text[i]);
+}
+
+/* The section 4 manuals: .Nm and .Nd, escapes, ranges, the source. */
+static void
+test_manual(void)
+{
+	struct lines names = { 0 };
+	struct snap s;
+	struct model *m;
+	const struct mdrv *d;
+	char *desc, *t;
+	int units[] = { 3, 0, 1, 2, 5 };
+
+	t = man_text("PC\\-ISA bridge \\(em \\fBbold\\fR\\&.");
+	CHECK(strcmp(t, "PC-ISA bridge \xe2\x80\x94 bold.") == 0);
+	free(t);
+	CHECK(man_header(".Dd x\n.Dt USB 4\n.Os\n.Sh NAME\n.Nm usb ,\n"
+	    ".Nm uhub\n.Nd introduction to Universal Serial Bus support\n"
+	    ".Sh SYNOPSIS\n.Nm not\n", &names, &desc) == 0);
+	CHECK(names.n == 2 && strcmp(names.v[0], "usb") == 0 &&
+	    strcmp(names.v[1], "uhub") == 0);
+	CHECK(strcmp(desc, "introduction to Universal Serial Bus support") == 0);
+	free(desc);
+	lines_free(&names);
+	CHECK(man_header(".Sh NAME\n.Nm a\n.Sh SYNOPSIS\n.Nd late\n",
+	    &names, &desc) == -1 && desc == NULL);
+	lines_free(&names);
+
+	/* Where a device is, in words. */
+	{
+		static const struct {
+			const char *pname, *loc;
+			enum state st;
+			const char *want;
+		} pl[] = {
+			{ "bios0", NULL, ST_ATTACHED, "Attached to bios0" },
+			{ "root", NULL, ST_ATTACHED, "The root of the tree" },
+			{ "pci1", "dev 0 function 0", ST_ATTACHED,
+			    "Attached to pci1: device 0, function 0" },
+			{ "scsibus1", "targ 0 lun 0", ST_ATTACHED,
+			    "Attached to scsibus1: target 0, LUN 0" },
+			{ "iic0", "addr 0x50", ST_ATTACHED,
+			    "Attached to iic0: address 0x50" },
+			{ "isa0", "port 0x60/5 irq 1 irq 12", ST_ATTACHED,
+			    "Attached to isa0: port 0x60/5, IRQ 1, IRQ 12" },
+			{ "uftdi0", "portno 1", ST_ATTACHED,
+			    "Attached to uftdi0: port 1" },
+			{ "pckbc0", "(kbd slot)", ST_ATTACHED,
+			    "Attached to pckbc0: the keyboard slot" },
+			{ "acpi0", "PCI0", ST_ATTACHED, "Attached to acpi0" },
+			{ "inteldrm0", "mux 1 extra", ST_ATTACHED,
+			    "Attached to inteldrm0: mux 1 extra" },
+			{ "acpi0", NULL, ST_NODRIVER, "Found on acpi0" },
+		};
+		struct node nd;
+		size_t i;
+
+		for (i = 0; i < sizeof(pl) / sizeof(pl[0]); i++) {
+			memset(&nd, 0, sizeof(nd));
+			nd.pname = (char *)(uintptr_t)pl[i].pname;
+			nd.loc = (char *)(uintptr_t)pl[i].loc;
+			nd.state = pl[i].st;
+			t = node_place(&nd);
+			CHECK(t != NULL && strcmp(t, pl[i].want) == 0);
+			free(t);
+		}
+		memset(&nd, 0, sizeof(nd));
+		CHECK(node_place(&nd) == NULL);
+	}
+
+	/* The text of a manual as man(1) prints it, for the screen. */
+	{
+		struct lines page = { 0 }, out = { 0 };
+
+		lines_split(&page, "NAME\n     bse - Ethernet\n\nSEE ALSO\n"
+		    "     arp(4), brgphy(4), hostname.if(5), arp(4),\n"
+		    "     ifconfig(8) and (not) x( 4), 3com(4)\n\nHISTORY\n"
+		    "     First in OpenBSD 7.1.\n\n");
+		CHECK(man_heading("SEE ALSO") && man_heading("NAME") &&
+		    !man_heading("     bse - Ethernet") && !man_heading("A") &&
+		    !man_heading("") && !man_heading("Name"));
+		man_section(&page, "HISTORY", &out);
+		CHECK(out.n == 1 && strcmp(out.v[0], "     First in OpenBSD 7.1.")
+		    == 0);
+		lines_free(&out);
+		man_section(&page, "FILES", &out);
+		CHECK(out.n == 0);
+		/* Each name once; "x( 4)" and "(not)" are not names. */
+		man_links(&page, &out);
+		CHECK(out.n == 5 && strcmp(out.v[0], "arp(4)") == 0 &&
+		    strcmp(out.v[1], "brgphy(4)") == 0 &&
+		    strcmp(out.v[2], "hostname.if(5)") == 0 &&
+		    strcmp(out.v[3], "ifconfig(8)") == 0 &&
+		    strcmp(out.v[4], "3com(4)") == 0);
+		lines_free(&out);
+		lines_free(&page);
+		/* A line that ends in a name: no read past its end. */
+		lines_split(&page, "SEE ALSO\n     sd(4)\n     wd\n");
+		man_links(&page, &out);
+		CHECK(out.n == 1 && strcmp(out.v[0], "sd(4)") == 0);
+		lines_free(&out);
+		lines_free(&page);
+	}
+
+	glyphs_init(1);
+	t = unit_ranges("sd", units, 5);
+	CHECK(strcmp(t, "sd0\xe2\x80\x93" "3,sd5") == 0);
+	free(t);
+	t = unit_ranges("em", units + 1, 1);
+	CHECK(strcmp(t, "em0") == 0);
+	free(t);
+
+	/* A manual's line is not a private value: "serial adapter" stays. */
+	t = hide_text(SRC_DRIVERS, "uftdi\tuftdi\tFTDI USB serial adapter\n");
+	CHECK(strcmp(t, "uftdi\tuftdi\tFTDI USB serial adapter\n") == 0);
+	free(t);
+
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG_BOOT] = xstrdup("OpenBSD 8.0 (GENERIC) #1\n"
+	    "    (hidden)\nmainbus0 at root\nuhub0 at usb0\n");
+	s.text[SRC_DRIVERS] = xstrdup("uhub\tusb\tintroduction to USB\n"
+	    "bad line\n");
+	m = model_build(&s);
+	CHECK(m->ndrv == 1);
+	CHECK((d = model_manual(m, "uhub")) != NULL && strcmp(d->page, "usb") == 0 &&
+	    strcmp(d->desc, "introduction to USB") == 0);
+	CHECK(model_manual(m, "mainbus") == NULL && model_manual(m, NULL) == NULL);
+	model_free(m);
+	for (int i = 0; i < NSRC; i++)
+		free(s.text[i]);
+}
+
+int
+main(void)
+{
+	glyphs_init(1);
+	test_names();
+	test_shapes();
+	test_join();
+	test_hide();
+	test_formats();
+	test_sources();
+	test_manual();
+	if (failures) {
+		fprintf(stderr, "unit tests: %d of %d checks failed\n", failures,
+		    checks);
+		return 1;
+	}
+	printf("unit tests passed: %d checks\n", checks);
+	return 0;
+}

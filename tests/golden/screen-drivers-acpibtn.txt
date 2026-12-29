@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks  [3 Drivers]
+┌ Drivers 55 ──────────────────────┐┌ acpibtn(4) ──────────────────────────────────────────────────┐
+│acpi0           acpi              ││ ACPI button                                                  │
+│acpibtn0–1      acpibtn           ││                                                              │
+│acpicmos0       acpicmos          ││ acpibtn0 SLPB                                                │
+│acpicpu0–3      acpicpu           ││          Attached to acpi0                                   │
+│acpiec0         acpiec            ││ acpibtn1 PWRB                                                │
+│acpihpet0       acpihpet          ││          Attached to acpi0                                   │
+│acpimadt0       acpimadt          ││                                                              │
+│acpimcfg0       acpimcfg          ││ DESCRIPTION                                                  │
+│acpipci0        acpipci           ││      The acpibtn driver handles the power button, the sleep  │
+│acpiprt0–23     acpiprt           ││      button and the lid of a machine.  The sysctl            │
+│acpipwrres0–27  acpipwrres        ││      machdep.pwraction sets what the power button does.      │
+│acpitimer0      acpitimer         ││                                                              │
+│acpitz0–1       acpitz            ││      This page is a test page of hwtree(1): the real page    │
+│acpivideo0      acpivideo         ││      comes with the system.                                  │
+│acpivout0       acpivout          ││                                                              │
+│ahci0           ahci              ││ Sections: SEE ALSO                                           │
+│audio0          audio             ││                                                              │
+│azalia0         azalia            ││                                                              │
+│bios0           bios              ││                                                              │
+│cpu0–3          cpu               ││                                                              │
+│drm0            drm               ││                                                              │
+│em0             em                ││                                                              │
+│ichiic0         ichiic            ││                                                              │
+│igc0            igc               ││ Enter reads the manual                                       │
+│iic0            iic               ││ t shows acpibtn0 in the tree                                 │
+└──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
+ j k move  Enter manual  t tree  / find  1 2 3 tabs  ? help  q quit

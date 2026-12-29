@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   [acpibtn(4)]
+┌ acpibtn(4) ────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
+│  NAME              ││NAME                                                                        │
+│  SYNOPSIS          ││     acpibtn - ACPI button                                                  │
+│  DESCRIPTION       ││                                                                            │
+│  SEE ALSO          ││SYNOPSIS                                                                    │
+│                    ││     acpibtn* at acpi?                                                      │
+│Devices             ││                                                                            │
+│  acpibtn0 acpibtn1 ││DESCRIPTION                                                                 │
+│                    ││     The acpibtn driver handles the power button, the sleep button and the  │
+│See also            ││     lid of a machine.  The sysctl machdep.pwraction sets what the power    │
+│▶ acpi(4)           ││     button does.                                                           │
+│  sysctl(8)         ││                                                                            │
+│                    ││     This page is a test page of hwtree(1): the real page comes with the    │
+│                    ││     system.                                                                │
+│                    ││                                                                            │
+│                    ││SEE ALSO                                                                    │
+│                    ││     acpi(4), sysctl(8)                                                     │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+└────────────────────┘└────────────────────────────────────────────────────────────────────────────┘
+ j k scroll  Tab next  Enter go  Esc back  m close  ? help  q quit

@@ -1,0 +1,46 @@
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+cpu0	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3, 47 °C
+cpu1	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3
+cpu2	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3
+cpu3	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3
+efi0	mainbus0	firmware	attached	-	efi(4)	UEFI 2.7
+apm0	mainbus0	other	attached	-	apm(4)	
+psci0	mainbus0	other	attached	-	psci(4)	PSCI 1.1, SMCCC 1.2
+agtimer0	mainbus0	other	attached	-	agtimer(4)	54000 kHz
+simplebus0	mainbus0	bus	attached	-	-	
+bcmintc0	simplebus0	other	attached	-	-	
+bcmdog0	simplebus0	other	attached	-	bcmdog(4)	
+pluart0	simplebus0	other	attached	-	pluart(4)	rev 0, 16 byte fifo
+bcmmbox0	simplebus0	other	attached	-	bcmmbox(4)	
+bcmgpio0	simplebus0	other	attached	-	bcmgpio(4)	
+gpio0	bcmgpio0	bus	attached	-	gpio(4)	
+gpio1	bcmgpio0	bus	attached	-	gpio(4)	
+bcmaux0	simplebus0	other	attached	-	bcmaux(4)	
+bcmdmac0	simplebus0	other	attached	-	bcmdmac(4)	DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 DMA9
+"firmware"	simplebus0	other	no driver	-	-	firmware
+"power"	simplebus0	other	no driver	-	-	power
+"mailbox"	simplebus0	other	no driver	-	-	mailbox
+bse0	simplebus0	network	attached	-	bse(4)	1000baseT full-duplex  active
+brgphy0	bse0	other	attached	-	brgphy(4)	BCM5481 10/100/1000baseT PHY, rev. 2
+sdhc0	simplebus0	storage	attached	-	sdhc(4)	
+sdmmc0	sdhc0	storage	attached	-	sdmmc(4)	4-bit, sd high-speed, mmc high-speed, dma
+scsibus0	sdmmc0	bus	attached	-	scsi(4)	
+sd0	scsibus0	storage	attached	-	sd(4)	SD/MMC SC32G, 29.7G  root
+bcmtmon0	simplebus0	sensor	attached	-	bcmtmon(4)	47 °C
+bcmpcie0	simplebus0	bus	attached	-	bcmpcie(4)	
+pci0	bcmpcie0	bus	attached	-	pci(4)	
+ppb0	pci0	bus	attached	-	ppb(4)	Broadcom BCM2711
+pci1	ppb0	bus	attached	-	pci(4)	
+xhci0	pci1	usb	attached	-	xhci(4)	VIA VL805 xHCI
+usb0	xhci0	usb	attached	-	usb(4)	USB revision 3.0
+uhub0	usb0	usb	attached	usb 1106:0000	usb(4)	VIA xHCI root hub
+uhub1	uhub0	usb	attached	usb 2109:3431	usb(4)	VIA Labs USB2.0 Hub, port 1
+ure0	uhub1	network	attached	usb 0bda:8153	ure(4)	Realtek USB 10/100/1000 LAN, port 3  no carrier
+rgephy0	ure0	other	attached	-	rgephy(4)	RTL8251 PHY, rev. 0
+simplefb0	mainbus0	graphics	attached	-	simplefb(4)	1920x1080, 32bpp
+wsdisplay0	simplefb0	graphics	attached	-	wsdisplay(4)	console (std, vt100 emulation)
+vscsi0	-	storage	attached	-	vscsi(4)	
+scsibus1	vscsi0	bus	attached	-	scsi(4)	
+softraid0	-	storage	attached	-	softraid(4)	
+scsibus2	softraid0	bus	attached	-	scsi(4)	

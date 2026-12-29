@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks  [3 Drivers]
+┌ Drivers 55 ──────────────────────┐┌ azalia(4) ───────────────────────────────────────────────────┐
+│acpi0           acpi              ││ generic High Definition Audio device                         │
+│acpibtn0–1      acpibtn           ││                                                              │
+│acpicmos0       acpicmos          ││ azalia0  Intel 100 Series HD Audio, Realtek ALC662           │
+│acpicpu0–3      acpicpu           ││          Attached to pci0: device 31, function 3             │
+│acpiec0         acpiec            ││          → audio0                                            │
+│acpihpet0       acpihpet          ││                                                              │
+│acpimadt0       acpimadt          ││ DESCRIPTION                                                  │
+│acpimcfg0       acpimcfg          ││      The azalia driver supports High Definition Audio        │
+│acpipci0        acpipci           ││      controllers and the codecs on them.  Programs play and  │
+│acpiprt0–23     acpiprt           ││      record sound through the audio(4) layer.                │
+│acpipwrres0–27  acpipwrres        ││                                                              │
+│acpitimer0      acpitimer         ││      This page is a test page of hwtree(1): the real page    │
+│acpitz0–1       acpitz            ││      comes with the system.                                  │
+│acpivideo0      acpivideo         ││                                                              │
+│acpivout0       acpivout          ││ Sections: SEE ALSO                                           │
+│ahci0           ahci              ││                                                              │
+│audio0          audio             ││                                                              │
+│azalia0         azalia            ││                                                              │
+│bios0           bios              ││                                                              │
+│cpu0–3          cpu               ││                                                              │
+│drm0            drm               ││                                                              │
+│em0             em                ││                                                              │
+│ichiic0         ichiic            ││                                                              │
+│igc0            igc               ││ Enter reads the manual                                       │
+│iic0            iic               ││ t shows azalia0 in the tree                                  │
+└──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
+ j k move  Enter manual  t tree  / find  1 2 3 tabs  ? help  q quit

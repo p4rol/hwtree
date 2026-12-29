@@ -1,0 +1,55 @@
+acpi	acpi	Advanced Configuration and Power Interface
+acpibtn	acpibtn	ACPI button
+acpicmos	acpicmos	CMOS memory manager
+acpicpu	acpicpu	ACPI processor power and performance state
+acpiec	acpiec	ACPI embedded controller
+acpihpet	acpihpet	ACPI high precision event timer
+acpimadt	acpimadt	ACPI APIC configuration
+acpimcfg	acpimcfg	ACPI PCI Express configuration space
+acpipci	acpipci	ACPI PCI host bridge
+acpiprt	acpiprt	ACPI PCI routing table configuration
+acpipwrres	acpipwrres	ACPI power resources
+acpitimer	acpitimer	ACPI power management timer
+acpitz	acpitz	ACPI thermal zone
+acpivideo	acpivideo	ACPI video
+acpivout	acpivout	ACPI video output
+ahci	ahci	Advanced Host Controller Interface for Serial ATA
+audio	audio	device-independent audio driver layer
+azalia	azalia	generic High Definition Audio device
+bios	bios	a driver for PC Firmware, aka BIOS
+cpu	cpu	Central Processing Unit
+drm	drm	Direct Rendering Manager device
+em	em	Intel PRO/1000 10/100/1Gb Ethernet device
+ichiic	ichiic	Intel ICH SMBus controller
+igc	igc	Intel I225/I226 1Gb/2.5Gb Ethernet device
+iic	iic	Inter IC (I2C) bus
+inteldrm	drm	Direct Rendering Manager device
+intelpmc	intelpmc	Intel power management controller
+ioapic	ioapic	I/O Advanced Programmable Interrupt Controller
+isa	isa	introduction to ISA bus support
+isadma	isa	introduction to ISA bus support
+mainbus	mainbus	device tree root
+mpath	mpath	SCSI multipath
+pchb	pchb	PCI-Host Bridge
+pci	pci	introduction to PCI bus support
+pcib	pcib	PCI-ISA bridge
+pckbc	pckbc	PC (ISA) keyboard controller driver
+pckbd	pckbd	PC keyboard driver for wscons
+pcppi	pcppi	PC (ISA) control and timer port driver
+ppb	ppb	PCI-PCI bridge
+scsibus	scsi	SCSI system
+sd	sd	SCSI disk driver
+softraid	softraid	software RAID
+spdmem	spdmem	Serial Presence Detect memory
+spkr	speaker	console speaker device driver
+tpm	tpm	Trusted Platform Module device
+ucom	ucom	USB tty support
+uftdi	uftdi	FTDI USB serial adapter
+uhub	usb	introduction to Universal Serial Bus support
+umass	umass	USB mass storage support
+usb	usb	introduction to Universal Serial Bus support
+vmm	vmm	virtual machine monitor
+vscsi	vscsi	virtual SCSI controller
+wsdisplay	wsdisplay	generic display device support in wscons
+wskbd	wskbd	generic keyboard support in wscons
+xhci	xhci	USB eXtensible Host Controller Interface

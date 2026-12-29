@@ -1,0 +1,12 @@
+QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPUs · 3.9G · OpenBSD 8.0 amd64
+┌ CPU ────────────────────────────────┐ ┌ Memory  3.9G ───────────────────────┐ ┌ Storage ────────────────────────────┐
+│ QEMU Virtual CPU version 2.5+       │ │ kernel sees 3.9G, user 3.9G         │ │ pciide0                             │
+│ 2 CPUs, 1 online, SMT off           │ │                                     │ │   wd0  30G  root  QEMU HARDDISK     │
+│ cache L2 4MB, L3 16MB               │ │                                     │ │ atapiscsi0                          │
+│                                     │ │                                     │ │   cd0  QEMU QEMU DVD-ROM            │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘
+┌ Network ────────────────────────────┐ ┌ USB ────────────────────────────────┐ ┌ Other ──────────────────────────────┐
+│ vio0  1 queue, mtu 1500             │ │ uhci0  USB 1.0                      │ │ Graphics  Bochs VGA                 │
+│       autoselect  active            │ │   port 1  QEMU QEMU USB Tablet      │ │ Sensors   pvclock0, viomb0          │
+│ virtual: lo0 enc0 pflog0            │ │                                     │ │ ⚠ 9 devices with no driver          │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘

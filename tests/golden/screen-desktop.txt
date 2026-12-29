@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ mainbus0 ───────────────────────────────────┐
+│▾ mainbus0                     ││ mainbus(4): device tree root                │
+│  ├─▾ bios0                    ││ The root of the tree                        │
+│  │ └─▸ acpi0 (79)             ││                                             │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70…││ Press d to see what the kernel said about   │
+│  ├── ioapic0                  ││ mainbus0 (1 line)                           │
+│  ├─▾ pci0                     ││                                             │
+│  │ ├── pchb0                  ││                                             │
+│  │ ├─▸ inteldrm0 (2)          ││                                             │
+│  │ ├─▸ xhci0 (7)              ││                                             │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││                                             │
+│  │ ├─▾ ppb0 ─ pci1            ││                                             │
+│  │ │ └── igc0  1000baseT full…││                                             │
+│  │ ├─▾ pcib0 ─ isa0           ││                                             │
+│  │ │ ├── isadma0              ││                                             │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │
+│  │ │ └── pcppi0 ─ spkr0       ││                                             │
+│  │ ├── azalia0 ─ audio0       ││                                             │
+│  │ ├─▾ ichiic0 ─ iic0         ││                                             │
+│  │ │ ├── spdmem0              ││                                             │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

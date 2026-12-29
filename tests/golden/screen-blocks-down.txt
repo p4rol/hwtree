@@ -1,0 +1,36 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree  [2 Blocks]  3 Drivers
+┌ CPU ────────────────────────────────┐ ┌ Memory  16G ────────────────────────┐ ┌ Storage ────────────────────────────┐
+│ Intel Core i5-7500T @ 2.70GHz       │ │ spdmem0   8G DDR4-2666 SO-DIMM      │ │ ahci0 port 0  6.0 Gb/s              │
+│ 4 CPUs, 4 online, SMT off           │ │ spdmem1   8G DDR4-2666 SO-DIMM      │ │   sd0  447.1G  in use  EXAMPLE SSD… │
+│ 57 °C   2.55–2.70 GHz               │ │ kernel sees 15.9G, user 14.9G       │ │ ahci0 port 4  6.0 Gb/s              │
+│ cache L2 256KB, L3 6MB              │ │                                     │ │   sd1  223.6G  root  EXAMPLE SSD 2… │
+│                                     │ │                                     │ │ usb port 2  (after boot)            │
+│                                     │ │                                     │ │   sd2  14.5G  EXAMPLE Stick         │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘
+┌ Network ────────────────────────────┐ ┌ USB ────────────────────────────────┐ ┌ Other ──────────────────────────────┐
+│ igc0  Intel I225-V                  │ │ xhci0  USB 3.0                      │ │ Graphics  Intel HD Graphics 630     │
+│       1000baseT full-duplex  active │ │   port 4  FTDI FT232R USB UART      │ │ Audio     Realtek ALC662            │
+│▶em0   Intel I219-V                  │ │           → ucom0 (cuaU0)           │ │ TPM       1.2, EXM EXTPM12          │
+│       1000baseT full-duplex  active │ │   port 2  EXAMPLE Stick  → sd2      │ │ Sensors   acpitz0 28 °C, acpitz1 3… │
+│ 4 virtual interfaces (-v)           │ │                                     │ │ ⚠ 10 devices with no driver         │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘
+┌ em0 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ em(4): Intel PRO/1000 10/100/1Gb Ethernet device                                                                     │
+│ Intel I219-V                                                                                                         │
+│ Attached to pci0: device 31, function 6                                                                              │
+│ rev 0x31                                                                                                             │
+│ msi, address (hidden)                                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+ arrows move  Enter tree  m manual  1 2 3 tabs  ? help  q quit

@@ -1,0 +1,6 @@
+lo0
+igc0	1000baseT full-duplex	active
+em0	1000baseT full-duplex	active
+enc0
+pflog0
+vlan10	1000baseT full-duplex	active

@@ -1,0 +1,39 @@
+EXAMPLE SFF-1 - i5-7500T - 4 CPUs - 16G - OpenBSD 8.0 amd64
++ CPU -----------------------------------------------------+
+| Intel Core i5-7500T @ 2.70GHz                            |
+| 4 CPUs, 4 online, SMT off                                |
+| 57 degC   2.55-2.70 GHz                                  |
+| cache L2 256KB, L3 6MB                                   |
++----------------------------------------------------------+
++ Memory  16G ---------------------------------------------+
+| spdmem0   8G DDR4-2666 SO-DIMM                           |
+| spdmem1   8G DDR4-2666 SO-DIMM                           |
+| kernel sees 15.9G, user 14.9G                            |
++----------------------------------------------------------+
++ Storage -------------------------------------------------+
+| ahci0 port 0  6.0 Gb/s                                   |
+|   sd0  447.1G  in use  EXAMPLE SSD 480G                  |
+| ahci0 port 4  6.0 Gb/s                                   |
+|   sd1  223.6G  root  EXAMPLE SSD 240G                    |
+| usb port 2  (after boot)                                 |
+|   sd2  14.5G  EXAMPLE Stick                              |
++----------------------------------------------------------+
++ Network -------------------------------------------------+
+| igc0  Intel I225-V                                       |
+|       1000baseT full-duplex  active                      |
+| em0   Intel I219-V                                       |
+|       1000baseT full-duplex  active                      |
+| 4 virtual interfaces (-v)                                |
++----------------------------------------------------------+
++ USB -----------------------------------------------------+
+| xhci0  USB 3.0                                           |
+|   port 4  FTDI FT232R USB UART  -> ucom0 (cuaU0)         |
+|   port 2  EXAMPLE Stick  -> sd2                          |
++----------------------------------------------------------+
++ Other ---------------------------------------------------+
+| Graphics  Intel HD Graphics 630                          |
+| Audio     Realtek ALC662                                 |
+| TPM       1.2, EXM EXTPM12                               |
+| Sensors   acpitz0 28 degC, acpitz1 30 degC, nmea0        |
+| ! 10 devices with no driver                              |
++----------------------------------------------------------+

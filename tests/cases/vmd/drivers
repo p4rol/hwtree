@@ -1,0 +1,20 @@
+bios	bios	a driver for PC Firmware, aka BIOS
+com	com	serial communications interface
+cpu	cpu	Central Processing Unit
+isa	isa	introduction to ISA bus support
+isadma	isa	introduction to ISA bus support
+mainbus	mainbus	device tree root
+mpath	mpath	SCSI multipath
+pchb	pchb	PCI-Host Bridge
+pci	pci	introduction to PCI bus support
+pvbus	pvbus	paravirtual device tree root
+pvclock	pvclock	paravirtual clock driver
+scsibus	scsi	SCSI system
+sd	sd	SCSI disk driver
+softraid	softraid	software RAID
+vio	vio	VirtIO network device
+vioblk	vioblk	VirtIO disk
+viornd	viornd	VirtIO random number device
+virtio	virtio	VirtIO support driver
+vmmci	vmmci	VMM control interface
+vscsi	vscsi	virtual SCSI controller

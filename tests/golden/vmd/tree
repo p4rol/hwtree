@@ -1,0 +1,21 @@
+OpenBSD VMM · i5-7500T · 1 CPU · 1008M · OpenBSD 8.0 amd64
+mainbus0
+├─ bios0                     SMBIOS 2.4, SeaBIOS 1.16.3p0-OpenBSD 04/01/2014
+│  └─ ⚠ 1 not configured     acpi
+├─ cpu0                      Intel Core i5-7500T @ 2.70GHz
+├─ pvbus0 ─ pvclock0
+├─ pci0
+│  ├─ pchb0                  OpenBSD VMM Host
+│  ├─ virtio0 ─ viornd0      Qumranet Virtio RNG
+│  ├─ virtio1                Qumranet Virtio Network
+│  │  └─ vio0                                                 autoselect  active
+│  ├─ virtio2                Qumranet Virtio Storage
+│  │  └─ vioblk0 ─ scsibus1
+│  │     └─ sd0              VirtIO Block Device                       10G  root
+│  └─ virtio3 ─ vmmci0       OpenBSD VMM Control
+└─ isa0
+   ├─ isadma0
+   └─ com0                   ns8250, no fifo
+mpath0 ─ scsibus0
+vscsi0 ─ scsibus2
+softraid0 ─ scsibus3

@@ -1,0 +1,71 @@
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+bios0	mainbus0	firmware	attached	-	bios(4)	SMBIOS 2.8, SeaBIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+acpi0	bios0	firmware	attached	-	acpi(4)	ACPI 1.0
+acpitimer0	acpi0	firmware	attached	-	acpitimer(4)	3579545 Hz, 24 bits
+acpimadt0	acpi0	firmware	attached	-	acpimadt(4)	PC-AT compat
+acpihpet0	acpi0	firmware	attached	-	acpihpet(4)	100000000 Hz
+acpiprt0	acpi0	firmware	attached	-	acpiprt(4)	bus 0 (PCI0)
+"ACPI0006"	acpi0	other	no driver	-	-	ACPI0006
+acpipci0	acpi0	bus	attached	-	acpipci(4)	
+"PNP0A06"	acpi0	other	no driver	-	-	PNP0A06
+"PNP0A06"	acpi0	other	no driver	-	-	PNP0A06
+"PNP0A06"	acpi0	other	no driver	-	-	PNP0A06
+"QEMU0002"	acpi0	other	no driver	-	-	QEMU0002
+"PNP0303"	acpi0	other	no driver	-	-	PNP0303
+"PNP0F13"	acpi0	other	no driver	-	-	PNP0F13
+acpicmos0	acpi0	firmware	attached	-	acpicmos(4)	
+"ACPI0010"	acpi0	other	no driver	-	-	ACPI0010
+"QEMUVGID"	acpi0	other	no driver	-	-	QEMUVGID
+acpicpu0	acpi0	firmware	attached	-	acpicpu(4)	C1(@1 halt!)
+cpu0	mainbus0	cpu	attached	-	cpu(4)	QEMU Virtual CPU version 2.5+
+ioapic0	mainbus0	other	attached	-	ioapic(4)	apid 0 pa 0xfec00000, version 11, 24 pins
+pvbus0	mainbus0	bus	attached	-	pvbus(4)	
+pvclock0	pvbus0	sensor	attached	-	pvclock(4)	
+pci0	mainbus0	bus	attached	-	pci(4)	
+pchb0	pci0	bus	attached	-	pchb(4)	Intel 82441FX
+pcib0	pci0	bus	attached	-	pcib(4)	Intel 82371SB ISA
+isa0	pcib0	bus	attached	-	isa(4)	
+isadma0	isa0	bus	attached	-	isa(4)	
+fdc0	isa0	other	attached	-	fdc(4)	
+fd0	fdc0	other	attached	-	fd(4)	density unknown
+pckbc0	isa0	input	attached	-	pckbc(4)	
+pckbd0	pckbc0	input	attached	-	pckbd(4)	
+wskbd0	pckbd0	input	attached	-	wskbd(4)	console keyboard, using wsdisplay0
+pms0	pckbc0	input	attached	-	pms(4)	
+wsmouse0	pms0	input	attached	-	wsmouse(4)	
+pcppi0	isa0	other	attached	-	pcppi(4)	
+spkr0	pcppi0	other	attached	-	speaker(4)	
+pciide0	pci0	storage	attached	-	pciide(4)	Intel 82371SB IDE
+wd0	pciide0	storage	attached	-	wd(4)	QEMU HARDDISK, 30G  root
+atapiscsi0	pciide0	other	attached	-	atapiscsi(4)	
+scsibus1	atapiscsi0	bus	attached	-	scsi(4)	
+cd0	scsibus1	storage	attached	-	cd(4)	QEMU QEMU DVD-ROM
+uhci0	pci0	usb	attached	-	uhci(4)	Intel 82371SB USB
+usb0	uhci0	usb	attached	-	usb(4)	USB revision 1.0
+uhub0	usb0	usb	attached	usb 8086:0000	usb(4)	Intel UHCI root hub
+uhidev0	uhub0	bus	attached	usb 0627:0001	uhidev(4)	QEMU QEMU USB Tablet, port 1
+ums0	uhidev0	input	attached	-	ums(4)	5 buttons, Z dir
+wsmouse1	ums0	input	attached	-	wsmouse(4)	
+piixpm0	pci0	bus	attached	-	piixpm(4)	Intel 82371AB Power
+iic0	piixpm0	bus	attached	-	iic(4)	
+vga1	pci0	graphics	attached	-	vga(4)	Bochs VGA
+wsdisplay0	vga1	graphics	attached	-	wsdisplay(4)	console (80x25, vt100 emulation)
+virtio0	pci0	bus	attached	-	virtio(4)	Qumranet Virtio Memory Balloon
+viomb0	virtio0	sensor	attached	-	viomb(4)	
+ppb0	pci0	bus	attached	-	ppb(4)	Red Hat Qemu PCI-PCI
+pci1	ppb0	bus	attached	-	pci(4)	
+virtio1	pci0	bus	attached	-	virtio(4)	Qumranet Virtio Network
+vio0	virtio1	network	attached	-	vio(4)	1 queue, mtu 1500, autoselect  active
+ppb1	pci0	bus	attached	-	ppb(4)	Red Hat Qemu PCI-PCI
+pci2	ppb1	bus	attached	-	pci(4)	
+ppb2	pci2	bus	attached	-	ppb(4)	Red Hat Qemu PCI-PCI
+pci3	ppb2	bus	attached	-	pci(4)	
+ppb3	pci0	bus	attached	-	ppb(4)	Red Hat Qemu PCI-PCI
+pci4	ppb3	bus	attached	-	pci(4)	
+mpath0	-	bus	attached	-	mpath(4)	
+scsibus0	mpath0	bus	attached	-	scsi(4)	
+vscsi0	-	storage	attached	-	vscsi(4)	
+scsibus2	vscsi0	bus	attached	-	scsi(4)	
+softraid0	-	storage	attached	-	softraid(4)	
+scsibus3	softraid0	bus	attached	-	scsi(4)	

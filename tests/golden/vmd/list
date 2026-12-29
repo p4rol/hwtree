@@ -1,0 +1,28 @@
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+bios0	mainbus0	firmware	attached	-	bios(4)	SMBIOS 2.4, SeaBIOS 1.16.3p0-OpenBSD 04/01/2014
+"acpi"	bios0	other	no driver	-	-	acpi
+cpu0	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz
+pvbus0	mainbus0	bus	attached	-	pvbus(4)	
+pvclock0	pvbus0	other	attached	-	pvclock(4)	
+pci0	mainbus0	bus	attached	-	pci(4)	
+pchb0	pci0	bus	attached	-	pchb(4)	OpenBSD VMM Host
+virtio0	pci0	bus	attached	-	virtio(4)	Qumranet Virtio RNG
+viornd0	virtio0	other	attached	-	viornd(4)	
+virtio1	pci0	bus	attached	-	virtio(4)	Qumranet Virtio Network
+vio0	virtio1	network	attached	-	vio(4)	autoselect  active
+virtio2	pci0	bus	attached	-	virtio(4)	Qumranet Virtio Storage
+vioblk0	virtio2	storage	attached	-	vioblk(4)	
+scsibus1	vioblk0	bus	attached	-	scsi(4)	
+sd0	scsibus1	storage	attached	-	sd(4)	VirtIO Block Device, 10G  root
+virtio3	pci0	bus	attached	-	virtio(4)	OpenBSD VMM Control
+vmmci0	virtio3	sensor	attached	-	vmmci(4)	
+isa0	mainbus0	bus	attached	-	isa(4)	
+isadma0	isa0	bus	attached	-	isa(4)	
+com0	isa0	serial	attached	-	com(4)	ns8250, no fifo
+mpath0	-	bus	attached	-	mpath(4)	
+scsibus0	mpath0	bus	attached	-	scsi(4)	
+vscsi0	-	storage	attached	-	vscsi(4)	
+scsibus2	vscsi0	bus	attached	-	scsi(4)	
+softraid0	-	storage	attached	-	softraid(4)	
+scsibus3	softraid0	bus	attached	-	scsi(4)	

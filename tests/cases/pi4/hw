@@ -1,0 +1,13 @@
+hw.machine=arm64
+hw.model=ARM Cortex-A72 r0p3
+hw.ncpu=4
+hw.ncpufound=4
+hw.ncpuonline=4
+hw.physmem=4124856320
+hw.usermem=4124839936
+hw.vendor=Raspberry Pi Foundation
+hw.product=Raspberry Pi 4 Model B Rev 1.4
+hw.disknames=sd0:(hidden)
+hw.ucomnames=
+kern.ostype=OpenBSD
+kern.osrelease=8.0

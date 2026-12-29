@@ -1,0 +1,18 @@
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+pci0	mainbus0	bus	attached	-	pci(4)	
+xhci0	pci0	usb	attached	pci 8086:51ed	xhci(4)	Intel 600 Series xHCI
+usb0	xhci0	usb	attached	-	usb(4)	USB revision 3.0
+uhub0	usb0	usb	attached	usb 8086:0000	usb(4)	Intel xHCI root hub
+uvideo0	uhub0	other	attached	usb 04f2:b7b6	uvideo(4)	Chicony Integrated Camera, port 6
+video0	uvideo0	other	attached	-	video(4)	
+ugen0	uhub0	other	attached	usb 8087:0026	ugen(4)	Intel AX201 Bluetooth, port 10
+umass0	uhub0	storage	detached	-	umass(4)	SanDisk Ultra Fit, port 1  detached
+scsibus4	umass0	bus	detached	-	scsi(4)	
+sd2	scsibus4	storage	detached	-	sd(4)	SanDisk Ultra Fit, 28.7G
+uhidev0	uhub0	bus	attached after boot	usb 046d:c52b	uhidev(4)	Logitech USB Receiver, port 3  attached after boot
+ums0	uhidev0	input	attached after boot	-	ums(4)	16 buttons, Z and W dir
+wsmouse1	ums0	input	attached after boot	-	wsmouse(4)	
+ukbd0	uhidev0	input	attached after boot	-	ukbd(4)	8 variable keys, 6 key codes
+wskbd1	ukbd0	input	attached after boot	-	wskbd(4)	
+ure0	uhub0	network	attached after boot	usb 0bda:8156	ure(4)	Realtek USB 10/100/1G/2.5G LAN, port 4  2500baseT full-duplex  active  attached after boot

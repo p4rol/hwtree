@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ───────────────────────────────┐┌ acpibtn0 ──────────────────────────────────────────────┐
+│▾ mainbus0                              ││ acpibtn(4): ACPI button                                │
+│  ├─▾ bios0                             ││ SLPB                                                   │
+│  │ └─▾ acpi0                           ││ Attached to acpi0                                      │
+│  │   ├── acpitimer0                    ││                                                        │
+│  │   ├── acpimadt0                     ││ Press d to see what the kernel said about acpibtn0     │
+│  │   ├── acpimcfg0                     ││ (1 line)                                               │
+│  │   ├── acpihpet0                     ││                                                        │
+│  │   ├─▸ acpiprt0–23                   ││                                                        │
+│  │   ├── acpiec0                       ││                                                        │
+│  │   ├── acpipci0                      ││                                                        │
+│  │   ├── acpicmos0                     ││                                                        │
+│  │   ├── acpibtn0                      ││                                                        │
+│  │   ├── intelpmc0                     ││                                                        │
+│  │   ├── acpibtn1                      ││                                                        │
+│  │   ├── tpm0                          ││                                                        │
+│  │   ├─▸ acpicpu0–3                    ││                                                        │
+│  │   ├─▸ acpipwrres0–27                ││                                                        │
+│  │   ├─▸ acpitz0–1  28 °C / 30 °C      ││                                                        │
+│  │   ├─▸ acpivideo0 (1)                ││                                                        │
+│  │   └─▸ ⚠ 8 not configured            ││                                                        │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70 GHz      ││                                                        │
+│  ├── ioapic0                           ││                                                        │
+│  ├─▾ pci0                              ││                                                        │
+│  │ ├── pchb0                           ││                                                        │
+│  │ ├─▸ inteldrm0 (2)                   ││                                                        │
+└────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

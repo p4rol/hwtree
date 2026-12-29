@@ -1,0 +1,49 @@
+acpi	acpi	Advanced Configuration and Power Interface
+acpicmos	acpicmos	CMOS memory manager
+acpicpu	acpicpu	ACPI processor power and performance state
+acpihpet	acpihpet	ACPI high precision event timer
+acpimadt	acpimadt	ACPI APIC configuration
+acpipci	acpipci	ACPI PCI host bridge
+acpiprt	acpiprt	ACPI PCI routing table configuration
+acpitimer	acpitimer	ACPI power management timer
+atapiscsi	atapiscsi	ATAPI<->SCSI adapter
+bios	bios	a driver for PC Firmware, aka BIOS
+cd	cd	ATAPI and SCSI CD-ROM driver
+cpu	cpu	Central Processing Unit
+fd	fd	file descriptor files
+fdc	fdc	NEC765 compatible floppy disk driver
+iic	iic	Inter IC (I2C) bus
+ioapic	ioapic	I/O Advanced Programmable Interrupt Controller
+isa	isa	introduction to ISA bus support
+isadma	isa	introduction to ISA bus support
+mainbus	mainbus	device tree root
+mpath	mpath	SCSI multipath
+pchb	pchb	PCI-Host Bridge
+pci	pci	introduction to PCI bus support
+pcib	pcib	PCI-ISA bridge
+pciide	pciide	PCI IDE controller driver
+pckbc	pckbc	PC (ISA) keyboard controller driver
+pckbd	pckbd	PC keyboard driver for wscons
+pcppi	pcppi	PC (ISA) control and timer port driver
+piixpm	piixpm	Intel PIIX SMBus controller
+pms	pms	PS/2 auxiliary port mouse driver
+ppb	ppb	PCI-PCI bridge
+pvbus	pvbus	paravirtual device tree root
+pvclock	pvclock	paravirtual clock driver
+scsibus	scsi	SCSI system
+softraid	softraid	software RAID
+spkr	speaker	console speaker device driver
+uhci	uhci	USB Universal Host Controller Interface
+uhidev	uhidev	USB Human Interface Device support
+uhub	usb	introduction to Universal Serial Bus support
+ums	ums	USB HID mouse, touchscreen and digitiser devices
+usb	usb	introduction to Universal Serial Bus support
+vga	vga	VGA graphics driver for wscons
+vio	vio	VirtIO network device
+viomb	viomb	VirtIO memory ballooning driver
+virtio	virtio	VirtIO support driver
+vscsi	vscsi	virtual SCSI controller
+wd	wd	WD100x compatible hard disk driver
+wsdisplay	wsdisplay	generic display device support in wscons
+wskbd	wskbd	generic keyboard support in wscons
+wsmouse	wsmouse	generic mouse support in wscons

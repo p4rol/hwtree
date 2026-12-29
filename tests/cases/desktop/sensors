@@ -1,0 +1,13 @@
+hw.sensors.cpu0.temp0=57.00 degC
+hw.sensors.cpu0.frequency0=2700000000.00 Hz
+hw.sensors.cpu1.frequency0=2600000000.00 Hz
+hw.sensors.cpu2.frequency0=2550000000.00 Hz
+hw.sensors.cpu3.frequency0=2700000000.00 Hz
+hw.sensors.acpitz0.temp0=27.80 degC (zone temperature)
+hw.sensors.acpitz1.temp0=29.80 degC (zone temperature)
+hw.sensors.nmea0.indicator0=On (Signal), OK
+hw.sensors.nmea0.timedelta0=0.003375 secs (GPS autonomous), OK, Tue Dec 29 10:44:19.003
+hw.sensors.nmea0.angle0=(hidden) (Latitude), OK
+hw.sensors.nmea0.angle1=(hidden) (Longitude), OK
+hw.sensors.nmea0.distance0=(hidden) (Altitude), OK
+hw.sensors.nmea0.velocity0=0.004 m/s (Ground speed), OK

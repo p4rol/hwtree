@@ -1,0 +1,59 @@
+OpenBSD 8.0 (GENERIC.MP) #45: Mon Dec  7 13:51:02 MST 2026
+    (hidden)
+real mem  = 4124856320 (3933MB)
+avail mem = 3964874752 (3781MB)
+random: good seed from bootblocks
+mainbus0 at root: Raspberry Pi 4 Model B Rev 1.4
+cpu0 at mainbus0 mpidr 0: ARM Cortex-A72 r0p3
+cpu0: 48KB 64b/line 3-way L1 PIPT I-cache, 32KB 64b/line 2-way L1 D-cache
+cpu0: 1024KB 64b/line 16-way L2 cache
+cpu0: CRC32,ASID16
+cpu1 at mainbus0 mpidr 1: ARM Cortex-A72 r0p3
+cpu2 at mainbus0 mpidr 2: ARM Cortex-A72 r0p3
+cpu3 at mainbus0 mpidr 3: ARM Cortex-A72 r0p3
+efi0 at mainbus0: UEFI 2.7
+efi0: https://github.com/pftf/RPi4 rev 0x10000
+apm0 at mainbus0
+psci0 at mainbus0: PSCI 1.1, SMCCC 1.2
+agtimer0 at mainbus0: 54000 kHz
+simplebus0 at mainbus0: "soc"
+bcmintc0 at simplebus0
+bcmdog0 at simplebus0
+pluart0 at simplebus0: rev 0, 16 byte fifo
+pluart0: console
+bcmmbox0 at simplebus0
+bcmgpio0 at simplebus0
+gpio0 at bcmgpio0: 32 pins
+gpio1 at bcmgpio0: 26 pins
+bcmaux0 at simplebus0
+bcmdmac0 at simplebus0: DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 DMA9
+"firmware" at simplebus0 not configured
+"power" at simplebus0 not configured
+"mailbox" at simplebus0 not configured
+bse0 at simplebus0: address (hidden)
+brgphy0 at bse0 phy 1: BCM5481 10/100/1000baseT PHY, rev. 2
+sdhc0 at simplebus0
+sdhc0: SDHC 3.0, 250 MHz base clock
+sdmmc0 at sdhc0: 4-bit, sd high-speed, mmc high-speed, dma
+bcmtmon0 at simplebus0
+bcmpcie0 at simplebus0
+pci0 at bcmpcie0
+ppb0 at pci0 dev 0 function 0 "Broadcom BCM2711" rev 0x20
+pci1 at ppb0 bus 1
+xhci0 at pci1 dev 0 function 0 "VIA VL805 xHCI" rev 0x01: msi, xHCI 1.0
+usb0 at xhci0: USB revision 3.0
+uhub0 at usb0 configuration 1 interface 0 "VIA xHCI root hub" rev 3.00/1.00 addr 1
+simplefb0 at mainbus0: 1920x1080, 32bpp
+wsdisplay0 at simplefb0 mux 1: console (std, vt100 emulation)
+scsibus0 at sdmmc0: 2 targets, initiator 0
+sd0 at scsibus0 targ 1 lun 0: <SD/MMC, SC32G, 0080> removable
+sd0: 30436MB, 512 bytes/sector, 62333952 sectors
+uhub1 at uhub0 port 1 configuration 1 interface 0 "VIA Labs USB2.0 Hub" rev 2.10/4.21 addr 2
+ure0 at uhub1 port 3 configuration 1 interface 0 "Realtek USB 10/100/1000 LAN" rev 3.00/30.00 addr 3
+rgephy0 at ure0 phy 0: RTL8251 PHY, rev. 0
+ure0: RTL8153 (0x5c30), address (hidden)
+vscsi0 at root
+scsibus1 at vscsi0: 256 targets
+softraid0 at root
+scsibus2 at softraid0: 256 targets
+root on sd0a ((hidden).a) swap on sd0b dump on sd0b

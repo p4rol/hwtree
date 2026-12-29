@@ -1,0 +1,40 @@
+ hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ───────────────────────────────────────┐┌ sd2 ───────────────────────────────────────────────────────────────┐
+│▾ mainbus0                                      ││ sd(4): SCSI disk driver                                            │
+│  ├─▾ bios0                                     ││ SanDisk Ultra Fit                                                  │
+│  │ ├── efi0                                    ││ Attached to scsibus4: target 1, LUN 0                              │
+│  │ └─▸ acpi0 (23)                              ││ state: detached                                                    │
+│  ├─▸ cpu0–3  52 °C  0.80–2.10 GHz              ││ size 28.7G                                                         │
+│  ├── ioapic0                                   ││                                                                    │
+│  ├─▾ pci0                                      ││ Press d to see what the kernel said about sd2 (3 lines)            │
+│  │ ├── pchb0                                   ││                                                                    │
+│  │ ├─▸ inteldrm0 (2)                           ││                                                                    │
+│  │ ├─▾ xhci0                                   ││                                                                    │
+│  │ │ └─▾ usb0                                  ││                                                                    │
+│  │ │   └─▾ uhub0                               ││                                                                    │
+│  │ │     ├─▸ uvideo0 (1)  port 6               ││                                                                    │
+│  │ │     ├── ugen0  port 10                    ││                                                                    │
+│  │ │     ├─▾ umass0  port 1  detached          ││                                                                    │
+│  │ │     │ └─▾ scsibus4                        ││                                                                    │
+│  │ │     │   └── sd2  28.7G                    ││                                                                    │
+│  │ │     ├─▾ uhidev0  port 3  attached after b…││                                                                    │
+│  │ │     │ ├── ums0 ─ wsmouse1                 ││                                                                    │
+│  │ │     │ └── ukbd0 ─ wskbd1                  ││                                                                    │
+│  │ │     └── ure0  port 4  2500baseT full-dupl…││                                                                    │
+│  │ ├── iwx0  HE-MCS9  active                   ││                                                                    │
+│  │ ├─▾ ppb0 ─ pci1                             ││                                                                    │
+│  │ │ └─▸ nvme0 ─ scsibus1 (1)                  ││                                                                    │
+│  │ ├─▾ pcib0 ─ isa0                            ││                                                                    │
+│  │ │ ├── isadma0                               ││                                                                    │
+│  │ │ ├─▸ pckbc0 (4)                            ││                                                                    │
+│  │ │ └── pcppi0 ─ spkr0                        ││                                                                    │
+│  │ ├── azalia0 ─ audio0                        ││                                                                    │
+│  │ ├── ichiic0 ─ iic0                          ││                                                                    │
+│  │ └─▸ ⚠ 1 not configured                      ││                                                                    │
+│  └── vmm0                                      ││                                                                    │
+│  mpath0 ─ scsibus0                             ││                                                                    │
+│  vscsi0 ─ scsibus2                             ││                                                                    │
+│▾ softraid0 ─ scsibus3                          ││                                                                    │
+└────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

@@ -1,0 +1,9 @@
+/dev/wd0a	/	ffs
+/dev/wd0k	/home	ffs
+/dev/wd0d	/tmp	ffs
+/dev/wd0f	/usr	ffs
+/dev/wd0g	/usr/X11R6	ffs
+/dev/wd0h	/usr/local	ffs
+/dev/wd0j	/usr/obj	ffs
+/dev/wd0i	/usr/src	ffs
+/dev/wd0e	/var	ffs

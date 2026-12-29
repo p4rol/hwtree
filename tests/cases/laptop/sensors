@@ -1,0 +1,13 @@
+hw.sensors.cpu0.temp0=52.00 degC
+hw.sensors.cpu0.frequency0=2100000000.00 Hz
+hw.sensors.cpu1.frequency0=1900000000.00 Hz
+hw.sensors.cpu2.frequency0=800000000.00 Hz
+hw.sensors.cpu3.frequency0=2100000000.00 Hz
+hw.sensors.acpibat0.volt0=11.55 VDC (voltage)
+hw.sensors.acpibat0.volt1=12.80 VDC (current voltage)
+hw.sensors.acpibat0.current0=0.00 A (rate)
+hw.sensors.acpibat0.amphour0=3.65 Ah (last full capacity)
+hw.sensors.acpibat0.raw0=0 (battery idle), OK
+hw.sensors.acpiac0.indicator0=On (power supply)
+hw.sensors.acpitz0.temp0=45.00 degC (zone temperature)
+hw.sensors.softraid0.drive0=online (sd1), OK

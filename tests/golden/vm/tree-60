@@ -1,0 +1,46 @@
+QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU v…
+mainbus0
+├─ bios0              SMBIOS 2.8, SeaBIOS rel-1.17.0-0-gb52…
+│  └─ acpi0           ACPI 1.0
+│     ├─ acpitimer0   3579545 Hz, 24 bits
+│     ├─ acpimadt0    PC-AT compat
+│     ├─ acpihpet0    100000000 Hz
+│     ├─ acpiprt0     bus 0 (PCI0)
+│     ├─ acpipci0
+│     ├─ acpicmos0
+│     ├─ acpicpu0     C1(@1 halt!)
+│     └─ ⚠ 9 not configured  ACPI0006, PNP0A06 ×3, QEMU0002…
+├─ cpu0               QEMU Virtual CPU version 2.5+
+├─ ioapic0            apid 0 pa 0xfec00000, version 11, 24 …
+├─ pvbus0 ─ pvclock0
+└─ pci0
+   ├─ pchb0           Intel 82441FX
+   ├─ pcib0 ─ isa0    Intel 82371SB ISA
+   │  ├─ isadma0
+   │  ├─ fdc0 ─ fd0   density unknown
+   │  ├─ pckbc0
+   │  │  ├─ pckbd0 ─ wskbd0  console keyboard, using wsdisp…
+   │  │  └─ pms0 ─ wsmouse0
+   │  └─ pcppi0 ─ spkr0
+   ├─ pciide0         Intel 82371SB IDE
+   │  ├─ wd0          QEMU HARDDISK                30G  root
+   │  └─ atapiscsi0 ─ scsibus1
+   │     └─ cd0       QEMU QEMU DVD-ROM
+   ├─ uhci0           Intel 82371SB USB
+   │  └─ usb0         USB revision 1.0
+   │     └─ uhub0     Intel UHCI root hub
+   │        └─ uhidev0  QEMU QEMU USB Tablet          port 1
+   │           └─ ums0 ─ wsmouse1  5 buttons, Z dir
+   ├─ piixpm0 ─ iic0  Intel 82371AB Power
+   ├─ vga1            Bochs VGA
+   │  └─ wsdisplay0   console (80x25, vt100 emulation)
+   ├─ virtio0 ─ viomb0  Qumranet Virtio Memory Balloon
+   ├─ ppb0 ─ pci1     Red Hat Qemu PCI-PCI
+   ├─ virtio1         Qumranet Virtio Network
+   │  └─ vio0         1 queue, mtu 1500   autoselect  active
+   ├─ ppb1 ─ pci2     Red Hat Qemu PCI-PCI
+   │  └─ ppb2 ─ pci3  Red Hat Qemu PCI-PCI
+   └─ ppb3 ─ pci4     Red Hat Qemu PCI-PCI
+mpath0 ─ scsibus0
+vscsi0 ─ scsibus2
+softraid0 ─ scsibus3

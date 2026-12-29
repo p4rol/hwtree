@@ -1,0 +1,338 @@
+.\" Copyright (c) 2026 p4rol
+.\"
+.\" Permission to use, copy, modify, and distribute this software for any
+.\" purpose with or without fee is hereby granted, provided that the above
+.\" copyright notice and this permission notice appear in all copies.
+.\"
+.\" THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+.\" WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+.\" MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+.\" ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+.\" WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+.\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+.\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+.\"
+.Dd December 29, 2026
+.Dt HWTREE 1
+.Os
+.Sh NAME
+.Nm hwtree
+.Nd show the hardware as a tree, as blocks or on a screen
+.Sh SYNOPSIS
+.Nm hwtree
+.Op Fl d | l
+.Op Fl pv
+.Op Fl f Ar dir
+.Op Ar device ...
+.Nm hwtree
+.Fl b | i
+.Op Fl pv
+.Op Fl f Ar dir
+.Nm hwtree
+.Op Fl p
+.Op Fl f Ar dir
+.Fl S Ar dir
+.Nm hwtree
+.Fl V
+.Sh DESCRIPTION
+.Nm
+shows the devices of the machine as the kernel attached them.
+Each device is shown under its parent, the device that it is attached at.
+.Nm
+gives the facts that other sources add: disk sizes, mount points, network
+media, temperatures and frequencies.
+It only reads, and it opens no network connection.
+.Pp
+With no option,
+.Nm
+prints the tree.
+Devices of one driver with the next numbers and no children share a row,
+as in
+.Sq cpu0\(en3 .
+A device with one child and no facts of its own shares a row with the
+child, as in
+.Sq ppb0 \(em pci1 .
+Devices that have no driver show as one row under their parent, with a
+warning sign.
+The devices in
+.Va hw.sensors
+that the boot messages do not name are under
+.Dq not in the tree .
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl b
+Print the blocks: CPU, memory, storage, network, USB and the other
+devices, each in a box.
+The blocks show the devices that are there now: a device that detached is
+not in them.
+.It Fl d
+Print the drivers, one driver on each line.
+Each line gives the devices, the driver, and the line of its section 4
+manual that says what it is.
+If the driver has no manual of its own, an arrow gives the manual that
+describes it.
+A device that detached is not in the list.
+.It Fl f Ar dir
+Read the snapshot in
+.Ar dir ,
+not the machine.
+.It Fl i
+Open the screen, which is described below.
+.It Fl l
+Print a list of the devices, one device on each line.
+The fields are the name, the parent, the class, the state, the vendor and
+product IDs, the manual of the driver, and the description.
+A tab separates the fields.
+.It Fl p
+Show the private values, which are described below.
+.It Fl S Ar dir
+Save a snapshot in
+.Ar dir ,
+and print nothing.
+.Nm
+makes
+.Ar dir ,
+which must not exist.
+.It Fl V
+Print the version.
+.It Fl v
+Show more: each device of a row on its own row, the virtual network
+interfaces, and the boot messages that name no device.
+.El
+.Pp
+Give the name of one or more devices, such as
+.Ar em0 ,
+to see only those devices, their parents and their children.
+With
+.Fl d ,
+only those devices are shown.
+.Ss Sources
+.Nm
+reads the boot messages in
+.Pa /var/run/dmesg.boot
+and the message buffer that
+.Xr dmesg 8
+prints.
+The boot messages give the tree.
+In the message buffer,
+.Nm
+finds the devices that attached or detached after boot.
+If the message buffer has wrapped,
+.Nm
+says so, because it can miss some of these devices.
+.Pp
+.Nm
+also reads
+.Xr sysctl 2
+values, the sensors, the network interfaces and the mounted filesystems.
+As root, it reads the PCI configuration space, which gives the vendor and
+product IDs and the speed of each PCI Express link.
+As root or as a member of the group wheel, it reads the USB devices, which
+gives their IDs, speed and power.
+.Pp
+For each driver,
+.Nm
+finds the section 4 manual that names it, as
+.Xr apropos 1
+does, and keeps the line of its NAME section.
+.Ss Private values
+Some values can identify the machine or tell where it is.
+.Nm
+shows
+.Dq (hidden)
+in their place, unless
+.Fl p
+is given:
+.Bl -bullet -compact
+.It
+the network addresses: MAC, IPv4 and IPv6;
+.It
+the serial numbers of the machine, the disks, the batteries and the USB
+devices, and
+.Va hw.uuid ;
+.It
+the disk names: DUIDs, and naa., eui. and t10. identifiers;
+.It
+the latitude, longitude and altitude of a GPS sensor;
+.It
+the user, host and folder that built the kernel;
+.It
+the host of an NFS mount.
+.El
+.Ss Snapshots
+A snapshot is a folder that holds the sources as text, one file for each
+source.
+Make one with
+.Fl S ,
+and read it with
+.Fl f
+on any machine with
+.Nm .
+A snapshot is how to show the hardware of a machine to other people.
+.Pp
+Without
+.Fl p ,
+the snapshot holds no private values.
+With
+.Fl p ,
+it holds them, and a file named
+.Pa PRIVATE
+marks it.
+.Nm
+gives a warning when it reads such a snapshot.
+.Ss The screen
+With
+.Fl i ,
+the screen has three tabs: Tree, Blocks and Drivers.
+.Pp
+The Tree tab shows the tree on the left.
+A mark at the end of each branch shows if the row is open or closed.
+A closed device gives the number of devices under it in brackets.
+The right side shows the selected device.
+It gives the line of its manual, what the boot messages say, the facts of
+the other sources, and the PCI and USB IDs.
+For a SATA controller, it shows a table of its ports and their disks.
+.Pp
+The Blocks tab shows the blocks, as
+.Fl b
+prints them.
+The arrow keys move between the devices in the blocks.
+The box below the blocks shows the selected device.
+.Pp
+The Drivers tab lists the drivers and their devices, as
+.Fl d
+prints them.
+The right side shows the line of the manual of the selected driver, its
+devices and the DESCRIPTION section of its manual.
+.Pp
+The
+.Ic m
+key opens the manual of the driver of the selected device.
+The left side of a manual lists its sections, its devices and the manuals
+that its SEE ALSO section names.
+.Ic Tab
+selects the next of them, and
+.Ic Enter
+opens it.
+.Pp
+On the machine, the screen reads the message buffer, the sensors, the
+network interfaces and the mounted filesystems again every 2 seconds.
+New devices are green, and devices that detached are dim.
+.Pp
+The keys:
+.Bl -tag -width Ds
+.It 1 , 2 , 3
+Show the Tree, Blocks or Drivers tab.
+.It Up , Down , k , j
+Move up or down one row.
+In a manual, scroll one line.
+.It PgUp , PgDn , Home , End
+Move one page, or to the first or last row.
+.It Right , l
+Open the row.
+On an open row, move to its first child.
+.It Left , h
+Close the row.
+On a closed row, move to its parent.
+.It Enter , Space
+Open or close the row.
+On a driver, open its manual.
+In the Blocks tab, show the selected device in the tree.
+.It + , -
+Open all rows, or close all rows.
+.It b
+Show the blocks, or the tree again.
+.It d
+Show what the kernel said about the selected device, or its details
+again.
+.It m
+Open the manual of the driver.
+In a manual, close every manual.
+.It t
+Show the selected device, or the first device of the driver, in the tree.
+.It Tab , Enter
+In a manual, select the next section or manual, or go to the selected one.
+Shift-Tab selects the one before.
+.It Esc
+Go back to the manual before, or to the tab.
+.It / , n , N
+Find a device by its name or description, then find the next match, or
+the match before.
+In the Drivers tab, find a driver.
+.It p
+Show the private values, after a question, or hide them again.
+.It r
+Read all sources again.
+.It ?
+Show the keys.
+.It q
+Quit.
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev COLUMNS
+The width of the output when it is not a terminal.
+The default is 80.
+.It Ev MANPATH
+The folders where
+.Xr man 1
+finds the manuals for the screen.
+.It Ev LC_CTYPE
+With a UTF-8 locale,
+.Nm
+draws the tree with lines.
+In other locales, it uses ASCII.
+.It Ev NO_COLOR
+If set, the screen has no colours.
+.It Ev TERM
+The type of terminal for the screen.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /var/run/dmesg.boot
+The boot messages.
+.It Pa /dev/pci*
+The PCI configuration space, for root.
+.It Pa /dev/usb*
+The USB devices, for root and wheel.
+.It Pa /usr/share/man/man4
+The manuals of the drivers.
+.El
+.Sh EXIT STATUS
+.Ex -std
+A device name that is not in the tree is an error.
+.Sh EXAMPLES
+Show the storage and the network interfaces of the machine:
+.Pp
+.Dl $ hwtree ahci0 em0
+.Pp
+Save a snapshot to show to other people, then show it as blocks:
+.Pp
+.Dl $ doas hwtree -S /tmp/pc
+.Dl $ hwtree -b -f /tmp/pc
+.Pp
+Find what each driver of the storage devices is:
+.Pp
+.Dl $ hwtree -d ahci0 sd0 sd1
+.Pp
+Find the PCI IDs of the network interfaces:
+.Bd -literal -offset indent
+$ doas hwtree -l | awk -F '\et' '$3 == "network"'
+.Ed
+.Sh SEE ALSO
+.Xr apropos 1 ,
+.Xr dmesg 8 ,
+.Xr ifconfig 8 ,
+.Xr pcidump 8 ,
+.Xr sysctl 8 ,
+.Xr usbdevs 8
+.Sh AUTHORS
+.An p4rol
+.Sh CAVEATS
+The tree comes from the boot messages.
+A device whose attach line is not in them is shown at the end of the tree,
+with the name that its children give.
+.Pp
+The hiding of private values goes by the form of each value.
+Look at a snapshot before you give it to other people.

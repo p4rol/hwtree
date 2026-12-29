@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ ahci0 ─ scsibus1 ───────────────────────────┐
+│▾ mainbus0                     ││ ahci0                                       │
+│  ├─▾ bios0                    ││ ahci(4): Advanced Host Controller Interfac… │
+│  │ └─▸ acpi0 (79)             ││ Intel 100 Series AHCI                       │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70…││ Attached to pci0: device 23, function 0     │
+│  ├── ioapic0                  ││ rev 0x31                                    │
+│  ├─▾ pci0                     ││ msi, AHCI 1.3.1                             │
+│  │ ├── pchb0                  ││                                             │
+│  │ ├─▸ inteldrm0 (2)          ││ port  link       device                     │
+│  │ ├─▸ xhci0 (7)              ││ 0     6.0 Gb/s   sd0  447.1G                │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││ 1     offline                               │
+│  │ ├─▾ ppb0 ─ pci1            ││ 2     offline                               │
+│  │ │ └── igc0  1000baseT full…││ 3     offline                               │
+│  │ ├─▾ pcib0 ─ isa0           ││ 4     6.0 Gb/s   sd1  223.6G  root          │
+│  │ │ ├── isadma0              ││ 5     offline                               │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │
+│  │ │ └── pcppi0 ─ spkr0       ││ PCI IDs, class and link: run as root        │
+│  │ ├── azalia0 ─ audio0       ││                                             │
+│  │ ├─▾ ichiic0 ─ iic0         ││ scsibus1                                    │
+│  │ │ ├── spdmem0              ││ scsi(4): SCSI system                        │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

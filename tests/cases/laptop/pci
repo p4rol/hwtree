@@ -1,0 +1,10 @@
+0 0:0:0 vendor 8086 product 4621 class 06 subclass 00 rev 02
+0 0:2:0 vendor 8086 product 46a6 class 03 subclass 00 rev 0c
+0 0:20:0 vendor 8086 product 51ed class 0c subclass 03 rev 01
+0 0:20:3 vendor 8086 product 51f0 class 02 subclass 80 rev 01
+0 0:29:0 vendor 8086 product 51b0 class 06 subclass 04 rev 01 link gen3 x4 max gen4 x4
+0 0:31:0 vendor 8086 product 5182 class 06 subclass 01 rev 01
+0 0:31:3 vendor 8086 product 51c8 class 04 subclass 01 rev 01
+0 0:31:4 vendor 8086 product 51a3 class 0c subclass 05 rev 01
+0 0:31:5 vendor 8086 product 51a4 class 0c subclass 80 rev 01
+0 2:0:0 vendor 144d product a808 class 01 subclass 08 rev 00 link gen3 x4 max gen3 x4
