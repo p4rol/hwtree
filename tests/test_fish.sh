@@ -88,7 +88,7 @@ expect_has() {
 	    problem "\"$1\" does not give \"$2\""
 }
 
-expect "hwtree -" "-S -V -b -d -f -i -l -p -v"
+expect "hwtree -" "-I -S -V -b -d -f -i -l -p -v"
 expect "hwtree -f " "mail.txt snap/"
 expect "hwtree -f mail.txt nv" "nvme0"
 expect "hwtree -S " "snap/"
@@ -96,6 +96,7 @@ expect "hwtree -f snap ah" "ahci0"
 expect "hwtree -fsnap -l az" "azalia0"
 expect "hwtree -vf snap em" "em0"
 expect "hwtree -d -f snap az" "azalia0"
+expect "hwtree -I -f snap ig" "igc0"
 expect "hwtree -f snap em0 ah" "ahci0"
 expect "hwtree -b -f snap " ""
 expect "hwtree -i -f snap " ""

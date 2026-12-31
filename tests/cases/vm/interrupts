@@ -1,0 +1,7 @@
+uptime 7200.000
+irq11/uhci0 3601
+irq14/pciide0 98211
+irq15/pciide0 12
+irq10/virtio1 51230
+irq9/piixpm0 0
+irq0/clock 720000

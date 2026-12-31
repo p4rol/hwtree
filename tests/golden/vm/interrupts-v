@@ -1,0 +1,7 @@
+DEVICE   IRQ  SINCE BOOT  NOW/s
+clock    0       720 000      -
+pciide0  14       98 211      -
+virtio1  10       51 230      -
+uhci0    11        3 601      -
+pciide0  15           12      -
+piixpm0  9             0      -

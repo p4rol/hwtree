@@ -26,7 +26,7 @@
 
 const char *const src_file[NSRC] = {
 	"dmesg.boot", "dmesg", "hw", "sensors", "net", "mounts", "pci", "usb",
-	"drivers"
+	"drivers", "interrupts"
 };
 
 void *
@@ -288,7 +288,8 @@ static const struct glyphs utf8_glyphs = {
 	" °C", "–", "⚠", "×", "·", "…", "→",
 	"─", "│", "┌", "┐", "└", "┘",
 	"▶",
-	"├─", "└─", "│ ", "─ "
+	"├─", "└─", "│ ", "─ ",
+	{ "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█" }
 };
 
 static const struct glyphs ascii_glyphs = {
@@ -297,7 +298,8 @@ static const struct glyphs ascii_glyphs = {
 	" degC", "-", "!", "x", "-", "...", "->",
 	"-", "|", "+", "+", "+", "+",
 	">",
-	"|-", "`-", "| ", "--- "
+	"|-", "`-", "| ", "--- ",
+	{ "_", ".", "-", ":", "=", "+", "*", "#" }
 };
 
 const struct glyphs *G = &ascii_glyphs;

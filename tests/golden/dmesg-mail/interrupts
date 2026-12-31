@@ -1,0 +1,4 @@
+hwtree: tests/dmesg/mail.txt: 2 boots: hwtree shows the last one, OpenBSD 8.0
+hwtree: tests/dmesg/mail.txt: the quote marks ("> ") of a mail are removed
+hwtree: tests/dmesg/mail.txt holds no interrupt counts
+exit 1

@@ -9,15 +9,15 @@
 │  │ ├── pchb0                  ││ media 1000baseT full-duplex                 │
 │  │ ├─▸ inteldrm0 (2)          ││ status active                               │
 │  │ ├─▸ xhci0 (7)              ││                                             │
-│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││ PCI IDs, class and link: run as root        │
-│  │ ├─▸ ppb0 ─ pci1 (1)        ││                                             │
-│  │ ├─▸ pcib0 ─ isa0 (6)       ││ Press d to see what the kernel said about   │
-│  │ ├── azalia0 ─ audio0       ││ em0 (1 line)                                │
-│  │ ├─▸ ichiic0 ─ iic0 (2)     ││ Press e to see what the lines mean          │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││ interrupts  irq 69, MSI                     │
+│  │ ├─▸ ppb0 ─ pci1 (1)        ││ since boot  2 287 552                       │
+│  │ ├─▸ pcib0 ─ isa0 (6)       ││ now         12 a second                     │
+│  │ ├── azalia0 ─ audio0       ││                                             │
+│  │ ├─▸ ichiic0 ─ iic0 (2)     ││ PCI IDs, class and link: run as root        │
 │  │ ├── em0  1000baseT full-du…││                                             │
-│  │ └─▸ ⚠ 2 not configured     ││                                             │
-│  └── vmm0                     ││                                             │
-│  mpath0 ─ scsibus0            ││                                             │
+│  │ └─▸ ⚠ 2 not configured     ││ Press d to see what the kernel said about   │
+│  └── vmm0                     ││ em0 (1 line)                                │
+│  mpath0 ─ scsibus0            ││ Press e to see what the lines mean          │
 │  vscsi0 ─ scsibus2            ││                                             │
 │  softraid0 ─ scsibus3         ││                                             │
 └───────────────────────────────┘└─────────────────────────────────────────────┘

@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ───────────────────────────────┐┌ igc0 ──────────────────────────────────────────────────┐
+│▾ mainbus0                              ││ igc(4): Intel I225/I226 1Gb/2.5Gb Ethernet device      │
+│  ├─▾ bios0                             ││ Intel I225-V                                           │
+│  │ └─▸ acpi0 (79)                      ││ Attached to pci1: device 0, function 0                 │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70 GHz      ││ rev 0x03                                               │
+│  ├── ioapic0                           ││ msix, 4 queues, address (hidden)                       │
+│  ├─▾ pci0                              ││ media 1000baseT full-duplex                            │
+│  │ ├── pchb0                           ││ status active                                          │
+│  │ ├─▸ inteldrm0 (2)                   ││                                                        │
+│  │ ├─▸ xhci0 (7)                       ││ interrupts  irq 64-68, MSI-X, 5 counters               │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)            ││ since boot  1 370 672                                  │
+│  │ ├─▾ ppb0 ─ pci1                     ││ now         148 a second                               │
+│  │ │ └── igc0  1000baseT full-duplex  …││                                                        │
+│  │ ├─▾ pcib0 ─ isa0                    ││ PCI IDs, class and link: run as root                   │
+│  │ │ ├── isadma0                       ││                                                        │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ wskbd0      ││ Press d to see what the kernel said about igc0         │
+│  │ │ └── pcppi0 ─ spkr0                ││ (1 line)                                               │
+│  │ ├── azalia0 ─ audio0                ││ Press e to see what the lines mean                     │
+│  │ ├─▾ ichiic0 ─ iic0                  ││                                                        │
+│  │ │ ├── spdmem0                       ││                                                        │
+│  │ │ └── spdmem1                       ││                                                        │
+│  │ ├── em0  1000baseT full-duplex  act…││                                                        │
+│  │ └─▸ ⚠ 2 not configured              ││                                                        │
+│  └── vmm0                              ││                                                        │
+│  mpath0 ─ scsibus0                     ││                                                        │
+│  vscsi0 ─ scsibus2                     ││                                                        │
+└────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

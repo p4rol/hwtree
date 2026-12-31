@@ -1,0 +1,3 @@
+DEVICE  IRQ  SINCE BOOT  NOW/s
+em0     69    2 287 552     12
+ahci0   50      210 455      0

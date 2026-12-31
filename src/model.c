@@ -728,6 +728,8 @@ model_build(const struct snap *s)
 			disk_facts(m, m->nodes[i]);
 	if (s->text[SRC_MOUNTS])
 		parse_mounts(m, s->text[SRC_MOUNTS]);
+	if (s->text[SRC_INTR])
+		parse_intr(m, s->text[SRC_INTR]);
 	join_pci(m);
 	join_usb(m);
 	for (i = 0; i < m->nnodes; i++) {
@@ -816,6 +818,9 @@ model_free(struct model *m)
 	free(m->perfpolicy);
 	free(m->disknames);
 	free(m->ucomnames);
+	for (i = 0; i < m->nintr; i++)
+		free(m->intr[i].name);
+	free(m->intr);
 	free(m);
 }
 

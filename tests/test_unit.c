@@ -888,6 +888,174 @@ test_explain(void)
 	model_free(m);
 }
 
+/* What view_interrupts() prints, or NULL when it fails. */
+static char *
+interrupts_of(struct model *m, char **names, int n, int all)
+{
+	FILE *fp = tmpfile();
+	struct buf b = { 0 };
+	char line[256];
+	int r;
+
+	CHECK(fp != NULL);
+	if (fp == NULL)
+		return NULL;
+	r = view_interrupts(fp, m, "x", names, n, all);
+	rewind(fp);
+	buf_add(&b, "");
+	while (fgets(line, sizeof(line), fp) != NULL)
+		buf_add(&b, line);
+	fclose(fp);
+	if (r == -1) {
+		free(b.s);
+		return NULL;
+	}
+	return buf_take(&b);
+}
+
+static void
+test_interrupts(void)
+{
+	struct snap s;
+	struct model *m;
+	struct nintr ni;
+	char *t, *names[2];
+	double up[] = { 1, 2, 8, 4 }, flat[] = { 0, 0 };
+
+	glyphs_init(1);
+	t = fmt_count(1204311);
+	EQ(t, "1 204 311");
+	free(t);
+	t = fmt_count(0);
+	EQ(t, "0");
+	free(t);
+	t = fmt_count(100);
+	EQ(t, "100");
+	free(t);
+	t = fmt_count(1000);
+	EQ(t, "1 000");
+	free(t);
+	t = fmt_rate(0.44);
+	EQ(t, "0.4");
+	free(t);
+	t = fmt_rate(1234.4);
+	EQ(t, "1 234");
+	free(t);
+	t = fmt_rate(0);
+	EQ(t, "0");
+	free(t);
+	t = spark_line(up, 4);
+	/* 1, 2, 8 and 4 of 8, in 8 steps: steps 2, 3, 8 and 5. */
+	EQ(t, "\xe2\x96\x82\xe2\x96\x83\xe2\x96\x88\xe2\x96\x85");
+	free(t);
+	t = spark_line(flat, 2);
+	EQ(t, "\xe2\x96\x81\xe2\x96\x81");
+	free(t);
+
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG_BOOT] = xstrdup(
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec  7 14:23:53 MST 2026\n"
+	    "mainbus0 at root\n"
+	    "pci0 at mainbus0 bus 0\n"
+	    "ahci0 at pci0 dev 23 function 0 \"Intel AHCI\" rev 0x31: msi, AHCI 1.3.1\n"
+	    "igc0 at pci0 dev 0 function 0 \"Intel I225-V\" rev 0x03, msix, 4 queues, address (hidden)\n"
+	    "inteldrm0 at pci0 dev 2 function 0 \"Intel HD Graphics\" rev 0x06\n"
+	    "inteldrm0: msi, SKYLAKE, gen 9\n"
+	    "pckbc0 at isa0 port 0x60/5 irq 1 irq 12\n");
+	/* Two samples, 2 seconds apart; a queue of igc0 is in the second only. */
+	s.text[SRC_INTR] = xstrdup(
+	    "uptime 100.000\n"
+	    "irq50/ahci0 1000\n"
+	    "irq64/igc0:0 500\n"
+	    "irq66/igc0 7\n"
+	    "irq144/inteldrm0 0\n"
+	    "irq1/pckbc0 30\n"
+	    "irq12/pckbc0 20\n"
+	    "irq0/clock 10000\n"
+	    "uptime 102.000\n"
+	    "irq50/ahci0 1300\n"
+	    "irq64/igc0:0 900\n"
+	    "irq65/igc0:1 4\n"
+	    "irq66/igc0 7\n"
+	    "irq144/inteldrm0 0\n"
+	    "irq1/pckbc0 34\n"
+	    "irq12/pckbc0 20\n"
+	    "irq0/clock 10200\n");
+	m = model_build(&s);
+	CHECK(m->nsample == 2 && m->nintr == 8);
+	/* Two counters of one name: pckbc0 has two vectors. */
+	CHECK(node_intr(m, model_find(m, "pckbc0"), &ni) == 2);
+	CHECK(ni.total == 54 && ni.hasnow && ni.now == 2);
+	EQ(ni.irqs, "irq 1, 12");
+	free(ni.irqs);
+	CHECK(node_intr(m, model_find(m, "ahci0"), &ni) == 1);
+	CHECK(ni.total == 1300 && ni.hasnow && ni.now == 150);
+	CHECK(ni.avg > 12.7 && ni.avg < 12.8);
+	EQ(ni.irqs, "irq 50, MSI");
+	free(ni.irqs);
+	/* The queues of igc0 add up; one of them has no rate yet. */
+	CHECK(node_intr(m, model_find(m, "igc0"), &ni) == 3);
+	CHECK(ni.total == 911 && !ni.hasnow);
+	EQ(ni.irqs, "irq 64-66, MSI-X");
+	free(ni.irqs);
+	/* MSI from a line after the attach line. */
+	CHECK(node_intr(m, model_find(m, "inteldrm0"), &ni) == 1);
+	EQ(ni.irqs, "irq 144, MSI");
+	free(ni.irqs);
+	CHECK(node_intr(m, model_find(m, "pci0"), &ni) == 0);
+
+	/* -I: the busiest first; 0 only with -v, as vmstat -i -z. */
+	t = interrupts_of(m, NULL, 0, 0);
+	EQ(t,
+	    "DEVICE  IRQ  SINCE BOOT  NOW/s\n"
+	    "igc0:0  64          900    200\n"
+	    "ahci0   50        1 300    150\n"
+	    "clock   0        10 200    100\n"
+	    "pckbc0  1            34      2\n"
+	    "pckbc0  12           20      0\n"
+	    "igc0    66            7      0\n"
+	    "igc0:1  65            4      -\n");
+	free(t);
+	t = interrupts_of(m, NULL, 0, 1);
+	CHECK(t != NULL && strstr(t, "inteldrm0") != NULL);
+	free(t);
+	names[0] = "igc0";
+	names[1] = "clock";
+	t = interrupts_of(m, names, 2, 0);
+	EQ(t,
+	    "DEVICE  IRQ  SINCE BOOT  NOW/s\n"
+	    "igc0:0  64          900    200\n"
+	    "clock   0        10 200    100\n"
+	    "igc0    66            7      0\n"
+	    "igc0:1  65            4      -\n");
+	free(t);
+	names[0] = "nosuch";
+	CHECK(interrupts_of(m, names, 1, 0) == NULL);
+	/* A device with no counter: no rows, and no error. */
+	names[0] = "pci0";
+	t = interrupts_of(m, names, 1, 0);
+	EQ(t, "DEVICE  IRQ  SINCE BOOT  NOW/s\n");
+	free(t);
+	model_free(m);
+
+	/* One sample: no rate now, but the average since boot. */
+	free(s.text[SRC_INTR]);
+	s.text[SRC_INTR] = xstrdup("uptime 100.000\nirq50/ahci0 1000\n");
+	m = model_build(&s);
+	CHECK(node_intr(m, model_find(m, "ahci0"), &ni) == 1);
+	CHECK(!ni.hasnow && ni.avg == 10);
+	free(ni.irqs);
+	model_free(m);
+
+	/* No interrupts source: -I fails. */
+	free(s.text[SRC_INTR]);
+	s.text[SRC_INTR] = NULL;
+	m = model_build(&s);
+	CHECK(m->nintr == 0 && interrupts_of(m, NULL, 0, 0) == NULL);
+	model_free(m);
+	free(s.text[SRC_DMESG_BOOT]);
+}
+
 int
 main(void)
 {
@@ -901,6 +1069,7 @@ main(void)
 	test_manual();
 	test_dmesg_file();
 	test_explain();
+	test_interrupts();
 	if (failures) {
 		fprintf(stderr, "unit tests: %d of %d checks failed\n", failures,
 		    checks);

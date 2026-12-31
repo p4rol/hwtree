@@ -94,6 +94,16 @@ struct mcache {
 	int	 ok;
 };
 
+/* The interrupts of a device on the live screen: its last rates. */
+#define NRATE	8
+struct ihist {
+	char	*name;
+	unsigned long long last;	/* the count at the last read */
+	double	 t;			/* the uptime of the last read */
+	double	 rate[NRATE];		/* a second, the newest last */
+	int	 nrate;
+};
+
 struct ui {
 	struct snap	*raw;		/* the sources as read: not hidden */
 	struct model	*m;
@@ -122,6 +132,8 @@ struct ui {
 	char		*find;
 	char		*mfind;		/* the word to find in the manuals */
 	char		 msg[256];
+	struct ihist	*ih;		/* the rates of the interrupts */
+	size_t		 nih;
 	int		 req, resp;	/* pipes to the reader child */
 	pid_t		 child;
 };
@@ -172,7 +184,7 @@ static int
 is_light(int i)
 {
 	return i == SRC_DMESG || i == SRC_SENSORS || i == SRC_NET ||
-	    i == SRC_MOUNTS;
+	    i == SRC_MOUNTS || i == SRC_INTR;
 }
 
 /* A name of a manual or an architecture: letters, digits, _ . + -. */
@@ -649,6 +661,55 @@ rebuild_rows(struct ui *u)
 		u->sel = u->rows.n > 0 ? u->rows.n - 1 : 0;
 }
 
+static struct ihist *
+ihist_find(struct ui *u, const char *name)
+{
+	size_t i;
+
+	for (i = 0; i < u->nih; i++)
+		if (strcmp(u->ih[i].name, name) == 0)
+			return &u->ih[i];
+	return NULL;
+}
+
+/* The rate of each device since the last read of the interrupts. */
+static void
+intr_sample(struct ui *u)
+{
+	struct model *m = u->m;
+	struct nintr ni;
+	struct ihist *h;
+	double t;
+	size_t i;
+
+	if (m->nsample == 0)
+		return;
+	t = m->uptime[m->nsample - 1];
+	for (i = 0; i < m->nnodes; i++) {
+		struct node *n = m->nodes[i];
+
+		if (n->name == NULL || node_intr(m, n, &ni) == 0)
+			continue;
+		free(ni.irqs);
+		if ((h = ihist_find(u, n->name)) == NULL) {
+			u->ih = xreallocarray(u->ih, u->nih + 1, sizeof(*u->ih));
+			h = &u->ih[u->nih++];
+			memset(h, 0, sizeof(*h));
+			h->name = xstrdup(n->name);
+		} else if (t > h->t && ni.total >= h->last) {
+			if (h->nrate == NRATE)
+				memmove(h->rate, h->rate + 1,
+				    (NRATE - 1) * sizeof(*h->rate));
+			else
+				h->nrate++;
+			h->rate[h->nrate - 1] = (ni.total - h->last) / (t - h->t);
+		} else if (t <= h->t)
+			continue;	/* the same read again */
+		h->last = ni.total;
+		h->t = t;
+	}
+}
+
 static void
 rebuild_model(struct ui *u)
 {
@@ -672,6 +733,8 @@ rebuild_model(struct ui *u)
 			if (n->name != NULL && !in_lines(&u->first, n->name))
 				n->isnew = 1;
 		}
+	if (u->live)
+		intr_sample(u);
 	rebuild_rows(u);
 	rebuild_drivers(u);
 	model_free(old);
@@ -723,6 +786,46 @@ box_at(int y, int x, int h, int w, const char *title)
 	buf_add(&b, G->br);
 	mvaddstr(y + h - 1, x, b.s);
 	free(b.s);
+}
+
+/*
+ * The interrupts of a device: since boot, and now.  On the live screen,
+ * the rate between the reads, with a graph of the last ones.
+ */
+static void
+detail_intr(struct ui *u, struct lines *l, const struct node *n)
+{
+	struct nintr ni;
+	struct ihist *h = n->name && u->live ? ihist_find(u, n->name) : NULL;
+	char *c, *r, *g;
+
+	if (node_intr(u->m, n, &ni) == 0)
+		return;
+	lines_add(l, xstrdup(""));
+	if (ni.n > 1)
+		lines_add(l, xasprintf("interrupts  %s%s%zu counters",
+		    ni.irqs ? ni.irqs : "", ni.irqs ? ", " : "", ni.n));
+	else
+		lines_add(l, xasprintf("interrupts  %s", ni.irqs ? ni.irqs : ""));
+	c = fmt_count(ni.total);
+	lines_add(l, xasprintf("since boot  %s", c));
+	free(c);
+	if (h != NULL && h->nrate > 0) {
+		r = fmt_rate(h->rate[h->nrate - 1]);
+		g = spark_line(h->rate, h->nrate);
+		lines_add(l, xasprintf("now         %s a second  %s", r, g));
+		free(g);
+		free(r);
+	} else if (ni.hasnow) {
+		r = fmt_rate(ni.now);
+		lines_add(l, xasprintf("now         %s a second", r));
+		free(r);
+	} else if (ni.avg > 0) {
+		r = fmt_rate(ni.avg);
+		lines_add(l, xasprintf("average     %s a second since boot", r));
+		free(r);
+	}
+	free(ni.irqs);
 }
 
 static void
@@ -820,6 +923,7 @@ detail_node(struct ui *u, struct lines *l, struct node *n)
 			free(val);
 		}
 	}
+	detail_intr(u, l, n);
 	if (n->usb != NULL) {
 		lines_add(l, xstrdup(""));
 		lines_add(l, xasprintf("USB %04x:%04x, %s, %d mA", n->usb->vendor,
@@ -2717,6 +2821,9 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 		waitpid(u.child, NULL, 0);
 	}
 	rows_free(&u.rows);
+	for (i = 0; i < u.nih; i++)
+		free(u.ih[i].name);
+	free(u.ih);
 	drivers_rows_free(u.drv, u.ndrv);
 	free(u.ndn);
 	lines_free(&u.nd);

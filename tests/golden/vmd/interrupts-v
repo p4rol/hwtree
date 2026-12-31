@@ -1,0 +1,2 @@
+hwtree: tests/cases/vmd/ holds no interrupt counts
+exit 1

@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.6.0"
+#define HWTREE_VERSION	"1.7.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -33,6 +33,7 @@ enum src {
 	SRC_PCI,		/* pci: root only */
 	SRC_USB,		/* usb: root or wheel only */
 	SRC_DRIVERS,		/* drivers: driver, manual page, its NAME line */
+	SRC_INTR,		/* interrupts: kern.intrcnt, as vmstat -i */
 	NSRC
 };
 
@@ -90,6 +91,7 @@ struct glyphs {
 	const char *h, *v, *tl, *tr, *bl, *br;	/* boxes */
 	const char *sel;
 	const char *sbranch, *slast, *sbar, *sleaf;	/* screen tree */
+	const char *spark[8];			/* a graph, low to high */
 };
 extern const struct glyphs *G;
 void	 glyphs_init(int);
@@ -209,6 +211,15 @@ struct node {
 	int	 mark;		/* scratch */
 };
 
+/* An interrupt counter of kern.intrcnt, as vmstat -i shows it. */
+struct intr {
+	char	*name;		/* em0, igc0:1, clock */
+	int	 vector;	/* 69 for irq69; -1: none */
+	unsigned long long count[2];	/* in each sample */
+	int	 in;		/* the samples that hold it: bit 0 and bit 1 */
+	struct node *node;	/* the device, or NULL */
+};
+
 struct mdrv {
 	char	*driver;	/* uhub */
 	char	*page;		/* usb */
@@ -231,6 +242,10 @@ struct model {
 	size_t	 nusb;
 	struct mdrv *drv;	/* the drivers source */
 	size_t	 ndrv;
+	struct intr *intr;	/* the interrupts source */
+	size_t	 nintr;
+	int	 nsample;	/* 0, 1 or 2 */
+	double	 uptime[2];	/* of each sample, in seconds */
 	int	 have[NSRC];
 	int	 wrapped;	/* the live buffer lost lines */
 	int	 late;		/* lines after boot were read */
@@ -266,6 +281,22 @@ int	 node_freq(const struct node *, double *);
 int	 node_children(const struct node *);
 const char *speed_name(const char *);
 const struct mdrv *model_manual(const struct model *, const char *);
+
+/* intr.c: the interrupt counters */
+struct nintr {
+	unsigned long long total;	/* since boot */
+	double	 now, avg;	/* a second: between the samples, since boot */
+	int	 hasnow;
+	char	*irqs;		/* "irq 64-68, MSI-X" */
+	size_t	 n;		/* the counters of the device */
+};
+void	 parse_intr(struct model *, const char *);
+int	 node_intr(const struct model *, const struct node *, struct nintr *);
+char	*fmt_count(unsigned long long);
+char	*fmt_rate(double);
+char	*spark_line(const double *, int);
+int	 view_interrupts(FILE *, struct model *, const char *, char **, int,
+	    int);
 
 /* explain.c */
 void	 explain_node(const struct model *, const struct node *,

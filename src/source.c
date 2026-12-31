@@ -583,6 +583,52 @@ src_usb(void)
 	return buf_take(&b);
 }
 
+/*
+ * The interrupt counters of kern.intrcnt, as vmstat -i reads them: a line
+ * "uptime SECONDS", then a line "irqVECTOR/NAME COUNT" for each counter.
+ */
+static char *
+src_intr(void)
+{
+	struct buf b = { 0 };
+	struct timespec ts;
+	int mib[4] = { CTL_KERN, KERN_INTRCNT, KERN_INTRCNT_NUM, 0 };
+	int n, i, vec;
+	uint64_t cnt;
+	char name[64];
+	size_t len = sizeof(n);
+
+	if (sysctl(mib, 3, &n, &len, NULL, 0) == -1 || n <= 0 ||
+	    clock_gettime(CLOCK_BOOTTIME, &ts) == -1)
+		return NULL;
+	buf_printf(&b, "uptime %lld.%03ld\n", (long long)ts.tv_sec,
+	    ts.tv_nsec / 1000000);
+	for (i = 0; i < n; i++) {
+		mib[3] = i;
+		mib[2] = KERN_INTRCNT_NAME;
+		len = sizeof(name) - 1;
+		if (sysctl(mib, 4, name, &len, NULL, 0) == -1)
+			continue;
+		name[len] = '\0';
+		if (name[0] == '\0' || strchr(name, ' ') != NULL)
+			continue;
+		mib[2] = KERN_INTRCNT_CNT;
+		len = sizeof(cnt);
+		if (sysctl(mib, 4, &cnt, &len, NULL, 0) == -1)
+			continue;
+		mib[2] = KERN_INTRCNT_VECTOR;
+		len = sizeof(vec);
+		if (sysctl(mib, 4, &vec, &len, NULL, 0) == -1)
+			vec = -1;
+		if (vec >= 0)
+			buf_printf(&b, "irq%d/%s %llu\n", vec, name,
+			    (unsigned long long)cnt);
+		else
+			buf_printf(&b, "%s %llu\n", name, (unsigned long long)cnt);
+	}
+	return buf_take(&b);
+}
+
 char *
 live_source(enum src s)
 {
@@ -603,6 +649,8 @@ live_source(enum src s)
 		return src_pci();
 	case SRC_USB:
 		return src_usb();
+	case SRC_INTR:
+		return src_intr();
 	default:
 		return NULL;
 	}

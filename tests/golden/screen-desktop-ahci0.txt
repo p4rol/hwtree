@@ -16,9 +16,9 @@
 │  │ ├─▾ pcib0 ─ isa0           ││ 4     6.0 Gb/s   sd1  223.6G  root          │
 │  │ │ ├── isadma0              ││ 5     offline                               │
 │  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │
-│  │ │ └── pcppi0 ─ spkr0       ││ PCI IDs, class and link: run as root        │
-│  │ ├── azalia0 ─ audio0       ││                                             │
-│  │ ├─▾ ichiic0 ─ iic0         ││ scsibus1                                    │
-│  │ │ ├── spdmem0              ││ scsi(4): SCSI system                        │
+│  │ │ └── pcppi0 ─ spkr0       ││ interrupts  irq 50, MSI                     │
+│  │ ├── azalia0 ─ audio0       ││ since boot  210 455                         │
+│  │ ├─▾ ichiic0 ─ iic0         ││ now         0 a second                      │
+│  │ │ ├── spdmem0              ││                                             │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
  j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

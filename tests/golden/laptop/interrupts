@@ -1,0 +1,11 @@
+DEVICE     IRQ  SINCE BOOT  NOW/s
+iwx0       117     450 740    310
+clock      0       360 200    100
+inteldrm0  118      30 240     60
+nvme0      116      88 251     20
+ipi        0        81 263     15
+xhci0      115     120 560      3
+pckbc0     1         1 522      1
+pckbc0     12       30 211      0
+acpi0      114         902      0
+azalia0    119           2      0

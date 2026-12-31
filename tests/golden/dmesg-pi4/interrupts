@@ -1,0 +1,2 @@
+hwtree: tests/dmesg/pi4.txt holds no interrupt counts
+exit 1

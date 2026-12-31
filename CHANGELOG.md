@@ -1,5 +1,17 @@
 # Changes
 
+## 1.7.0 (2026-12-31)
+
+- `-I` prints the interrupt counts of the devices, the counters that
+  `vmstat -i` shows, the busiest first. hwtree reads them twice, 1 second
+  apart, and gives the count since boot and the count a second now.
+  `-v` also prints the counters at 0, as `vmstat -i -z` does.
+- Snapshots have a file "interrupts" with the two reads.
+- The details of a device give its interrupts: the interrupt lines, MSI
+  or MSI-X, the count since boot and the count a second now. On the
+  machine, a graph shows the counts of the last 16 seconds. A device with
+  a counter for each queue, such as igc0, gives their sum.
+
 ## 1.6.0 (2026-12-31)
 
 - `e` explains the boot messages of the selected device in the tree. Each

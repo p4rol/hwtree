@@ -74,11 +74,14 @@ for dir in tests/cases/*/; do
 	run list 80 "$utf8" -l -f "$dir"
 	run drivers 100 "$utf8" -d -f "$dir"
 	run drivers-ascii 60 C -d -f "$dir"
+	run interrupts 80 "$utf8" -I -f "$dir"
+	run interrupts-v 80 "$utf8" -Iv -f "$dir"
 	if [ -f "$gold/args" ]; then
 		# shellcheck disable=SC2046
 		run select 80 "$utf8" -f "$dir" $(cat "$gold/args")
 		run select-list 80 "$utf8" -l -f "$dir" $(cat "$gold/args")
 		run select-drivers 100 "$utf8" -d -f "$dir" $(cat "$gold/args")
+		run select-interrupts 80 "$utf8" -I -f "$dir" $(cat "$gold/args")
 	fi
 	finish "$case"
 done
@@ -94,6 +97,7 @@ for file in tests/dmesg/*.txt; do
 	run blocks-80 80 "$utf8" -b -f "$file"
 	run list 80 "$utf8" -l -f "$file"
 	run drivers 100 "$utf8" -d -f "$file"
+	run interrupts 80 "$utf8" -I -f "$file"
 	env -i PATH=/usr/bin:/bin COLUMNS=80 LC_CTYPE="$utf8" TZ=UTC \
 	    "$prog" -f - <"$file" >"$tmp/stdin" 2>&1 || echo "exit $?" >>"$tmp/stdin"
 	"$prog" -f "$file" -S "$tmp/snap" 2>/dev/null

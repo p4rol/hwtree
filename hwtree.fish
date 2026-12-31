@@ -22,7 +22,7 @@
 
 # The options: the getopt(3) string in src/main.c.
 function __hwtree_optstring
-    echo bdf:ilpS:vV
+    echo bdf:IilpS:vV
 end
 
 # Reads the words before the cursor as getopt(3) does. Prints, one a line:
@@ -95,6 +95,7 @@ complete -c hwtree -f
 complete -c hwtree -n __hwtree_options_ok -s b -d 'print the blocks'
 complete -c hwtree -n __hwtree_options_ok -s d -d 'print the drivers and what each is'
 complete -c hwtree -n __hwtree_options_ok -s f -r -F -d 'read a snapshot or a dmesg file'
+complete -c hwtree -n __hwtree_options_ok -s I -d 'print the interrupt counts of the devices'
 complete -c hwtree -n __hwtree_options_ok -s i -d 'open the screen'
 complete -c hwtree -n __hwtree_options_ok -s l -d 'print a list of the devices'
 complete -c hwtree -n __hwtree_options_ok -s p -d 'show the private values'

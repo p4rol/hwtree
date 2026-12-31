@@ -20,7 +20,7 @@
 .Nd show the hardware as a tree, as blocks or on a screen
 .Sh SYNOPSIS
 .Nm hwtree
-.Op Fl d | l
+.Op Fl d | I | l
 .Op Fl pv
 .Op Fl f Ar path
 .Op Ar device ...
@@ -64,8 +64,7 @@ The options are as follows:
 .It Fl b
 Print the blocks: CPU, memory, storage, network, USB and the other
 devices, each in a box.
-The blocks show the devices that are there now: a device that detached is
-not in them.
+A device that detached is not in them.
 .It Fl d
 Print the drivers, one driver on each line.
 Each line gives the devices, the driver, and the line of its section 4
@@ -79,6 +78,13 @@ Read a snapshot or a dmesg file, not the machine.
 is the folder of a snapshot, a file of boot messages, or
 .Sq -
 for the standard input.
+.It Fl I
+Print the interrupt counts of the devices, as
+.Xr vmstat 8
+.Fl i
+does, the busiest first.
+.Nm
+reads them twice, 1 second apart, for NOW/s; a snapshot keeps both.
 .It Fl i
 Open the screen, which is described below.
 .It Fl l
@@ -99,8 +105,8 @@ which must not exist.
 .It Fl V
 Print the version.
 .It Fl v
-Show more: each device of a row on its own row, the virtual network
-interfaces, and the boot messages that name no device.
+Show more: each device on its own row, the virtual interfaces, the boot
+messages that name no device and the interrupt counters at 0.
 .El
 .Pp
 Give the name of one or more devices, such as
@@ -127,7 +133,8 @@ says so, because it can miss some of these devices.
 .Nm
 also reads
 .Xr sysctl 2
-values, the sensors, the network interfaces and the mounted filesystems.
+values, the interrupt counts, the sensors, the network interfaces and the
+mounted filesystems.
 As root, it reads the PCI configuration space, which gives the vendor and
 product IDs and the speed of each PCI Express link.
 As root or as a member of the group wheel, it reads the USB devices, which
@@ -171,7 +178,6 @@ and read it with
 .Fl f
 on any machine with
 .Nm .
-A snapshot is how to show the hardware of a machine to other people.
 .Pp
 Without
 .Fl p ,
@@ -212,17 +218,14 @@ It gives the line of its manual, what the boot messages say, the facts of
 the other sources, and the PCI and USB IDs.
 For a SATA controller, it shows a table of its ports and their disks.
 .Pp
-The Blocks tab shows the blocks, as
-.Fl b
-prints them.
-The arrow keys move between the devices in the blocks.
-The box below the blocks shows the selected device.
+The Blocks tab shows the blocks of
+.Fl b ,
+and the arrow keys move between their devices.
 .Pp
-The Drivers tab lists the drivers and their devices, as
-.Fl d
-prints them.
-The right side shows the line of the manual of the selected driver, its
-devices and the DESCRIPTION section of its manual.
+The Drivers tab lists the drivers of
+.Fl d .
+The right side shows the DESCRIPTION section of the manual of the selected
+driver.
 .Pp
 The
 .Ic m
@@ -236,7 +239,9 @@ A link is the name of a manual in the text, such as audio(4).
 goes to the heading, or opens the manual of the link.
 .Pp
 On the machine, the screen reads the message buffer, the sensors, the
-network interfaces and the mounted filesystems again every 2 seconds.
+interrupt counts, the network interfaces and the mounted filesystems again
+every 2 seconds.
+A graph shows the interrupt rates of the last 16 seconds.
 New devices are green, and devices that detached are dim.
 .Pp
 The keys:
@@ -370,7 +375,8 @@ $ doas hwtree -l | awk -F '\et' '$3 == "network"'
 .Xr ifconfig 8 ,
 .Xr pcidump 8 ,
 .Xr sysctl 8 ,
-.Xr usbdevs 8
+.Xr usbdevs 8 ,
+.Xr vmstat 8
 .Sh AUTHORS
 .An p4rol
 .Sh CAVEATS

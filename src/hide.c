@@ -341,6 +341,8 @@ hide_text(enum src src, const char *text)
 			break;
 		case SRC_DRIVERS:
 			/* The text of the manuals: the same on every machine. */
+		case SRC_INTR:
+			/* Names of devices and counts. */
 			s = xstrdup(line);
 			break;
 		default:

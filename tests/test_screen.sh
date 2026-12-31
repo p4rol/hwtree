@@ -273,6 +273,16 @@ start 80 24 C -i -f vm
 keys / w d 0 Enter e
 check explain-ascii
 keys q
+# 14. The interrupts in the details of a device: the rate between the two
+#     samples of a snapshot, or the average since boot from one sample.
+start 100 30 en_US.UTF-8 -i -f desktop
+keys / i g c 0 Enter
+check interrupts-igc0
+keys q
+start 100 30 C -i -f vm
+keys / u h c i 0 Enter
+check interrupts-average
+keys q
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then
 	echo "test_screen: wrote $n golden screens"

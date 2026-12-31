@@ -1,0 +1,2 @@
+hwtree: tests/cases/pi4/ holds no interrupt counts
+exit 1

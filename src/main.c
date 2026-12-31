@@ -37,7 +37,7 @@ static void __dead
 usage(void)
 {
 	fprintf(stderr,
-	    "usage: hwtree [-d | -l] [-pv] [-f path] [device ...]\n"
+	    "usage: hwtree [-d | -I | -l] [-pv] [-f path] [device ...]\n"
 	    "       hwtree -b | -i [-pv] [-f path]\n"
 	    "       hwtree [-p] [-f path] -S dir\n"
 	    "       hwtree -V\n");
@@ -76,13 +76,14 @@ main(int argc, char *argv[])
 	struct model *m;
 	struct live how = { 0, 0, 1 };
 	const char *fdir = NULL, *sdir = NULL;
-	int ch, bflag = 0, dflag = 0, lflag = 0, iflag = 0, pflag = 0, vflag = 0;
+	int ch, bflag = 0, dflag = 0, lflag = 0, iflag = 0, Iflag = 0, pflag = 0;
+	int vflag = 0;
 	int width, utf8, filter = 0;
 
 	setlocale(LC_CTYPE, "");
 	utf8 = strcmp(nl_langinfo(CODESET), "UTF-8") == 0;
 	tzset();
-	while ((ch = getopt(argc, argv, "bdf:ilpS:vV")) != -1) {
+	while ((ch = getopt(argc, argv, "bdf:IilpS:vV")) != -1) {
 		switch (ch) {
 		case 'b':
 			bflag = 1;
@@ -92,6 +93,9 @@ main(int argc, char *argv[])
 			break;
 		case 'f':
 			fdir = optarg;
+			break;
+		case 'I':
+			Iflag = 1;
 			break;
 		case 'i':
 			iflag = 1;
@@ -117,8 +121,8 @@ main(int argc, char *argv[])
 	}
 	argc -= optind;
 	argv += optind;
-	if (bflag + dflag + lflag + iflag > 1 || (sdir != NULL &&
-	    (bflag || dflag || lflag || iflag || argc > 0)) ||
+	if (bflag + dflag + Iflag + lflag + iflag > 1 || (sdir != NULL &&
+	    (bflag || dflag || Iflag || lflag || iflag || argc > 0)) ||
 	    ((iflag || bflag) && argc > 0))
 		usage();
 	glyphs_init(utf8);
@@ -162,6 +166,19 @@ main(int argc, char *argv[])
 		how.usb = 1;
 		live_read(snap, &how);
 		snap->private = 1;
+		/* A second sample of the interrupts, for the rate now. */
+		if ((Iflag || sdir != NULL) && snap->text[SRC_INTR] != NULL) {
+			struct timespec one = { 1, 0 };
+			char *t, *both;
+
+			nanosleep(&one, NULL);
+			if ((t = live_source(SRC_INTR)) != NULL) {
+				both = xasprintf("%s%s", snap->text[SRC_INTR], t);
+				free(snap->text[SRC_INTR]);
+				snap->text[SRC_INTR] = both;
+				free(t);
+			}
+		}
 		if (snap->text[SRC_DMESG_BOOT] == NULL &&
 		    snap->text[SRC_DMESG] == NULL)
 			errx(1, "no boot messages: /var/run/dmesg.boot and "
@@ -187,12 +204,15 @@ main(int argc, char *argv[])
 				warnx("no device %s", argv[ch]);
 				return 1;
 			}
-	} else if (argc > 0) {
+	} else if (argc > 0 && !Iflag) {
 		if (model_select(m, argv, argc) == -1)
 			return 1;
 		filter = 1;
 	}
-	if (dflag)
+	if (Iflag) {
+		if (view_interrupts(stdout, m, fdir, argv, argc, vflag) == -1)
+			return 1;
+	} else if (dflag)
 		view_drivers(stdout, m, width, argv, argc);
 	else if (bflag)
 		view_blocks(stdout, m, width, vflag);

@@ -16,7 +16,8 @@
 #
 # The live system, on OpenBSD: hwtree reads what the base tools read. The
 # sources of a -p snapshot are compared with dmesg(8), sysctl(8),
-# ifconfig(8) and mount(8); as root, also with pcidump(8) and usbdevs(8).
+# ifconfig(8), mount(8) and vmstat(8); as root, also with pcidump(8) and
+# usbdevs(8).
 # A snapshot without -p holds none of the private values of this machine.
 # Nothing is written outside a temporary folder.
 set -u
@@ -79,6 +80,24 @@ cut -f 1 "$tmp/p/net" | diff "$tmp/want" - >"$tmp/diff" ||
 mount | awk '{ print $1 "\t" $3 }' >"$tmp/want"
 cut -f 1,2 "$tmp/p/mounts" | diff "$tmp/want" - >"$tmp/diff" ||
     problem "the mounts are not those of mount(8): $(cat "$tmp/diff")"
+
+# The interrupt counters are those of vmstat(8) -i, which leaves out the
+# counters at 0. The snapshot has two samples, and -I prints a table.
+n=$((n + 1))
+vmstat -i | awk 'NR > 1 && $1 != "Total" { print $1 }' | sort >"$tmp/want"
+awk '$1 == "uptime" { s++; next } s == 2 { print $1 }' "$tmp/p/interrupts" |
+    sort >"$tmp/all"
+awk '$1 == "uptime" { s++; next } s == 2 && $2 > 0 { print $1 }' \
+    "$tmp/p/interrupts" | sort >"$tmp/busy"
+[ "$(grep -c '^uptime ' "$tmp/p/interrupts")" = 2 ] ||
+    problem "the interrupts of a snapshot are not two samples"
+comm -23 "$tmp/want" "$tmp/all" >"$tmp/diff"
+[ ! -s "$tmp/diff" ] || problem "vmstat -i has counters that hwtree has not: $(cat "$tmp/diff")"
+comm -13 "$tmp/want" "$tmp/busy" >"$tmp/diff"
+[ ! -s "$tmp/diff" ] || problem "hwtree has counters that vmstat -i has not: $(cat "$tmp/diff")"
+"$hw" -I >"$tmp/view" 2>"$tmp/err" || problem "hwtree -I: $(cat "$tmp/err")"
+head -1 "$tmp/view" | grep -q '^DEVICE  *IRQ  *SINCE BOOT  *NOW/s$' ||
+    problem "hwtree -I does not start with its header"
 
 # Each driver line is what apropos(1) finds for that name in section 4:
 # the same page and the same line.

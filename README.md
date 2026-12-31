@@ -39,13 +39,14 @@ with test snapshots only.
 |--------|--------------|
 | `-b` | Prints the blocks: CPU, memory, storage, network, USB and the other devices. |
 | `-d` | Prints the drivers, with the line of each driver's manual that says what it is. |
+| `-I` | Prints the interrupt counts of the devices, the busiest first, as `vmstat -i` counts them. |
 | `-f path` | Reads a snapshot folder, a dmesg file, or `-` for the standard input, not the machine. |
 | `-i` | Opens the screen. |
 | `-l` | Prints a list of the devices, with a tab between the fields. |
 | `-p` | Shows the private values. |
 | `-S dir` | Saves a snapshot in `dir`. |
 | `-V` | Prints the version. |
-| `-v` | Shows more: each device on its own row, the virtual interfaces and the other boot messages. |
+| `-v` | Shows more: each device on its own row, the virtual interfaces, the other boot messages and the interrupt counters at 0. |
 
 Give the names of devices, such as `em0`, to see only those devices, their
 parents and their children.
@@ -62,6 +63,21 @@ ahci0           ahci        Advanced Host Controller Interface for Serial ATA
 azalia0         azalia      generic High Definition Audio device
 inteldrm0       inteldrm    Direct Rendering Manager device  → drm(4)
 sd0–2           sd          SCSI disk driver
+…
+```
+
+`-I` shows which devices interrupt the CPU, and how often. hwtree reads
+the counts twice, 1 second apart, for NOW/s. igc0 has a counter for each
+of its queues:
+
+```
+$ hwtree -I
+DEVICE     IRQ  SINCE BOOT  NOW/s
+igc0:0     64    1 204 453    142
+clock      0    86 400 311    100
+em0        69    2 287 552     12
+ipi        0     3 122 050      5
+xhci0      49      431 223      3
 …
 ```
 
@@ -84,7 +100,8 @@ the group wheel.
 it names. `Tab` selects the next heading or link, such as `audio(4)` in
 the text, and `Enter` opens the link. `/` finds a word, and `M` shows the
 manual in `man` and its pager. On the machine, the screen reads the
-changing sources again every 2 seconds: new devices are green.
+changing sources again every 2 seconds: new devices are green. The details
+of a device give its interrupts, with a graph of the last 16 seconds.
 
 ![The drivers tab](docs/screenshots/drivers.svg)
 
