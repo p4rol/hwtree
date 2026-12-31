@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]
+┌ Interrupts · 269 a second ───────────┐┌ ppb0 ────────────────────────────────────────────────────┐
+│  DEVICE      NOW/s   SINCE BOOT      ││ ppb(4): PCI-PCI bridge                                   │
+│  igc0          148    1 370 672      ││ Attached to pci0: device 28, function 0                  │
+│  clock         100   86 400 311      ││                                                          │
+│  em0            12    2 287 552      ││ IRQ  VECTOR         SINCE BOOT   NOW/s                   │
+│  ipi           5.0    3 122 050      ││ 51   ppb0                    0       0                   │
+│  xhci0         3.0      431 223      ││                                                          │
+│  pckbc0        1.0        2 211      ││ No interrupts since boot.                                │
+│  ahci0           0      210 455      ││ MSI: a vector that no other device shares.               │
+│  inteldrm0       0        1 803      ││                                                          │
+│  acpi0           0           12      ││                                                          │
+│  azalia0         0            1      ││                                                          │
+│  None since boot                     ││                                                          │
+│  ichiic0         0            0      ││                                                          │
+│▶ ppb0            0            0      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││ Enter: the tree   m: ppb(4)                              │
+└──────────────────────────────────────┘└──────────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-4 tabs  ? help  q quit

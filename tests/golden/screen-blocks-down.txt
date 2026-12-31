@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
-  1 Tree  [2 Blocks]  3 Drivers
+  1 Tree  [2 Blocks]  3 Drivers   4 Interrupts
 ┌ CPU ────────────────────────────────┐ ┌ Memory  16G ────────────────────────┐ ┌ Storage ────────────────────────────┐
 │ Intel Core i5-7500T @ 2.70GHz       │ │ spdmem0   8G DDR4-2666 SO-DIMM      │ │ ahci0 port 0  6.0 Gb/s              │
 │ 4 CPUs, 4 online, SMT off           │ │ spdmem1   8G DDR4-2666 SO-DIMM      │ │   sd0  447.1G  in use  EXAMPLE SSD… │
@@ -33,4 +33,4 @@
 
 
 
- arrows move  Enter tree  m manual  1 2 3 tabs  ? help  q quit
+ arrows move  Enter tree  m manual  1-4 tabs  ? help  q quit

@@ -87,7 +87,7 @@ as a member of the group wheel.
 
 ## The screen
 
-`hwtree -i` opens the screen. It has three tabs:
+`hwtree -i` opens the screen. It has four tabs:
 
 - **Tree** shows the tree on the left and the selected device on the right.
   A closed device gives the number of devices under it, as `acpi0 (79)`.
@@ -95,6 +95,10 @@ as a member of the group wheel.
 - **Drivers** lists the drivers. The right side shows the devices of the
   selected driver and its whole manual. `Tab` goes into the manual, and
   `Esc` goes back to the list. A link to another driver selects it.
+- **Interrupts** lists the devices by their interrupts now, the busiest
+  first. The right side shows each counter of the selected device, such
+  as the queues of a network card, and what the numbers say. `clock` and
+  `ipi` are counters of the kernel, not devices.
 
 `m` opens the manual of the driver, with the bold and underlined words of
 `man`. The left side of a manual lists its sections and the manuals that
@@ -117,7 +121,7 @@ for is named at the end. Use it to learn what `dmesg` says.
 
 | Key | What it does |
 |-----|--------------|
-| `1`, `2`, `3` | Shows the Tree, Blocks or Drivers tab. |
+| `1`, `2`, `3`, `4` | Shows the Tree, Blocks, Drivers or Interrupts tab. |
 | `Up`, `Down`, `k`, `j` | Moves one row. In a manual, scrolls one line. |
 | `PgUp`, `PgDn`, `Home`, `End` | Moves one page, or to the first or last row. In the Drivers tab, `PgUp` and `PgDn` scroll the manual. |
 | `Right`, `l` | Opens the row, or moves to its first child. |
@@ -133,6 +137,7 @@ for is named at the end. Use it to learn what `dmesg` says.
 | `Esc` | Goes back to the manual before, to the list of drivers, or to the tab. |
 | `M` | Shows the manual in `man` and its pager. Quit the pager to come back. |
 | `/`, `n`, `N` | Finds a device, a driver or a word in a manual, then the next match, or the match before. |
+| `s` | In the Interrupts tab, sorts by the rate now, or by the count since boot. |
 | `p` | Shows the private values, after a question, or hides them again. |
 | `r` | Reads all sources again. |
 | `?`, `q` | Shows the keys, or quits. In the keys, `?` opens the guide to the boot messages. |

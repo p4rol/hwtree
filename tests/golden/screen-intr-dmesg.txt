@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64 · dmesg only
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ───────────────────────────────┐┌ mainbus0 ──────────────────────────────────────────────┐
+│▾ mainbus0                              ││ mainbus(4): device tree root                           │
+│  ├─▾ bios0                             ││ The root of the tree                                   │
+│  │ ├── efi0                            ││                                                        │
+│  │ └─▸ acpi0 (23)                      ││ Press d to see what the kernel said about mainbus0     │
+│  ├─▸ cpu0–3                            ││ (1 line)                                               │
+│  ├── ioapic0                           ││ Press e to see what the lines mean                     │
+│  ├─▾ pci0                              ││                                                        │
+│  │ ├── pchb0                           ││                                                        │
+│  │ ├─▸ inteldrm0 (2)                   ││                                                        │
+│  │ ├─▸ xhci0 (5)                       ││                                                        │
+│  │ ├── iwx0                            ││                                                        │
+│  │ ├─▾ ppb0 ─ pci1                     ││                                                        │
+│  │ │ └─▸ nvme0 ─ scsibus1 (1)          ││                                                        │
+│  │ ├─▾ pcib0 ─ isa0                    ││                                                        │
+│  │ │ ├── isadma0                       ││                                                        │
+│  │ │ ├─▸ pckbc0 (4)                    ││                                                        │
+│  │ │ └── pcppi0 ─ spkr0                ││                                                        │
+│  │ ├── azalia0 ─ audio0                ││                                                        │
+│  │ ├── ichiic0 ─ iic0                  ││                                                        │
+│  │ └─▸ ⚠ 1 not configured              ││                                                        │
+│  └── vmm0                              ││                                                        │
+│  mpath0 ─ scsibus0                     ││                                                        │
+│  vscsi0 ─ scsibus2                     ││                                                        │
+│▾ softraid0 ─ scsibus3                  ││                                                        │
+│  └── sd1  476.9G  root                 ││                                                        │
+└────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
+ A dmesg file has no interrupt counts

@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts
 ┌ Devices ──────────────────────┐┌ ahci0 ─ scsibus1 ───────────────────────────┐
 │▾ mainbus0                     ││             the version of AHCI, the        │
 │  ├─▾ bios0                    ││             standard for SATA controllers   │
@@ -21,4 +21,4 @@
 │  │ ├─▾ ichiic0 ─ iic0         ││   port 4    a disk on port 4, at the speed  │
 │  │ │ ├── spdmem0              ││ PgDn: 16 more lines                         │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-4 tabs  ? help  q quit

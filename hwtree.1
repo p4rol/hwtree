@@ -200,20 +200,20 @@ If the file holds more than one boot,
 shows the last one.
 It removes the quote marks of a mail, the indent of a web page and the
 carriage returns.
-A dmesg file has no sensors, interfaces, mounts, or PCI and USB IDs, so
-the header says
+A dmesg file has no sensors, interfaces, mounts, interrupt counts, or PCI
+and USB IDs, so the header says
 .Dq dmesg only .
 .Ss The screen
 With
 .Fl i ,
-the screen has three tabs: Tree, Blocks and Drivers.
+the screen has four tabs: Tree, Blocks, Drivers and Interrupts.
 .Pp
 The Tree tab shows the tree on the left.
 A mark at the end of each branch shows if the row is open or closed.
 A closed device gives the number of devices under it in brackets.
 The right side shows the selected device.
-It gives the line of its manual, what the boot messages say, the facts of
-the other sources, and the PCI and USB IDs.
+It gives the line of its manual, what the boot messages say and the facts
+of the other sources.
 For a SATA controller, it shows a table of its ports and their disks.
 .Pp
 The Blocks tab shows the blocks of
@@ -229,23 +229,25 @@ goes into the manual, and
 .Ic Esc
 goes back to the list.
 .Pp
+The Interrupts tab lists the devices by their interrupts now, the busiest
+first.
+The right side shows each counter of the selected device and what the
+numbers say.
+.Pp
 The
 .Ic m
 key opens the manual of the driver of the selected device.
 The left side lists its sections, its devices and the manuals that its
 SEE ALSO section names.
-A link is the name of a manual in the text, such as audio(4).
 .Pp
-On the machine, the screen reads the message buffer, the sensors, the
-interrupt counts, the network interfaces and the mounted filesystems again
-every 2 seconds.
-A graph shows the interrupt rates of the last 16 seconds.
+On the machine, the screen reads the changing sources again every 2
+seconds.
 New devices are green, and devices that detached are dim.
 .Pp
 The keys:
 .Bl -tag -width Ds
-.It 1 , 2 , 3
-Show the Tree, Blocks or Drivers tab.
+.It 1 , 2 , 3 , 4
+Show the Tree, Blocks, Drivers or Interrupts tab.
 .It Up , Down , k , j
 Move up or down one row.
 In a manual, scroll one line.
@@ -286,7 +288,6 @@ Show the selected device, or the first device of the driver, in the tree.
 .It Tab , Enter
 In a manual, select the next heading or link, or go to the selected one.
 Shift-Tab selects the one before.
-After a scroll, Tab starts from the text on the screen.
 .It Esc
 Go back to the manual before, or to the tab.
 .It M
@@ -299,6 +300,8 @@ Find a device by its name or description, then find the next match, or
 the match before.
 In the Drivers tab, find a driver.
 In a manual, find a word, with no regard to case.
+.It s
+In the Interrupts tab, sort by the rate now, or by the count since boot.
 .It p
 Show the private values, after a question, or hide them again.
 .It r

@@ -52,7 +52,7 @@
 
 /* The keys of the screen, as "?" shows them; the manual lists each one. */
 static const char *const help_text[] = {
-	"1, 2, 3: show the tree, the blocks, the drivers",
+	"1, 2, 3, 4: show the tree, the blocks, the drivers, the interrupts",
 	"Up, Down, k, j: move",
 	"PgUp, PgDn, Home, End: move a page, to the top, to the end",
 	"Right, l: open the row; on an open row, go to its first child",
@@ -62,12 +62,13 @@ static const char *const help_text[] = {
 	"d: show what the kernel said about the device, or its details again",
 	"e: explain the boot messages of the device; PgUp, PgDn scroll them",
 	"m: read the manual of the driver",
-	"t: show the device in the tree (drivers and blocks)",
+	"t: show the device in the tree (drivers, blocks, interrupts)",
 	"Tab: in the drivers, go to the manual, and back to the list",
 	"Tab, Enter: select the next heading or link of a manual, go to it",
 	"Esc: go back to the manual or the tab before",
 	"M: read the manual with man(1) and its pager; quit it to come back",
 	"/, n, N: find a device, a driver or a word, the next one, the one before",
+	"s: sort the interrupts by the rate now, or by the count since boot",
 	"p: show or hide private values",
 	"r: read all sources again",
 	"?, q: show this help, quit",
@@ -75,7 +76,7 @@ static const char *const help_text[] = {
 };
 
 enum openmode { OPEN_DEFAULT, OPEN_ALL, CLOSE_ALL };
-enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS };
+enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS, TAB_INTR };
 
 /* A manual on the screen: its text, and the place in it. */
 struct mpage {
@@ -127,6 +128,10 @@ struct ui {
 	char		*dname;		/* the driver of dstack[0] */
 	size_t		 drows;		/* the rows of its text, at the last draw */
 	int		 dmw;		/* the width of its text */
+	/* The interrupts tab: the selected row, which follows its name */
+	char		*iname;
+	size_t		 itop;
+	int		 isort;		/* by the count since boot */
 	/* The blocks tab: the selected tile and the device of its line */
 	size_t		 bt, bl;
 	char		*bname;
@@ -678,41 +683,54 @@ ihist_find(struct ui *u, const char *name)
 	return NULL;
 }
 
-/* The rate of each device since the last read of the interrupts. */
+/* A new count for the rates of key: a row, or "#igc0:1/65" for a counter. */
+static void
+ihist_add(struct ui *u, const char *key, unsigned long long total, double t)
+{
+	struct ihist *h;
+
+	if ((h = ihist_find(u, key)) == NULL) {
+		u->ih = xreallocarray(u->ih, u->nih + 1, sizeof(*u->ih));
+		h = &u->ih[u->nih++];
+		memset(h, 0, sizeof(*h));
+		h->name = xstrdup(key);
+	} else if (t > h->t && total >= h->last) {
+		if (h->nrate == NRATE)
+			memmove(h->rate, h->rate + 1,
+			    (NRATE - 1) * sizeof(*h->rate));
+		else
+			h->nrate++;
+		h->rate[h->nrate - 1] = (total - h->last) / (t - h->t);
+	} else if (t <= h->t)
+		return;		/* the same read again */
+	h->last = total;
+	h->t = t;
+}
+
+/*
+ * The rates since the last read of the interrupts: of each row of the
+ * interrupts tab, and of each counter.
+ */
 static void
 intr_sample(struct ui *u)
 {
 	struct model *m = u->m;
-	struct nintr ni;
-	struct ihist *h;
+	struct irow *r;
+	char key[96];
+	size_t n, i;
 	double t;
-	size_t i;
 
 	if (m->nsample == 0)
 		return;
 	t = m->uptime[m->nsample - 1];
-	for (i = 0; i < m->nnodes; i++) {
-		struct node *n = m->nodes[i];
-
-		if (n->name == NULL || node_intr(m, n, &ni) == 0)
-			continue;
-		free(ni.irqs);
-		if ((h = ihist_find(u, n->name)) == NULL) {
-			u->ih = xreallocarray(u->ih, u->nih + 1, sizeof(*u->ih));
-			h = &u->ih[u->nih++];
-			memset(h, 0, sizeof(*h));
-			h->name = xstrdup(n->name);
-		} else if (t > h->t && ni.total >= h->last) {
-			if (h->nrate == NRATE)
-				memmove(h->rate, h->rate + 1,
-				    (NRATE - 1) * sizeof(*h->rate));
-			else
-				h->nrate++;
-			h->rate[h->nrate - 1] = (ni.total - h->last) / (t - h->t);
-		} else if (t <= h->t)
-			continue;	/* the same read again */
-		h->last = ni.total;
-		h->t = t;
+	n = intr_rows(m, &r);
+	for (i = 0; i < n; i++)
+		ihist_add(u, r[i].name, r[i].total, t);
+	free(r);
+	for (i = 0; i < m->nintr; i++) {
+		snprintf(key, sizeof(key), "#%s/%d", m->intr[i].name,
+		    m->intr[i].vector);
+		ihist_add(u, key, intr_count(m, &m->intr[i]), t);
 	}
 }
 
@@ -1606,11 +1624,12 @@ man_of_node(struct ui *u, const struct node *n)
 static void
 draw_tabs(struct ui *u, int y)
 {
-	static const char *const names[] = { "1 Tree", "2 Blocks", "3 Drivers" };
+	static const char *const names[] = { "1 Tree", "2 Blocks", "3 Drivers",
+	    "4 Interrupts" };
 	int x = 1, i, on;
 
 	put_at(y, 0, "", COLS, 0);
-	for (i = 0; i < 3; i++) {
+	for (i = 0; i < (u->m->nintr > 0 ? 4 : 3); i++) {
 		char *t;
 
 		on = (int)u->tab == i && u->mdepth == 0;
@@ -1702,6 +1721,45 @@ dpage_text(struct ui *u)
 	return manual(u, u->dmw, p->sec, p->page);
 }
 
+/* The interrupts of the devices of a driver, added up: one line. */
+static void
+driver_intr(struct ui *u, struct drvrow *r, struct lines *head)
+{
+	unsigned long long total = 0;
+	double now = 0;
+	int any = 0, hasnow = 1;
+	struct ihist *h;
+	struct nintr ni;
+	char *c, *t;
+	size_t k;
+
+	for (k = 0; k < r->n; k++) {
+		if (node_intr(u->m, r->nodes[k], &ni) == 0)
+			continue;
+		any = 1;
+		total += ni.total;
+		if (u->live && (h = ihist_find(u, r->nodes[k]->name)) != NULL &&
+		    h->nrate > 0)
+			now += h->rate[h->nrate - 1];
+		else if (ni.hasnow)
+			now += ni.now;
+		else
+			hasnow = 0;
+		free(ni.irqs);
+	}
+	if (!any)
+		return;
+	c = fmt_count(total);
+	if (hasnow) {
+		t = fmt_rate(now);
+		lines_add(head, xasprintf("Interrupts: %s a second, %s since boot",
+		    t, c));
+		free(t);
+	} else
+		lines_add(head, xasprintf("Interrupts: %s since boot", c));
+	free(c);
+}
+
 /*
  * The head of the right side, over the manual: the devices of the driver.
  * Returns the title.
@@ -1737,6 +1795,7 @@ driver_head(struct ui *u, struct drvrow *r, struct lines *head)
 	}
 	if (r->n > 3)
 		lines_add(head, xasprintf("and %zu more", r->n - 3));
+	driver_intr(u, r, head);
 	return xasprintf("%s%s %s %zu device%s", d != NULL ? d->page : r->driver,
 	    d != NULL ? "(4)" : "", G->dot, r->n, r->n == 1 ? "" : "s");
 }
@@ -2491,6 +2550,415 @@ drivers_key(struct ui *u, int ch, int page)
 	(void)page;
 }
 
+/* The interrupts tab */
+
+/* The rows of the tab, in order, with the rates of the live screen. */
+static size_t
+irows(struct ui *u, struct irow **r)
+{
+	size_t n = intr_rows(u->m, r), i;
+	struct ihist *h;
+
+	for (i = 0; u->live && i < n; i++)
+		if ((h = ihist_find(u, (*r)[i].name)) != NULL && h->nrate > 0) {
+			(*r)[i].now = h->rate[h->nrate - 1];
+			(*r)[i].hasnow = 1;
+		}
+	intr_sort(*r, n, u->isort);
+	return n;
+}
+
+/* The selected row: the one of u->iname, which the selection follows. */
+static size_t
+irow_sel(struct ui *u, const struct irow *r, size_t n)
+{
+	size_t i;
+
+	for (i = 0; u->iname != NULL && i < n; i++)
+		if (strcmp(r[i].name, u->iname) == 0)
+			return i;
+	free(u->iname);
+	u->iname = n > 0 ? xstrdup(r[0].name) : NULL;
+	return 0;
+}
+
+/* The rate of one counter now: of the live screen, or of two samples. */
+static int
+counter_rate(struct ui *u, const struct intr *e, double *rate)
+{
+	char key[96];
+	struct ihist *h;
+
+	if (u->live) {
+		snprintf(key, sizeof(key), "#%s/%d", e->name, e->vector);
+		if ((h = ihist_find(u, key)) != NULL && h->nrate > 0) {
+			*rate = h->rate[h->nrate - 1];
+			return 1;
+		}
+	}
+	return intr_rate(u->m, e, rate);
+}
+
+static int
+cmp_ivec(const void *a, const void *b)
+{
+	const struct intr *x = *(const struct intr *const *)a;
+	const struct intr *y = *(const struct intr *const *)b;
+
+	if (x->vector != y->vector)
+		return x->vector < y->vector ? -1 : 1;
+	return strcmp(x->name, y->name);
+}
+
+/* The facts of a row, for the right side. */
+static void
+irow_details(struct ui *u, const struct irow *r, struct lines *l, int width)
+{
+	struct model *m = u->m;
+	struct node *n = r->node;
+	const struct mdrv *man = n != NULL ? model_manual(m, n->driver) : NULL;
+	struct ihist *h = u->live ? ihist_find(u, r->name) : NULL;
+	const struct intr **v = NULL;
+	const char *kind, *drv = n != NULL ? n->driver : NULL;
+	struct lines shared = { 0 };
+	size_t nv = 0, i, k, best = 0;
+	int queues = 0, nic;
+	double rate, sum = 0, top = 0;
+	char *c, *t, buf[32], irq[16];
+
+	if (r->kernel && strcmp(r->name, "clock") == 0)
+		add_wrapped(l, "Not a device: the clock interrupt of the kernel. "
+		    "The kernel keeps the time with it, and runs the scheduler "
+		    "and the timeouts of the drivers. Its rate stays the same "
+		    "when the machine is idle.", width);
+	else if (r->kernel)
+		add_wrapped(l, "Not a device: interrupts that one CPU sends to "
+		    "another, for example to give it work.", width);
+	else if (n == NULL) {
+		c = xasprintf("Not in the tree: no device of the boot messages "
+		    "has the name %s.", r->name);
+		add_wrapped(l, c, width);
+		free(c);
+	} else {
+		if (man != NULL)
+			lines_add(l, xasprintf("%s(4): %s", man->page, man->desc));
+		if ((c = node_place(n)) != NULL)
+			lines_add(l, c);
+	}
+	lines_add(l, xstrdup(""));
+	for (i = 0; i < m->nintr; i++)
+		if (intr_of(r, &m->intr[i])) {
+			v = xreallocarray(v, nv + 1, sizeof(*v));
+			v[nv++] = &m->intr[i];
+			if (strchr(m->intr[i].name, ':') != NULL)
+				queues = 1;
+		}
+	if (nv > 1)
+		qsort(v, nv, sizeof(*v), cmp_ivec);
+	lines_add(l, xasprintf("%-5s%-14s%11s  %6s", "IRQ", "VECTOR",
+	    "SINCE BOOT", "NOW/s"));
+	for (i = 0; i < nv; i++) {
+		const char *role = intr_role(r, v[i], queues, buf, sizeof(buf));
+
+		if (v[i]->vector >= 0)
+			snprintf(irq, sizeof(irq), "%d", v[i]->vector);
+		else
+			strlcpy(irq, "-", sizeof(irq));
+		c = fmt_count(intr_count(m, v[i]));
+		if (counter_rate(u, v[i], &rate)) {
+			t = fmt_rate(rate);
+			sum += rate;
+			if (rate > top) {
+				top = rate;
+				best = i;
+			}
+		} else
+			t = xstrdup("-");
+		lines_add(l, xasprintf("%-5s%-14s%11s  %6s", irq,
+		    role != NULL ? role : v[i]->name, c, t));
+		free(c);
+		free(t);
+		/* Another device on the same line: not MSI, not the kernel. */
+		for (k = 0; v[i]->vector > 0 && k < m->nintr; k++) {
+			const struct intr *o = &m->intr[k];
+			const char *on = o->node != NULL ? o->node->name : o->name;
+
+			if (o->vector == v[i]->vector && !intr_of(r, o) &&
+			    !(o->node == NULL && intr_kernel(o->name)) &&
+			    !in_lines(&shared, on))
+				lines_add(&shared, xasprintf("%d %s", o->vector, on));
+		}
+	}
+	if (nv > 1) {
+		c = fmt_count(r->total);
+		t = r->hasnow ? fmt_rate(r->now) : xstrdup("-");
+		lines_add(l, xasprintf("%-5s%-14s%11s  %6s", "", "all", c, t));
+		free(c);
+		free(t);
+	}
+	if (h != NULL && h->nrate > 0) {
+		t = spark_line(h->rate, h->nrate);
+		lines_add(l, xasprintf("last 16 s  %s", t));
+		free(t);
+	} else if (!r->hasnow && r->avg > 0) {
+		t = fmt_rate(r->avg);
+		lines_add(l, xasprintf("average    %s a second since boot", t));
+		free(t);
+	}
+	/* What the numbers say, in words. */
+	lines_add(l, xstrdup(""));
+	nic = drv != NULL && (strcmp(drv, "igc") == 0 || strcmp(drv, "ix") == 0);
+	if (r->total == 0)
+		add_wrapped(l, "No interrupts since boot.", width);
+	kind = intr_msi(n);
+	if (nic && queues)
+		add_wrapped(l, strcmp(drv, "igc") == 0 ?
+		    "MSI-X: one vector for each queue, and one for the link." :
+		    "MSI-X: one vector for each queue, and one for the link and "
+		    "other events.", width);
+	else if (kind != NULL && nv > 1) {
+		c = xasprintf("%s: %zu vectors, which no other device shares.",
+		    kind, nv);
+		add_wrapped(l, c, width);
+		free(c);
+	} else if (kind != NULL) {
+		c = xasprintf("%s: a vector that no other device shares.", kind);
+		add_wrapped(l, c, width);
+		free(c);
+	} else if (n != NULL && n->parent != NULL && n->parent->pcibus >= 0)
+		add_wrapped(l, "A PCI interrupt line, which other devices can "
+		    "share.", width);
+	if (nv > 1 && sum > 0 && top / sum >= 0.5) {
+		const char *role = intr_role(r, v[best], queues, buf, sizeof(buf));
+
+		c = xasprintf("%s has %d%% of the interrupts now.",
+		    role != NULL ? role : v[best]->name,
+		    (int)(top / sum * 100 + 0.5));
+		if (role != NULL)
+			c[0] = toupper((unsigned char)c[0]);
+		add_wrapped(l, c, width);
+		free(c);
+	}
+	if (nic && queues)
+		add_wrapped(l, "The card spreads the connections over its queues, "
+		    "and one connection stays on one queue.", width);
+	for (i = 0; i < shared.n; i++) {
+		char *sp = strchr(shared.v[i], ' ');
+
+		*sp++ = '\0';
+		c = xasprintf("Shares IRQ %s with %s.", shared.v[i], sp);
+		add_wrapped(l, c, width);
+		free(c);
+	}
+	lines_free(&shared);
+	free(v);
+	if (n != NULL && n->pci != NULL) {
+		lines_add(l, xstrdup(""));
+		pci_lines(n->pci, l, width);
+	}
+}
+
+static void
+draw_intr(struct ui *u, int y0, int h)
+{
+	struct irow *r;
+	struct lines det = { 0 };
+	size_t n = irows(u, &r), sel = irow_sel(u, r, n), i, nbusy = 0;
+	size_t rows = h > 3 ? h - 3 : 0, ds, total;
+	int lw = COLS * 40 / 100, rw, y, graph, anynow = 0, hint;
+	double sum = 0;
+	char *t, *c;
+
+	if (lw < 34)
+		lw = 34;
+	if (lw > 44)
+		lw = 44;
+	rw = COLS - lw;
+	for (i = 0; i < n; i++) {
+		if (r[i].hasnow) {
+			sum += r[i].now;
+			anynow = 1;
+		}
+		if (r[i].total > 0)
+			nbusy++;
+	}
+	if (anynow) {
+		c = fmt_rate(sum);
+		t = xasprintf("Interrupts %s %s a second", G->dot, c);
+		free(c);
+	} else
+		t = xasprintf("Interrupts %s since boot", G->dot);
+	box_at(y0, 0, h, lw, t);
+	free(t);
+	graph = u->live && !u->isort;
+	if (graph)
+		t = xasprintf("  %-10s %6s  %s", "DEVICE", anynow ? "NOW/s" :
+		    "AVG/s", "LAST 16 s");
+	else
+		t = xasprintf("  %-10s %6s  %11s", "DEVICE", anynow ? "NOW/s" :
+		    "AVG/s", "SINCE BOOT");
+	put_at(y0 + 1, 1, t, lw - 2, 0);
+	free(t);
+	/* A line "None since boot" stands before the rows at 0. */
+	total = n + (nbusy < n);
+	ds = sel + (sel >= nbusy && nbusy < n);
+	if (ds < u->itop)
+		u->itop = ds;
+	if (rows > 0 && ds >= u->itop + rows)
+		u->itop = ds - rows + 1;
+	for (y = 0; (size_t)y < rows; y++) {
+		size_t d = u->itop + y, k;
+		struct ihist *ih;
+		char *third;
+
+		if (d >= total) {
+			put_at(y0 + 2 + y, 1, "", lw - 2, 0);
+			continue;
+		}
+		if (nbusy < n && d == nbusy) {
+			put_at(y0 + 2 + y, 1, "  None since boot", lw - 2, A_DIM);
+			continue;
+		}
+		k = d > nbusy && nbusy < n ? d - 1 : d;
+		if (graph && (ih = ihist_find(u, r[k].name)) != NULL &&
+		    ih->nrate > 0)
+			third = spark_line(ih->rate, ih->nrate);
+		else if (graph)
+			third = xstrdup("");
+		else
+			third = fmt_count(r[k].total);
+		c = r[k].hasnow ? fmt_rate(r[k].now) : anynow ? xstrdup("-") :
+		    fmt_rate(r[k].avg);
+		{
+			char *name = u8cut(r[k].name, 10, G->more);
+			struct buf b = { 0 };
+
+			buf_printf(&b, "%s ", k == sel ? G->sel : " ");
+			put_padded(&b, name, 10);
+			if (graph)
+				buf_printf(&b, " %6s  %s", c, third);
+			else
+				buf_printf(&b, " %6s  %11s", c, third);
+			put_at(y0 + 2 + y, 1, b.s, lw - 2, k == sel ? A_REVERSE :
+			    r[k].kernel ? A_DIM : 0);
+			free(b.s);
+			free(name);
+		}
+		free(c);
+		free(third);
+	}
+	if (n == 0) {
+		box_at(y0, lw, h, rw, "");
+		free(r);
+		return;
+	}
+	box_at(y0, lw, h, rw, r[sel].name);
+	irow_details(u, &r[sel], &det, rw - 4);
+	hint = r[sel].node != NULL && h >= 10 ? h - 3 : h;
+	for (y = 0; y < h - 2 && y < hint; y++)
+		put_at(y0 + 1 + y, lw + 2, (size_t)y < det.n ? det.v[y] : "",
+		    rw - 4, 0);
+	if (hint < h) {
+		const struct mdrv *man = model_manual(u->m, r[sel].node->driver);
+
+		t = man != NULL ? xasprintf("Enter: the tree   m: %s(4)",
+		    man->page) : xstrdup("Enter: the tree");
+		put_at(y0 + 1 + hint, lw + 2, t, rw - 4, A_DIM);
+		free(t);
+	}
+	lines_free(&det);
+	free(r);
+}
+
+static void
+intr_key(struct ui *u, int ch, int page)
+{
+	struct irow *r;
+	size_t n = irows(u, &r), sel = irow_sel(u, r, n), to = sel, i;
+
+	if (n == 0) {
+		free(r);
+		return;
+	}
+	switch (ch) {
+	case KEY_UP: case 'k':
+		if (to > 0)
+			to--;
+		break;
+	case KEY_DOWN: case 'j':
+		if (to + 1 < n)
+			to++;
+		break;
+	case KEY_PPAGE:
+		to = to > (size_t)page ? to - page : 0;
+		break;
+	case KEY_NPAGE: case ' ':
+		to = to + page < n ? to + page : n - 1;
+		break;
+	case KEY_HOME: case 'g':
+		to = 0;
+		break;
+	case KEY_END: case 'G':
+		to = n - 1;
+		break;
+	case '\n': case '\r': case KEY_ENTER: case 't':
+		if (r[sel].node == NULL)
+			snprintf(u->msg, sizeof(u->msg), " %s is not a device, so "
+			    "it is not in the tree", r[sel].name);
+		else if (select_node(u, r[sel].node)) {
+			u->tab = TAB_TREE;
+			u->dtop = 0;
+		}
+		break;
+	case 'm':
+		if (r[sel].node == NULL)
+			snprintf(u->msg, sizeof(u->msg), " %s is not a device, so "
+			    "it has no manual", r[sel].name);
+		else
+			man_of_node(u, r[sel].node);
+		break;
+	case 's':
+		u->isort = !u->isort;
+		snprintf(u->msg, sizeof(u->msg), u->isort ?
+		    " Sorted by the count since boot" : " Sorted by the rate now");
+		break;
+	case '/': {
+		char *f = prompt("Find a device: ");
+
+		if (f != NULL) {
+			free(u->find);
+			u->find = f;
+		}
+	}
+		/* FALLTHROUGH */
+	case 'n': case 'N':
+		if (u->find == NULL || *u->find == '\0') {
+			snprintf(u->msg, sizeof(u->msg), " Nothing to find: press "
+			    "/ first");
+			break;
+		}
+		for (i = ch == '/' ? 0 : 1; i <= n; i++) {
+			size_t k = ch == 'N' ? (sel + n - i) % n : (sel + i) % n;
+
+			if (strcasestr(r[k].name, u->find) != NULL) {
+				to = k;
+				break;
+			}
+		}
+		if (i > n)
+			snprintf(u->msg, sizeof(u->msg), " Nothing matches \"%s\"",
+			    u->find);
+		break;
+	default:
+		break;
+	}
+	if (to != sel) {
+		free(u->iname);
+		u->iname = xstrdup(r[to].name);
+	}
+	free(r);
+}
+
 /* The blocks tab */
 
 /* The selected line of the blocks: tile *t, line *l; -1 if none. */
@@ -2765,8 +3233,8 @@ draw_help(void)
 static void
 draw(struct ui *u, int help)
 {
-	char *h, *t;
-	const char *keys;
+	char *h, *t, *keys;
+	const char *tabs = u->m->nintr > 0 ? "1-4 tabs" : "1 2 3 tabs";
 
 	erase();
 	if (COLS < 60 || LINES < 12) {
@@ -2782,25 +3250,30 @@ draw(struct ui *u, int help)
 	draw_tabs(u, 1);
 	if (u->mdepth > 0) {
 		draw_manual(u, 2, LINES - 3);
-		keys = " j k scroll  Tab next  Enter go  / find  M man  Esc back  "
-		    "? help  q quit";
+		keys = xstrdup(" j k scroll  Tab next  Enter go  / find  M man  "
+		    "Esc back  ? help  q quit");
+	} else if (u->tab == TAB_INTR) {
+		draw_intr(u, 2, LINES - 3);
+		keys = xasprintf(" j k move  Enter tree  m manual  s sort  / find  "
+		    "%s  ? help  q quit", tabs);
 	} else if (u->tab == TAB_DRIVERS) {
 		draw_drivers(u, 2, LINES - 3);
-		keys = u->dfocus ? " j k scroll  Tab next  Enter go  / find  "
-		    "m reader  Esc list  ? help  q quit" :
-		    " j k move  Tab manual  PgDn scroll  t tree  / find  "
-		    "1 2 3 tabs  ? help  q quit";
+		keys = u->dfocus ? xstrdup(" j k scroll  Tab next  Enter go  "
+		    "/ find  m reader  Esc list  ? help  q quit") :
+		    xasprintf(" j k move  Tab manual  PgDn scroll  t tree  / find  "
+		    "%s  ? help  q quit", tabs);
 	} else if (u->tab == TAB_BLOCKS) {
 		draw_blocks(u, 2, LINES - 3);
-		keys = " arrows move  Enter tree  m manual  1 2 3 tabs  "
-		    "? help  q quit";
+		keys = xasprintf(" arrows move  Enter tree  m manual  %s  "
+		    "? help  q quit", tabs);
 	} else {
 		draw_tree(u, 2, LINES - 3);
-		keys = " j k move  h l close, open  m manual  / find  1 2 3 tabs  "
-		    "? help  q quit";
+		keys = xasprintf(" j k move  h l close, open  m manual  / find  "
+		    "%s  ? help  q quit", tabs);
 	}
 	put_at(LINES - 1, 0, u->msg[0] ? u->msg : keys, COLS,
 	    u->msg[0] ? A_BOLD : 0);
+	free(keys);
 	if (help)
 		draw_help();
 	refresh();
@@ -2985,6 +3458,17 @@ run(struct ui *u)
 			u->tab = ch == '1' ? TAB_TREE : ch == '2' ? TAB_BLOCKS :
 			    TAB_DRIVERS;
 			continue;
+		case '4':
+			if (u->m->nintr == 0) {
+				snprintf(u->msg, sizeof(u->msg), model_bootonly(u->m) ?
+				    " A dmesg file has no interrupt counts" :
+				    " This snapshot has no interrupt counts");
+				continue;
+			}
+			while (u->mdepth > 0)
+				man_back(u);
+			u->tab = TAB_INTR;
+			continue;
 		case 'p':
 			toggle_private(u);
 			continue;
@@ -3008,6 +3492,8 @@ run(struct ui *u)
 			u->tab = u->tab == TAB_BLOCKS ? TAB_TREE : TAB_BLOCKS;
 		else if (u->tab == TAB_DRIVERS)
 			drivers_key(u, ch, page);
+		else if (u->tab == TAB_INTR)
+			intr_key(u, ch, page);
 		else if (u->tab == TAB_BLOCKS)
 			blocks_key(u, ch, page);
 		else
@@ -3106,6 +3592,7 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 		man_back(&u);
 	dpage_clear(&u);
 	free(u.dname);
+	free(u.iname);
 	for (i = 0; i < MCACHE; i++) {
 		free(u.cache[i].key);
 		lines_free(&u.cache[i].text);

@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts
 ┌ Devices ──────────────────────┐┌ ahci0 ─ scsibus1 ───────────────────────────┐
 │▾ mainbus0                     ││ ahci0 at pci0 dev 23 function 0 "Intel 100  │
 │  ├─▾ bios0                    ││   Series AHCI" rev 0x31: msi, AHCI 1.3.1    │
@@ -21,4 +21,4 @@
 │  │ ├─▾ ichiic0 ─ iic0         ││   AHCI 1.3.1                                │
 │  │ │ ├── spdmem0              ││ PgDn: 34 more lines                         │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-4 tabs  ? help  q quit

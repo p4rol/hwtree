@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE Laptop 14 - i7-1260P - 4 CPUs - 15.8G - OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]
++ Interrupts - 509 a second -----++ nvme0 -------------------------------------+
+|  DEVICE      NOW/s   SINCE BOOT|| nvme(4): Non-Volatile Memory Host Contr... |
+|  iwx0          310      450 740|| Attached to pci1: device 0, function 0     |
+|  clock         100      360 200||                                            |
+|  inteldrm0      60       30 240|| IRQ  VECTOR         SINCE BOOT   NOW/s     |
+|> nvme0          20       88 251|| 116  nvme0              88 251      20     |
+|  ipi            15       81 263||                                            |
+|  xhci0         3.0      120 560|| MSI-X: a vector that no other device       |
+|  pckbc0        1.0       31 733|| shares.                                    |
+|  acpi0           0          902||                                            |
+|  azalia0         0            2|| PCI         144d:a808, class 01.08, NVMe   |
+|  None since boot               ||             storage                        |
+|  ichiic0         0            0|| PCIe link   gen3 x4, can do gen3 x4        |
+|                                ||             power saving in L1             |
+|                                || MSI-X       33 vectors, in use             |
+|                                || MSI         32 vectors                     |
+|                                || power       D0 (on), can sleep in D3       |
+|                                || memory      0x6a100000  16K  MSI-X tabl... |
+|                                || other       AER (error reports),           |
+|                                || Enter: the tree   m: nvme(4)               |
++--------------------------------++--------------------------------------------+
+ j k move  Enter tree  m manual  s sort  / find  1-4 tabs  ? help  q quit

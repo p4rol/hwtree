@@ -1027,6 +1027,53 @@ test_interrupts(void)
 	free(ni.irqs);
 	CHECK(node_intr(m, model_find(m, "pci0"), &ni) == 0);
 
+	/* The rows of the tab: a device with its counters added up. */
+	{
+		struct irow *r;
+		size_t nr = intr_rows(m, &r), k;
+		char buf[32];
+		const struct intr *q0 = NULL, *link = NULL, *ah = NULL;
+
+		CHECK(nr == 5);
+		intr_sort(r, nr, 0);
+		/* The rate now; igc0 has none, so its average; 0 since boot last. */
+		CHECK(strcmp(r[0].name, "ahci0") == 0 && r[0].now == 150);
+		CHECK(strcmp(r[1].name, "clock") == 0 && r[1].kernel &&
+		    r[1].node == NULL);
+		CHECK(strcmp(r[2].name, "igc0") == 0 && r[2].n == 3 &&
+		    !r[2].hasnow && r[2].total == 911);
+		CHECK(strcmp(r[3].name, "pckbc0") == 0 && r[3].n == 2);
+		CHECK(strcmp(r[4].name, "inteldrm0") == 0 && r[4].total == 0);
+		intr_sort(r, nr, 1);
+		CHECK(strcmp(r[0].name, "clock") == 0 &&
+		    strcmp(r[1].name, "ahci0") == 0 &&
+		    strcmp(r[4].name, "inteldrm0") == 0);
+		for (k = 0; k < m->nintr; k++) {
+			if (strcmp(m->intr[k].name, "igc0:0") == 0)
+				q0 = &m->intr[k];
+			if (strcmp(m->intr[k].name, "igc0") == 0)
+				link = &m->intr[k];
+			if (strcmp(m->intr[k].name, "ahci0") == 0)
+				ah = &m->intr[k];
+		}
+		/* igc0 is r[2] by the count since boot too. */
+		CHECK(strcmp(r[2].name, "igc0") == 0);
+		CHECK(q0 != NULL && link != NULL && ah != NULL);
+		CHECK(intr_of(&r[2], q0) && !intr_of(&r[2], ah));
+		/* The roles come from the code of igc(4): queues, and the link. */
+		CHECK(strcmp(intr_role(&r[2], q0, 1, buf, sizeof(buf)),
+		    "queue 0") == 0);
+		CHECK(strcmp(intr_role(&r[2], link, 1, buf, sizeof(buf)),
+		    "link") == 0);
+		/* One vector and no queues: no role. */
+		CHECK(intr_role(&r[2], link, 0, buf, sizeof(buf)) == NULL);
+		/* No role for a driver whose code says nothing of it. */
+		CHECK(intr_role(&r[1], ah, 0, buf, sizeof(buf)) == NULL);
+		CHECK(intr_kernel("ipi") && !intr_kernel("em0"));
+		CHECK(strcmp(intr_msi(model_find(m, "igc0")), "MSI-X") == 0);
+		free(r);
+	}
+
 	/* -I: the busiest first; 0 only with -v, as vmstat -i -z. */
 	t = interrupts_of(m, NULL, 0, 0);
 	EQ(t,

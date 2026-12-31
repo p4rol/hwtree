@@ -178,13 +178,11 @@
 <text x="184.0" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tree</text>
 <text x="234.4" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">m</text>
 <text x="251.2" y="643" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">manual</text>
-<text x="318.4" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
-<text x="335.2" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">2</text>
-<text x="352.0" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</text>
-<text x="368.8" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tabs</text>
-<text x="419.2" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
-<text x="436.0" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">help</text>
-<text x="486.4" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">q</text>
-<text x="503.2" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">quit</text>
+<text x="318.4" y="643" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">1-4</text>
+<text x="352.0" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tabs</text>
+<text x="402.4" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="419.2" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">help</text>
+<text x="469.6" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">q</text>
+<text x="486.4" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">quit</text>
 </g>
 </svg>

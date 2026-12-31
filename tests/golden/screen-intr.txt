@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]
+┌ Interrupts · 269 a second ───────────┐┌ igc0 ────────────────────────────────────────────────────┐
+│  DEVICE      NOW/s   SINCE BOOT      ││ igc(4): Intel I225/I226 1Gb/2.5Gb Ethernet device        │
+│▶ igc0          148    1 370 672      ││ Attached to pci1: device 0, function 0                   │
+│  clock         100   86 400 311      ││                                                          │
+│  em0            12    2 287 552      ││ IRQ  VECTOR         SINCE BOOT   NOW/s                   │
+│  ipi           5.0    3 122 050      ││ 64   queue 0         1 204 453     142                   │
+│  xhci0         3.0      431 223      ││ 65   queue 1            55 105     3.0                   │
+│  pckbc0        1.0        2 211      ││ 66   queue 2            61 879     2.0                   │
+│  ahci0           0      210 455      ││ 67   queue 3            49 231     1.0                   │
+│  inteldrm0       0        1 803      ││ 68   link                    4       0                   │
+│  acpi0           0           12      ││      all             1 370 672     148                   │
+│  azalia0         0            1      ││                                                          │
+│  None since boot                     ││ MSI-X: one vector for each queue, and one for the link.  │
+│  ichiic0         0            0      ││ Queue 0 has 96% of the interrupts now.                   │
+│  ppb0            0            0      ││ The card spreads the connections over its queues, and    │
+│                                      ││ one connection stays on one queue.                       │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││ Enter: the tree   m: igc(4)                              │
+└──────────────────────────────────────┘└──────────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-4 tabs  ? help  q quit

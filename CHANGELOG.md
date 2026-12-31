@@ -1,5 +1,25 @@
 # Changes
 
+## 1.11.0 (2026-12-31)
+
+- A fourth tab, Interrupts, lists the devices by their interrupts now, the
+  busiest first, with a graph of the last 16 seconds on the machine. The
+  devices with no interrupts since boot come last. The selection stays on
+  its device when the order changes.
+- The right side shows each counter of the device: its IRQ, what it is
+  for, its count since boot and its rate now. For igc(4) and ix(4), it
+  names the queues and the link, as the code of the drivers does. It says
+  whether the device uses MSI or MSI-X, which share of the interrupts the
+  busiest counter has, and which devices share an IRQ. As root, the PCI
+  rows follow.
+- `clock` and `ipi` are counters of the kernel: the right side says what
+  they count, and that they are not devices.
+- `s` sorts by the rate now, or by the count since boot. `Enter` shows the
+  device in the tree, and `m` opens its manual.
+- The Drivers tab gives the interrupts of the devices of the driver.
+- A dmesg file has no interrupt counts, so it has no Interrupts tab: `4`
+  says so.
+
 ## 1.10.0 (2026-12-31)
 
 - The Drivers tab shows the whole manual of the selected driver on the

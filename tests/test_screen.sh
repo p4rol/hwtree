@@ -330,6 +330,35 @@ check guide
 keys Escape
 check guide-back
 keys q
+# 16. The interrupts tab: the busiest first, the vectors of a device and
+#     what they are for, a counter of the kernel, the devices with none
+#     since boot, and the sort by the count since boot, which keeps the
+#     selection on its device. Enter shows the device in the tree.
+start 100 30 en_US.UTF-8 -i -f desktop
+keys 4
+check intr
+keys j
+check intr-clock
+keys End
+check intr-none
+keys k k k s
+check intr-sort
+# A counter of the kernel is not in the tree.
+keys Home Enter
+check intr-clock-enter
+keys / i g c 0 Enter Enter
+check intr-tree
+keys q
+# At 80x24 in the C locale, and the PCI rows of root under the counters.
+start 80 24 C -i -f laptop
+keys 4 / n v m e 0 Enter
+check intr-ascii-nvme0
+keys q
+# 17. A dmesg file has no interrupt counts: no tab 4, and 4 says why.
+start 100 30 en_US.UTF-8 -i -f ../dmesg/mail.txt
+keys 4
+check intr-dmesg
+keys q
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then
 	echo "test_screen: wrote $n golden screens"

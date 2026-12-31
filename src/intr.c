@@ -347,3 +347,135 @@ view_interrupts(FILE *fp, struct model *m, const char *from,
 	free(rows);
 	return 0;
 }
+
+/* The count of a counter in the last sample; its rate now, if two. */
+unsigned long long
+intr_count(const struct model *m, const struct intr *e)
+{
+	return intr_last(m, e);
+}
+
+int
+intr_rate(const struct model *m, const struct intr *e, double *now)
+{
+	return intr_now(m, e, now);
+}
+
+/* MSI or MSI-X, as the boot messages of the device say; NULL if neither. */
+const char *
+intr_msi(const struct node *n)
+{
+	return n != NULL ? msi_kind(n) : NULL;
+}
+
+/* clock and ipi count interrupts of the kernel, not of a device. */
+int
+intr_kernel(const char *name)
+{
+	return strcmp(name, "clock") == 0 || strcmp(name, "ipi") == 0;
+}
+
+/* Whether the counter e belongs to the row r. */
+int
+intr_of(const struct irow *r, const struct intr *e)
+{
+	if (r->node != NULL)
+		return e->node == r->node;
+	return e->node == NULL && strcmp(e->name, r->name) == 0;
+}
+
+/*
+ * The rows of the interrupts tab: one for each device, with its counters
+ * added up, and one for each counter that is no device.  *out is the
+ * caller's to free; the names point into the model.
+ */
+size_t
+intr_rows(const struct model *m, struct irow **out)
+{
+	struct irow *r = NULL;
+	size_t n = 0, i, k;
+	double now, up = m->nsample > 0 ? m->uptime[m->nsample - 1] : 0;
+
+	for (i = 0; i < m->nintr; i++) {
+		const struct intr *e = &m->intr[i];
+
+		for (k = 0; k < n && !intr_of(&r[k], e); k++)
+			;
+		if (k == n) {
+			r = xreallocarray(r, n + 1, sizeof(*r));
+			memset(&r[n], 0, sizeof(*r));
+			r[n].node = e->node;
+			r[n].name = e->node != NULL ? e->node->name : e->name;
+			r[n].kernel = e->node == NULL && intr_kernel(e->name);
+			r[n].hasnow = 1;
+			n++;
+		}
+		r[k].n++;
+		r[k].total += intr_last(m, e);
+		if (intr_now(m, e, &now))
+			r[k].now += now;
+		else
+			r[k].hasnow = 0;
+	}
+	for (k = 0; k < n; k++)
+		if (up > 0)
+			r[k].avg = r[k].total / up;
+	*out = r;
+	return n;
+}
+
+static int sort_total;
+
+static double
+irow_rate(const struct irow *r)
+{
+	return r->hasnow ? r->now : r->avg;
+}
+
+/* The busiest first; the rows with no interrupts since boot last. */
+static int
+cmp_irow(const void *a, const void *b)
+{
+	const struct irow *x = a, *y = b;
+
+	if ((x->total == 0) != (y->total == 0))
+		return x->total == 0 ? 1 : -1;
+	if (!sort_total && irow_rate(x) != irow_rate(y))
+		return irow_rate(x) > irow_rate(y) ? -1 : 1;
+	if (x->total != y->total)
+		return x->total > y->total ? -1 : 1;
+	return strcmp(x->name, y->name);
+}
+
+/* By the rate now, or with by_total by the count since boot. */
+void
+intr_sort(struct irow *r, size_t n, int by_total)
+{
+	sort_total = by_total;
+	if (n > 1)
+		qsort(r, n, sizeof(*r), cmp_irow);
+}
+
+/*
+ * What a counter of a device is for: "queue 0", "link".  Only for drivers
+ * whose code says so: igc(4) and ix(4) give each queue a vector, "igc0:0",
+ * and the last vector, "igc0", to the link (ix(4): and other events).
+ * queues says that the device has queue vectors.  NULL for the others.
+ */
+const char *
+intr_role(const struct irow *r, const struct intr *e, int queues, char *buf,
+    size_t size)
+{
+	const char *colon = strchr(e->name, ':'), *d;
+
+	if (r->node == NULL || (d = r->node->driver) == NULL ||
+	    (strcmp(d, "igc") != 0 && strcmp(d, "ix") != 0))
+		return NULL;
+	if (colon != NULL) {
+		snprintf(buf, size, "queue %s", colon + 1);
+		return buf;
+	}
+	if (!queues)
+		return NULL;
+	return strcmp(d, "igc") == 0 ? "link" : "link, events";
+}

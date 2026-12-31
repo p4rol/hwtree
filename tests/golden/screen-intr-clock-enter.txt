@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]
+┌ Interrupts · 269 a second ───────────┐┌ clock ───────────────────────────────────────────────────┐
+│  DEVICE      NOW/s   SINCE BOOT      ││ Not a device: the clock interrupt of the kernel. The     │
+│▶ clock         100   86 400 311      ││ kernel keeps the time with it, and runs the scheduler    │
+│  ipi           5.0    3 122 050      ││ and the timeouts of the drivers. Its rate stays the same │
+│  em0            12    2 287 552      ││ when the machine is idle.                                │
+│  igc0          148    1 370 672      ││                                                          │
+│  xhci0         3.0      431 223      ││ IRQ  VECTOR         SINCE BOOT   NOW/s                   │
+│  ahci0           0      210 455      ││ 0    clock          86 400 311     100                   │
+│  pckbc0        1.0        2 211      ││                                                          │
+│  inteldrm0       0        1 803      ││                                                          │
+│  acpi0           0           12      ││                                                          │
+│  azalia0         0            1      ││                                                          │
+│  None since boot                     ││                                                          │
+│  ichiic0         0            0      ││                                                          │
+│  ppb0            0            0      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+│                                      ││                                                          │
+└──────────────────────────────────────┘└──────────────────────────────────────────────────────────┘
+ clock is not a device, so it is not in the tree

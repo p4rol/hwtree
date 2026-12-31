@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.10.0"
+#define HWTREE_VERSION	"1.11.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -328,6 +328,26 @@ char	*fmt_rate(double);
 char	*spark_line(const double *, int);
 int	 view_interrupts(FILE *, struct model *, const char *, char **, int,
 	    int);
+
+/* A row of the interrupts tab: a device, or a counter that is no device. */
+struct irow {
+	const char *name;	/* igc0, clock */
+	struct node *node;	/* NULL for a counter that is no device */
+	int	 kernel;	/* clock, ipi: counters of the kernel */
+	size_t	 n;		/* its counters */
+	unsigned long long total;	/* since boot */
+	double	 now, avg;	/* a second: now, since boot */
+	int	 hasnow;
+};
+size_t	 intr_rows(const struct model *, struct irow **);
+void	 intr_sort(struct irow *, size_t, int);
+int	 intr_kernel(const char *);
+int	 intr_of(const struct irow *, const struct intr *);
+const char *intr_role(const struct irow *, const struct intr *, int, char *,
+	    size_t);
+const char *intr_msi(const struct node *);
+unsigned long long intr_count(const struct model *, const struct intr *);
+int	 intr_rate(const struct model *, const struct intr *, double *);
 
 /* explain.c */
 void	 explain_node(const struct model *, const struct node *,
