@@ -2,7 +2,7 @@
   1 Tree   2 Blocks   3 Drivers   [acpi(4)]
 ┌ acpi(4) ───────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
 │▶ NAME              ││NAME                                                                        │
-│  SYNOPSIS          ││     acpi - Advanced Configuration and Power Interface                      │
+│  SYNOPSIS          ││     acpi – Advanced Configuration and Power Interface                      │
 │  DESCRIPTION       ││                                                                            │
 │  SEE ALSO          ││SYNOPSIS                                                                    │
 │                    ││     acpi0 at bios?                                                         │
@@ -27,4 +27,4 @@
 │                    ││                                                                            │
 │                    ││                                                                            │
 └────────────────────┘└────────────────────────────────────────────────────────────────────────────┘
- j k scroll  Tab next  Enter go  Esc back  m close  ? help  q quit
+ j k scroll  Tab next  Enter go  / find  M man  Esc back  ? help  q quit

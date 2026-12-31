@@ -29,6 +29,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 
 #include "hwtree.h"
@@ -395,4 +396,157 @@ man_links(const struct lines *t, struct lines *out)
 		}
 	}
 	lines_free(&see);
+}
+
+/* The bytes of the UTF-8 character at s: 1 to 4. */
+static size_t
+u8len(const char *s)
+{
+	unsigned char c = *s;
+	size_t n = c >= 0xf0 ? 4 : c >= 0xe0 ? 3 : c >= 0xc0 ? 2 : 1, i;
+
+	for (i = 1; i < n; i++)
+		if (((unsigned char)s[i] & 0xc0) != 0x80)
+			return i;
+	return n;
+}
+
+/*
+ * The text of a manual as man(1) prints it to a pipe, in lines, and the
+ * looks of each line.  man prints a bold X as "X\bX" and an underlined X
+ * as "_\bX".  A line of attr has one byte for each byte of its line of
+ * text: ' ' plain, 'b' bold, 'u' underlined, 'B' bold and underlined.
+ */
+void
+man_overstrike(const char *raw, struct lines *text, struct lines *attr)
+{
+	const char *p = raw;
+
+	while (p != NULL && *p != '\0') {
+		struct buf t = { 0 }, a = { 0 };
+		const char *e = strchr(p, '\n');
+		size_t end = e != NULL ? (size_t)(e - p) : strlen(p), i = 0;
+
+		buf_add(&t, "");
+		buf_add(&a, "");
+		while (i < end) {
+			const char *last = p + i, *next;
+			size_t n = u8len(last), j, m;
+			int bold = 0, under = 0;
+			char code;
+
+			if (*last == '\b') {
+				i++;
+				continue;
+			}
+			for (j = i + n; j + 1 < end && p[j] == '\b'; j += 1 + m) {
+				next = p + j + 1;
+				m = u8len(next);
+				if (j + 1 + m > end)
+					break;
+				if (n == 1 && *last == '_' && !(m == 1 && *next == '_'))
+					under = 1;
+				else if (m == n && memcmp(last, next, n) == 0)
+					bold = 1;
+				last = next;
+				n = m;
+			}
+			code = bold && under ? 'B' : bold ? 'b' : under ? 'u' : ' ';
+			buf_addn(&t, last, n);
+			for (m = 0; m < n; m++)
+				buf_addn(&a, &code, 1);
+			i = j;
+		}
+		/* No blanks at the end, as lines_split() makes the lines. */
+		while (t.len > 0 && strchr(" \t\r", t.s[t.len - 1]) != NULL) {
+			t.s[--t.len] = '\0';
+			a.s[--a.len] = '\0';
+		}
+		lines_add(text, buf_take(&t));
+		lines_add(attr, buf_take(&a));
+		p = e != NULL ? e + 1 : NULL;
+	}
+}
+
+static void
+add_stop(struct mstop **v, size_t *n, size_t line, size_t off, size_t len,
+    int heading)
+{
+	*v = xreallocarray(*v, *n + 1, sizeof(**v));
+	(*v)[*n].line = line;
+	(*v)[*n].off = off;
+	(*v)[*n].len = len;
+	(*v)[*n].heading = heading;
+	(*n)++;
+}
+
+/* The length of the name of a manual at s, as "audio(4)", or 0. */
+static size_t
+ref_len(const char *s)
+{
+	size_t n = 0, k;
+
+	if (!isalnum((unsigned char)s[0]))
+		return 0;
+	while (name_char(s[n]))
+		n++;
+	if (s[n] != '(' || !isdigit((unsigned char)s[n + 1]) || s[n + 1] == '0')
+		return 0;
+	for (k = n + 1; isalnum((unsigned char)s[k]); k++)
+		;
+	return s[k] == ')' && k - n <= 6 ? k + 1 : 0;
+}
+
+/*
+ * The places that Tab goes to in a manual, in the order of the text: the
+ * headings, and the names of other manuals, as "audio(4)".
+ */
+size_t
+man_stops(const struct lines *t, struct mstop **out)
+{
+	size_t i, n = 0;
+
+	*out = NULL;
+	for (i = 0; i < t->n; i++) {
+		const char *s = t->v[i];
+		size_t k = 0, len;
+
+		if (man_heading(s)) {
+			add_stop(out, &n, i, 0, strlen(s), 1);
+			continue;
+		}
+		while (s[k] != '\0') {
+			if ((k == 0 || !name_char(s[k - 1])) &&
+			    (len = ref_len(s + k)) > 0) {
+				add_stop(out, &n, i, k, len, 0);
+				k += len;
+			} else
+				k++;
+		}
+	}
+	return n;
+}
+
+/* The places of what in the lines t, with no regard to case. */
+size_t
+man_matches(const struct lines *t, const char *what, struct mstop **out)
+{
+	size_t i, n = 0, wl = strlen(what);
+
+	*out = NULL;
+	if (wl == 0)
+		return 0;
+	for (i = 0; i < t->n; i++) {
+		const char *s = t->v[i];
+		size_t k = 0, len = strlen(s);
+
+		while (k + wl <= len) {
+			if (strncasecmp(s + k, what, wl) == 0) {
+				add_stop(out, &n, i, k, wl, 0);
+				k += wl;
+			} else
+				k++;
+		}
+	}
+	return n;
 }

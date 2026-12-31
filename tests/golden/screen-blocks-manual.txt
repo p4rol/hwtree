@@ -2,7 +2,7 @@
   1 Tree   2 Blocks   3 Drivers   [ahci(4)]
 ┌ ahci(4) ───────────┐┌ manual ────────────────────────────────────────────────────────────────────────────────────────┐
 │▶ NAME              ││NAME                                                                                            │
-│  SYNOPSIS          ││     ahci - Advanced Host Controller Interface for Serial ATA                                   │
+│  SYNOPSIS          ││     ahci – Advanced Host Controller Interface for Serial ATA                                   │
 │  DESCRIPTION       ││                                                                                                │
 │  SEE ALSO          ││SYNOPSIS                                                                                        │
 │                    ││     ahci* at pci?                                                                              │
@@ -33,4 +33,4 @@
 │                    ││                                                                                                │
 │                    ││                                                                                                │
 └────────────────────┘└────────────────────────────────────────────────────────────────────────────────────────────────┘
- j k scroll  Tab next  Enter go  Esc back  m close  ? help  q quit
+ j k scroll  Tab next  Enter go  / find  M man  Esc back  ? help  q quit

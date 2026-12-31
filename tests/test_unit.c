@@ -536,6 +536,70 @@ test_manual(void)
 		lines_free(&page);
 	}
 
+	/* The overstrike of man(1): bold, underlined, both, and UTF-8. */
+	{
+		struct lines text = { 0 }, attr = { 0 };
+
+		man_overstrike("N\bNA\bAM\bME\bE\n"
+		    "     _\bf_\bi_\bl_\be or a\bal\bl_\bl\bl\n"
+		    "     \xe2\x80\x9c\b\xe2\x80\x9cq\xe2\x80\x9d and _\b\xc3\xa9 \n"
+		    "\n_\b_ x\b", &text, &attr);
+		CHECK(text.n == 5 && attr.n == 5);
+		EQ(text.v[0], "NAME");
+		EQ(attr.v[0], "bbbb");
+		EQ(text.v[1], "     file or all");
+		EQ(attr.v[1], "     uuuu    bbB");
+		/* A bold quote has 3 bytes; the blank at the end goes. */
+		EQ(text.v[2], "     \xe2\x80\x9cq\xe2\x80\x9d and \xc3\xa9");
+		EQ(attr.v[2], "     bbb         uu");
+		EQ(text.v[3], "");
+		/* "_\b_" is a bold "_"; a backspace at the end is dropped. */
+		EQ(text.v[4], "_ x");
+		EQ(attr.v[4], "b  ");
+		lines_free(&text);
+		lines_free(&attr);
+	}
+
+	/* Tab goes to the headings and to the names of manuals in the text. */
+	{
+		struct lines page = { 0 };
+		struct mstop *st;
+		size_t n;
+
+		lines_split(&page, "NAME\n     the audio(4) layer, see "
+		    "usb(4)/pci(4).\n     not x(0), f (1), -y(1), z(4a), "
+		    "w(12345678)\nSEE ALSO\n     sd(4)");
+		n = man_stops(&page, &st);
+		CHECK(n == 7);
+		CHECK(n == 7 && st[0].heading && st[0].line == 0 &&
+		    st[0].len == 4);
+		CHECK(n == 7 && !st[1].heading && st[1].line == 1 &&
+		    st[1].off == 9 && st[1].len == 8);
+		CHECK(n == 7 && st[2].off == 29 && st[2].len == 6 &&
+		    st[3].off == 36 && st[3].len == 6);
+		CHECK(n == 7 && st[4].line == 2 && strncmp(page.v[2] + st[4].off,
+		    "z(4a)", st[4].len) == 0 && st[4].len == 5);
+		CHECK(n == 7 && st[5].heading && st[5].line == 3 &&
+		    st[6].line == 4 && st[6].off == 5 && st[6].len == 5);
+		free(st);
+
+		/* The search: no regard to case, matches do not overlap. */
+		n = man_matches(&page, "USB", &st);
+		CHECK(n == 1 && st[0].line == 1 && st[0].off == 29 &&
+		    st[0].len == 3);
+		free(st);
+		n = man_matches(&page, "aa", &st);
+		CHECK(n == 0 && st == NULL);
+		n = man_matches(&page, "", &st);
+		CHECK(n == 0 && st == NULL);
+		lines_free(&page);
+		lines_split(&page, "aaaa a");
+		n = man_matches(&page, "aa", &st);
+		CHECK(n == 2 && st[0].off == 0 && st[1].off == 2);
+		free(st);
+		lines_free(&page);
+	}
+
 	glyphs_init(1);
 	t = unit_ranges("sd", units, 5);
 	CHECK(strcmp(t, "sd0\xe2\x80\x93" "3,sd5") == 0);

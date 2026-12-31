@@ -306,3 +306,10 @@ glyphs_init(int utf8)
 {
 	G = utf8 ? &utf8_glyphs : &ascii_glyphs;
 }
+
+/* Whether the screen draws UTF-8: then the manuals are UTF-8 too. */
+int
+glyphs_utf8(void)
+{
+	return G == &utf8_glyphs;
+}

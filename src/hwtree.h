@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.3.4"
+#define HWTREE_VERSION	"1.4.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -92,6 +92,7 @@ struct glyphs {
 };
 extern const struct glyphs *G;
 void	 glyphs_init(int);
+int	 glyphs_utf8(void);
 
 /* source.c: the live system. */
 struct live {
@@ -115,6 +116,14 @@ char	*drivers_text(const struct snap *);
 int	 man_heading(const char *);
 void	 man_section(const struct lines *, const char *, struct lines *);
 void	 man_links(const struct lines *, struct lines *);
+/* A heading or a link in a manual, or a match of a search: bytes of a line. */
+struct mstop {
+	size_t	 line, off, len;
+	int	 heading;
+};
+void	 man_overstrike(const char *, struct lines *, struct lines *);
+size_t	 man_stops(const struct lines *, struct mstop **);
+size_t	 man_matches(const struct lines *, const char *, struct mstop **);
 
 /* hide.c */
 void	 hide_snap(struct snap *);

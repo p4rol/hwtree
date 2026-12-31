@@ -1,5 +1,18 @@
 # Changes
 
+## 1.4.0 (2026-12-31)
+
+- Manuals on the screen have the bold and underlined words of man(1), and
+  UTF-8 quotes and dashes in a UTF-8 locale.
+- Each name of a manual in the text, such as audio(4), is a link. `Tab`
+  goes to the next heading or link and shows it in reverse; `Enter` opens
+  the link. After a scroll, `Tab` starts from the text on the screen.
+- `/` finds a word in a manual, and `n` and `N` go to the next match and
+  the match before. The screen says "Match 3 of 5".
+- `M` shows the manual in man(1) and its pager. The screen comes back when
+  the pager stops. In the pager, ^C stays in the pager and ^Z stops
+  hwtree with it.
+
 ## 1.3.4 (2026-12-29)
 
 - Memory modules show the standard data rate: PC4-21300 is DDR4-2666, not

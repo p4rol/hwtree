@@ -12,7 +12,7 @@
 .\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 .\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
-.Dd December 29, 2026
+.Dd December 31, 2026
 .Dt HWTREE 1
 .Os
 .Sh NAME
@@ -209,12 +209,23 @@ devices and the DESCRIPTION section of its manual.
 The
 .Ic m
 key opens the manual of the driver of the selected device.
-The left side of a manual lists its sections, its devices and the manuals
-that its SEE ALSO section names.
+The manual has the bold and underlined words that
+.Xr man 1
+gives.
+The left side lists its sections, its devices and the manuals that its
+SEE ALSO section names.
 .Ic Tab
-selects the next of them, and
+selects the next heading or link.
+A link is the name of a manual in the text, such as audio(4).
 .Ic Enter
-opens it.
+goes to the heading, or opens the manual of the link.
+.Ic /
+finds a word in the manual.
+.Ic M
+shows the manual in
+.Xr man 1
+and its pager.
+When the pager stops, the screen comes back.
 .Pp
 On the machine, the screen reads the message buffer, the sensors, the
 network interfaces and the mounted filesystems again every 2 seconds.
@@ -252,14 +263,21 @@ In a manual, close every manual.
 .It t
 Show the selected device, or the first device of the driver, in the tree.
 .It Tab , Enter
-In a manual, select the next section or manual, or go to the selected one.
+In a manual, select the next heading or link, or go to the selected one.
 Shift-Tab selects the one before.
+After a scroll, Tab starts from the text on the screen.
 .It Esc
 Go back to the manual before, or to the tab.
+.It M
+Show the manual in
+.Xr man 1
+and its pager.
+Quit the pager to come back to the screen.
 .It / , n , N
 Find a device by its name or description, then find the next match, or
 the match before.
 In the Drivers tab, find a driver.
+In a manual, find a word, with no regard to case.
 .It p
 Show the private values, after a question, or hide them again.
 .It r
@@ -278,10 +296,18 @@ The default is 80.
 The folders where
 .Xr man 1
 finds the manuals for the screen.
+.It Ev MANPAGER , PAGER
+The pager of
+.Xr man 1
+for the
+.Ic M
+key.
+The default is
+.Xr less 1 .
 .It Ev LC_CTYPE
 With a UTF-8 locale,
 .Nm
-draws the tree with lines.
+draws the tree with lines, and the manuals have UTF-8 quotes and dashes.
 In other locales, it uses ASCII.
 .It Ev NO_COLOR
 If set, the screen has no colours.
@@ -322,6 +348,8 @@ $ doas hwtree -l | awk -F '\et' '$3 == "network"'
 .Ed
 .Sh SEE ALSO
 .Xr apropos 1 ,
+.Xr less 1 ,
+.Xr man 1 ,
 .Xr dmesg 8 ,
 .Xr ifconfig 8 ,
 .Xr pcidump 8 ,

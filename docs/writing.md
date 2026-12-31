@@ -59,6 +59,8 @@ names, where precision comes first.
 | source           | A thing hwtree reads, such as the boot messages or the sensors. |
 | boot messages    | What the kernel printed at boot: `/var/run/dmesg.boot`. |
 | manual           | A manual page, such as `azalia(4)`, which says what a driver is. |
+| link             | The name of a manual in the text of a manual, such as `audio(4)`. `Enter` opens it. |
+| pager            | The program that `man(1)` shows a manual in, one page at a time: `less(1)`. |
 | message buffer   | What `dmesg(8)` prints: the boot messages and the lines after boot. |
 | snapshot         | A folder with a text file for each source, made with `-S`. |
 | private value    | A value that can identify the machine or tell where it is. hwtree shows `(hidden)` in its place. |

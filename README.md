@@ -79,9 +79,12 @@ the group wheel.
 - **Drivers** lists the drivers. The right side shows what the selected
   driver is, its devices and the DESCRIPTION section of its manual.
 
-`m` opens the manual of the driver. The left side of a manual lists its
-sections and the manuals that it names. On the machine, the screen reads
-the changing sources again every 2 seconds: new devices are green.
+`m` opens the manual of the driver, with the bold and underlined words of
+`man`. The left side of a manual lists its sections and the manuals that
+it names. `Tab` selects the next heading or link, such as `audio(4)` in
+the text, and `Enter` opens the link. `/` finds a word, and `M` shows the
+manual in `man` and its pager. On the machine, the screen reads the
+changing sources again every 2 seconds: new devices are green.
 
 ![The drivers tab](docs/screenshots/drivers.svg)
 
@@ -98,9 +101,10 @@ the changing sources again every 2 seconds: new devices are green.
 | `d` | Shows what the kernel said about the device, or its details again. |
 | `m` | Opens the manual of the driver. In a manual, closes every manual. |
 | `t` | Shows the device in the tree. |
-| `Tab`, `Enter` | In a manual, selects the next section or manual, or goes to it. |
+| `Tab`, `Enter` | In a manual, selects the next heading or link, or goes to it. |
 | `Esc` | Goes back to the manual before, or to the tab. |
-| `/`, `n`, `N` | Finds a device or a driver, then the next match, or the match before. |
+| `M` | Shows the manual in `man` and its pager. Quit the pager to come back. |
+| `/`, `n`, `N` | Finds a device, a driver or a word in a manual, then the next match, or the match before. |
 | `p` | Shows the private values, after a question, or hides them again. |
 | `r` | Reads all sources again. |
 | `?` | Shows the keys. |

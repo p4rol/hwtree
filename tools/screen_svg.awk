@@ -39,11 +39,15 @@ function sgr(codes,    n, i, a, c) {
 	for (i = 1; i <= n; i++) {
 		c = a[i] + 0
 		if (c == 0) {
-			fg = -1; bg = -1; bold = 0; rev = 0
+			fg = -1; bg = -1; bold = 0; rev = 0; und = 0
 		} else if (c == 1)
 			bold = 1
 		else if (c == 22)
 			bold = 0
+		else if (c == 4)
+			und = 1
+		else if (c == 24)
+			und = 0
 		else if (c == 7)
 			rev = 1
 		else if (c == 27)
@@ -92,7 +96,7 @@ BEGIN {
 		pal[i - 1] = p[i]
 	deffg = "#d4d4d4"
 	defbg = "#1e1e1e"
-	fg = -1; bg = -1; bold = 0; rev = 0; acs = 0
+	fg = -1; bg = -1; bold = 0; rev = 0; und = 0; acs = 0
 	# The VT100 line drawing set: the lines, and the rest as text.
 	line["q"] = "lr"; line["x"] = "ud"; line["l"] = "rd"; line["k"] = "ld"
 	line["m"] = "ru"; line["j"] = "lu"; line["t"] = "udr"; line["u"] = "udl"
@@ -157,6 +161,7 @@ function put(ch,    f, b) {
 	cfg[r, c] = f
 	cbg[r, c] = b
 	cbold[r, c] = bold
+	cund[r, c] = und
 	cacs[r, c] = acs
 	if (!acs && (ch in box)) {
 		cell[r, c] = box[ch]
@@ -265,10 +270,11 @@ END {
 			if (ch == " " && !cacs[i, j]) { j++; continue }
 			f = cfg[i, j]
 			bw = cbold[i, j]
+			uw = cund[i, j]
 			k = j
 			txt = ""
 			while (k < cols && ((i, k) in cell) && cfg[i, k] == f &&
-			    cbold[i, k] == bw &&
+			    cbold[i, k] == bw && cund[i, k] == uw &&
 			    !(cell[i, k] == " " && !cacs[i, k]) &&
 			    !(cacs[i, k] && (cell[i, k] in line ||
 			    cell[i, k] == "a"))) {
@@ -278,10 +284,11 @@ END {
 				txt = txt t
 				k++
 			}
-			printf "<text x=\"%.1f\" y=\"%d\" fill=\"%s\"%s " \
+			printf "<text x=\"%.1f\" y=\"%d\" fill=\"%s\"%s%s " \
 			    "textLength=\"%.1f\" lengthAdjust=\"spacingAndGlyphs\">" \
 			    "%s</text>\n", x0 + j * cw, y, f,
-			    bw ? " font-weight=\"bold\"" : "", (k - j) * cw,
+			    bw ? " font-weight=\"bold\"" : "",
+			    uw ? " text-decoration=\"underline\"" : "", (k - j) * cw,
 			    esc(txt)
 			j = k
 		}

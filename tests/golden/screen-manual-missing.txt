@@ -2,7 +2,7 @@
   1 Tree   2 Blocks   3 Drivers   [acpibtn(4)]
 ┌ acpibtn(4) ────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
 │  NAME              ││NAME                                                                        │
-│  SYNOPSIS          ││     acpibtn - ACPI button                                                  │
+│  SYNOPSIS          ││     acpibtn – ACPI button                                                  │
 │  DESCRIPTION       ││                                                                            │
 │  SEE ALSO          ││SYNOPSIS                                                                    │
 │                    ││     acpibtn* at acpi?                                                      │

@@ -1,0 +1,30 @@
+AZALIA(4)                    Device Drivers Manual                   AZALIA(4)
+
+NAME
+     azalia – generic High Definition Audio device
+
+SYNOPSIS
+     azalia* at pci?
+     audio* at azalia?
+
+DESCRIPTION
+     The azalia driver supports High Definition Audio controllers and the
+     codecs on them.  Programs play and record sound through the audio(4)
+     layer.
+
+     This page is a test page of hwtree(1): the real page comes with the
+     system.
+
+SEE ALSO
+     audio(4), intro(4), mixerctl(8)
+
+OpenBSD 8.0                    December 29, 2026                     AZALIA(4)
+~
+~
+~
+~
+~
+~
+~
+~
+/tmp/man.X (END)

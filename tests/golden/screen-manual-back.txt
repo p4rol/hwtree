@@ -2,7 +2,7 @@
   1 Tree   2 Blocks   3 Drivers   [acpibtn(4)]
 ┌ acpibtn(4) ────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
 │  NAME              ││NAME                                                                        │
-│  SYNOPSIS          ││     acpibtn - ACPI button                                                  │
+│  SYNOPSIS          ││     acpibtn – ACPI button                                                  │
 │  DESCRIPTION       ││                                                                            │
 │  SEE ALSO          ││SYNOPSIS                                                                    │
 │                    ││     acpibtn* at acpi?                                                      │
@@ -27,4 +27,4 @@
 │                    ││                                                                            │
 │                    ││                                                                            │
 └────────────────────┘└────────────────────────────────────────────────────────────────────────────┘
- j k scroll  Tab next  Enter go  Esc back  m close  ? help  q quit
+ j k scroll  Tab next  Enter go  / find  M man  Esc back  ? help  q quit

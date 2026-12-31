@@ -22,7 +22,8 @@
  * the hw values, so a live screen reads them in a child process that
  * unveil(2) limits to /var/run/dmesg.boot and /dev, read-only.  The
  * screen itself runs with "stdio tty" only.  The child also runs man(1)
- * for the manuals, which its unveil(2) allows.
+ * for the manuals, which its unveil(2) allows: to a pipe for the screen,
+ * and in the terminal for the M key, while the screen waits.
  */
 
 #include <sys/types.h>
@@ -61,9 +62,10 @@ static const char *const help_text[] = {
 	"d: show what the kernel said about the device, or its details again",
 	"m: read the manual of the driver",
 	"t: show the device in the tree (drivers and blocks)",
-	"Tab, Enter: go to a section or a link of a manual",
+	"Tab, Enter: select the next heading or link of a manual, go to it",
 	"Esc: go back to the manual or the tab before",
-	"/, n, N: find a device or a driver, the next match, the match before",
+	"M: read the manual with man(1) and its pager; quit it to come back",
+	"/, n, N: find a device, a driver or a word, the next one, the one before",
 	"p: show or hide private values",
 	"r: read all sources again",
 	"?: show this help",
@@ -77,12 +79,17 @@ enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS };
 /* A manual on the screen: its text, and the place in it. */
 struct mpage {
 	char	*page, *sec;
-	size_t	 top, sel;
+	size_t	 top;
+	size_t	 sel;		/* the selected heading or link */
+	size_t	 hit;		/* the match of the search, from 1; 0: none */
 };
 
 struct mcache {
 	char	*key;		/* sec/page/width */
 	struct lines text;
+	struct lines attr;	/* the looks of the text: see man_overstrike() */
+	struct mstop *stops;	/* the headings and links, for Tab */
+	size_t	 nstops;
 	int	 ok;
 };
 
@@ -111,6 +118,7 @@ struct ui {
 	struct mcache	 cache[MCACHE];
 	size_t		 cnext;
 	char		*find;
+	char		*mfind;		/* the word to find in the manuals */
 	char		 msg[256];
 	int		 req, resp;	/* pipes to the reader child */
 	pid_t		 child;
@@ -192,19 +200,19 @@ read_word(int fd, char *s, size_t size)
 }
 
 /*
- * The text of a manual, as "man -c -T ascii" prints it, without the
- * overstrike of bold and underline.  man(1) runs in a new process: exec
- * clears unveil(2), and man finds the page as apropos(1) would.  NULL if
- * there is no such manual.
+ * The text of a manual, as "man -c -T utf8" (or "-T ascii") prints it to a
+ * pipe: with the overstrike of bold and underline, which the screen draws.
+ * man(1) runs in a new process: exec clears unveil(2), and man finds the
+ * page as apropos(1) would.  NULL if there is no such manual.
  */
 static char *
-run_man(int width, const char *arch, const char *sec, const char *page)
+run_man(int width, int utf8, const char *arch, const char *sec,
+    const char *page)
 {
-	struct buf b = { 0 }, out = { 0 };
+	struct buf b = { 0 };
 	char chunk[8192], w[32];
 	const char *argv[12];
 	ssize_t n;
-	size_t i;
 	pid_t pid;
 	int p[2], status, k = 0;
 
@@ -215,7 +223,7 @@ run_man(int width, const char *arch, const char *sec, const char *page)
 	argv[k++] = "man";
 	argv[k++] = "-c";
 	argv[k++] = "-T";
-	argv[k++] = "ascii";
+	argv[k++] = utf8 ? "utf8" : "ascii";
 	argv[k++] = "-O";
 	argv[k++] = w;
 	if (*arch) {
@@ -259,17 +267,56 @@ run_man(int width, const char *arch, const char *sec, const char *page)
 		free(b.s);
 		return NULL;
 	}
-	/* "X\bX" is bold and "_\bX" underlined: keep X. */
-	buf_add(&out, "");
-	for (i = 0; i < b.len; i++) {
-		if (i + 1 < b.len && b.s[i + 1] == '\b') {
-			i++;	/* and the loop steps over the backspace */
-			continue;
-		}
-		buf_addn(&out, &b.s[i], 1);
+	return buf_take(&b);
+}
+
+/*
+ * man(1) in the terminal, with its pager, for the M key.  As system(3)
+ * does, the child ignores ^C and ^\ while it waits: they are for the
+ * pager.  The exit status of man, or -1.
+ */
+static int
+run_man_tty(const char *arch, const char *sec, const char *page)
+{
+	struct sigaction ign, oint, oquit;
+	char *av[6];
+	pid_t pid, r;
+	int st, status = -1, k = 0, j;
+
+	if (!safe_word(page, 64) || !safe_word(sec, 8) ||
+	    (*arch && !safe_word(arch, 16)))
+		return -1;
+	av[k++] = xstrdup("man");
+	if (*arch) {
+		av[k++] = xstrdup("-S");
+		av[k++] = xstrdup(arch);
 	}
-	free(b.s);
-	return buf_take(&out);
+	av[k++] = xstrdup(sec);
+	av[k++] = xstrdup(page);
+	av[k] = NULL;
+	memset(&ign, 0, sizeof(ign));
+	ign.sa_handler = SIG_IGN;
+	sigemptyset(&ign.sa_mask);
+	sigaction(SIGINT, &ign, &oint);
+	sigaction(SIGQUIT, &ign, &oquit);
+	if ((pid = fork()) == 0) {
+		sigaction(SIGINT, &oint, NULL);
+		sigaction(SIGQUIT, &oquit, NULL);
+		execv(MAN, av);
+		_exit(127);
+	}
+	if (pid > 0) {
+		while ((r = waitpid(pid, &st, 0)) == -1 && errno == EINTR)
+			;
+		if (r == pid)
+			status = WIFEXITED(st) ? WEXITSTATUS(st) : 128 +
+			    (WIFSIGNALED(st) ? WTERMSIG(st) : 0);
+	}
+	sigaction(SIGINT, &oint, NULL);
+	sigaction(SIGQUIT, &oquit, NULL);
+	for (j = 0; j < k; j++)
+		free(av[j]);
+	return status;
 }
 
 /*
@@ -295,16 +342,30 @@ reader(int req, int resp)
 	    unveil(NULL, NULL) == -1)
 		_exit(1);
 	while (read_all(req, &cmd, 1) == 0) {
-		if (cmd == 'm') {	/* a manual: width, arch, sec, page */
+		if (cmd == 'M') {	/* man in the terminal: arch, sec, page */
+			char arch[32], sec[16], page[128];
+			int32_t st;
+
+			if (read_word(req, arch, sizeof(arch)) == -1 ||
+			    read_word(req, sec, sizeof(sec)) == -1 ||
+			    read_word(req, page, sizeof(page)) == -1)
+				_exit(1);
+			st = run_man_tty(arch, sec, page);
+			if (write_all(resp, &st, sizeof(st)) == -1)
+				_exit(1);
+			continue;
+		}
+		if (cmd == 'm') {	/* a manual: width, utf8, arch, sec, page */
 			char arch[32], sec[16], page[128], *t;
-			int32_t width;
+			int32_t width, utf8;
 
 			if (read_all(req, &width, sizeof(width)) == -1 ||
+			    read_all(req, &utf8, sizeof(utf8)) == -1 ||
 			    read_word(req, arch, sizeof(arch)) == -1 ||
 			    read_word(req, sec, sizeof(sec)) == -1 ||
 			    read_word(req, page, sizeof(page)) == -1)
 				_exit(1);
-			t = run_man(width, arch, sec, page);
+			t = run_man(width, utf8, arch, sec, page);
 			len = t ? (int32_t)strlen(t) : -1;
 			if (write_all(resp, &len, sizeof(len)) == -1 ||
 			    (t && write_all(resp, t, len) == -1))
@@ -380,13 +441,15 @@ static char *
 ask_man(struct ui *u, int width, const char *sec, const char *page)
 {
 	const char *arch = u->m->machine ? u->m->machine : "";
-	int32_t w = width, len;
+	int32_t w = width, utf8 = glyphs_utf8(), len;
 	char *t;
 
 	if (!u->reader)
 		return NULL;
 	if (write_all(u->req, "m", 1) == -1 ||
-	    write_all(u->req, &w, sizeof(w)) == -1 || send_word(u->req, arch) ||
+	    write_all(u->req, &w, sizeof(w)) == -1 ||
+	    write_all(u->req, &utf8, sizeof(utf8)) == -1 ||
+	    send_word(u->req, arch) ||
 	    send_word(u->req, sec) || send_word(u->req, page) ||
 	    read_all(u->resp, &len, sizeof(len)) == -1) {
 		u->reader = 0;
@@ -410,13 +473,14 @@ ask_man(struct ui *u, int width, const char *sec, const char *page)
 
 /*
  * A manual at a width, from the cache or the reader child: its lines from
- * NAME to the end, without the line of the title and the last line.
+ * NAME to the end, without the line of the title and the last line, their
+ * looks, and the headings and links in them.
  */
 static struct mcache *
 manual(struct ui *u, int width, const char *sec, const char *page)
 {
 	struct mcache *c;
-	struct lines all = { 0 };
+	struct lines all = { 0 }, attr = { 0 };
 	char *key, *t;
 	size_t i, first = 0, last;
 
@@ -430,11 +494,15 @@ manual(struct ui *u, int width, const char *sec, const char *page)
 	u->cnext = (u->cnext + 1) % MCACHE;
 	free(c->key);
 	lines_free(&c->text);
+	lines_free(&c->attr);
+	free(c->stops);
+	c->stops = NULL;
+	c->nstops = 0;
 	c->key = key;
 	c->ok = 0;
 	if ((t = ask_man(u, width, sec, page)) == NULL)
 		return c;
-	lines_split(&all, t);
+	man_overstrike(t, &all, &attr);
 	free(t);
 	for (i = 0; i < all.n; i++)
 		if (man_heading(all.v[i])) {
@@ -446,9 +514,13 @@ manual(struct ui *u, int width, const char *sec, const char *page)
 		last--;
 	if (last > first && all.v[last - 1][0] != ' ' && !man_heading(all.v[last - 1]))
 		last--;
-	for (i = first; i < last; i++)
+	for (i = first; i < last; i++) {
 		lines_add(&c->text, xstrdup(all.v[i]));
+		lines_add(&c->attr, xstrdup(attr.v[i]));
+	}
 	lines_free(&all);
+	lines_free(&attr);
+	c->nstops = man_stops(&c->text, &c->stops);
 	c->ok = c->text.n > 0;
 	return c;
 }
@@ -1274,13 +1346,13 @@ man_width(void)
 }
 
 /* The manual on top, at the width of the screen; NULL if it went. */
-static struct lines *
+static struct mcache *
 man_top(struct ui *u)
 {
 	struct mpage *p = &u->mstack[u->mdepth - 1];
 	struct mcache *c = manual(u, man_width(), p->sec, p->page);
 
-	return c->ok ? &c->text : NULL;
+	return c->ok ? c : NULL;
 }
 
 /* Opens the manual page(sec) over the screen. */
@@ -1307,6 +1379,7 @@ man_open(struct ui *u, const char *page, const char *sec)
 	p->sec = xstrdup(sec);
 	p->top = 0;
 	p->sel = 0;
+	p->hit = 0;
 }
 
 static void
@@ -1509,33 +1582,93 @@ draw_drivers(struct ui *u, int y0, int h)
 	lines_free(&det);
 }
 
+/* A part of a line of a manual to show in another way: a link, a match. */
+struct mspan {
+	size_t	 off, len;
+	int	 attr;
+};
+
+/* A line of a manual with its looks (see man_overstrike()) and spans. */
+static void
+put_man(int y, int x, const char *s, const char *a, size_t width,
+    const struct mspan *sp, size_t nsp)
+{
+	size_t i = 0, col = 0, k, n, room = width, alen = a ? strlen(a) : 0;
+	size_t mw = u8width(G->more);
+	int at;
+
+	if (u8width(s) > width)
+		room = width > mw ? width - mw : 0;
+	move(y, x);
+	while (s[i] != '\0' && col < room) {
+		for (n = 1; s[i + n] != '\0' &&
+		    ((unsigned char)s[i + n] & 0xc0) == 0x80; n++)
+			;
+		at = 0;
+		if (i < alen)
+			at = a[i] == 'b' ? A_BOLD : a[i] == 'u' ? A_UNDERLINE :
+			    a[i] == 'B' ? A_BOLD | A_UNDERLINE : 0;
+		for (k = 0; k < nsp; k++)
+			if (i >= sp[k].off && i < sp[k].off + sp[k].len)
+				at |= sp[k].attr;
+		attrset(at);
+		addnstr(s + i, n);
+		i += n;
+		col++;
+	}
+	attrset(0);
+	if (room < width) {
+		addstr(G->more);
+		col += mw;
+	}
+	while (col++ < width)
+		addch(' ');
+}
+
 static void
 draw_manual(struct ui *u, int y0, int h)
 {
 	struct mpage *p = &u->mstack[u->mdepth - 1];
-	struct lines *text = man_top(u), none = { 0 };
+	struct mcache *c = man_top(u);
+	struct lines none = { 0 }, *text = c != NULL ? &c->text : &none;
 	struct lines sec = { 0 }, links = { 0 }, left = { 0 };
-	size_t *at = NULL, nitems, i, sel_line = (size_t)-1, ltop = 0;
-	int rw = COLS - MAN_LW, y;
-	char *t;
+	struct mstop *stop = NULL, *hits = NULL;
+	size_t *at = NULL, i, k, nhits = 0, cur = (size_t)-1, rev = (size_t)-1;
+	size_t ltop = 0, rows = h > 2 ? h - 2 : 0, hs = (size_t)-1;
+	int rw = COLS - MAN_LW, y, seelink = 0;
+	char *t, *sel = NULL;
 
-	if (text == NULL)
-		text = &none;
 	man_sections(text, &sec, &at);
 	man_links(text, &links);
-	nitems = sec.n + links.n;
-	if (p->sel >= nitems)
-		p->sel = nitems > 0 ? nitems - 1 : 0;
-	/* The left side: sections, the devices of the driver, the links. */
+	if (c != NULL && p->sel >= c->nstops)
+		p->sel = c->nstops > 0 ? c->nstops - 1 : 0;
+	if (c != NULL && p->sel < c->nstops) {
+		stop = &c->stops[p->sel];
+		sel = xstrndup(text->v[stop->line] + stop->off, stop->len);
+	}
+	/*
+	 * The left side: sections, the devices of the driver, the links.  The
+	 * mark is on the selected link of SEE ALSO, or else on the section of
+	 * the selected heading or link.
+	 */
+	for (i = 0; stop != NULL && i < sec.n; i++)
+		if (at[i] <= stop->line && (i + 1 == sec.n || at[i + 1] > stop->line))
+			hs = i;
+	seelink = hs != (size_t)-1 && !stop->heading &&
+	    strcmp(sec.v[hs], "SEE ALSO") == 0 && in_lines(&links, sel);
 	for (i = 0; i < sec.n; i++) {
-		if (i == p->sel)
-			sel_line = left.n;
-		lines_add(&left, xasprintf("%s %s", i == p->sel ? G->sel : " ",
+		int here = i == hs && !seelink;
+
+		if (here) {
+			cur = left.n;
+			if (stop->heading)
+				rev = left.n;
+		}
+		lines_add(&left, xasprintf("%s %s", here ? G->sel : " ",
 		    sec.v[i]));
 	}
 	if (strcmp(p->sec, "4") == 0) {
 		struct buf b = { 0 };
-		size_t k;
 
 		for (k = 0; k < u->m->nnodes; k++) {
 			struct node *n = u->m->nodes[k];
@@ -1555,34 +1688,154 @@ draw_manual(struct ui *u, int y0, int h)
 		lines_add(&left, xstrdup(""));
 		lines_add(&left, xstrdup("See also"));
 		for (i = 0; i < links.n; i++) {
-			if (sec.n + i == p->sel)
-				sel_line = left.n;
-			lines_add(&left, xasprintf("%s %s", sec.n + i == p->sel ?
-			    G->sel : " ", links.v[i]));
+			int on = seelink && strcmp(sel, links.v[i]) == 0;
+
+			if (on)
+				cur = rev = left.n;
+			lines_add(&left, xasprintf("%s %s", on ? G->sel : " ",
+			    links.v[i]));
 		}
 	}
-	if (sel_line != (size_t)-1 && sel_line >= (size_t)(h - 2))
-		ltop = sel_line - (h - 3);
+	if (cur != (size_t)-1 && rows > 0 && cur >= rows)
+		ltop = cur - (rows - 1);
 	t = xasprintf("%s(%s)", p->page, p->sec);
 	box_at(y0, 0, h, MAN_LW, t);
 	free(t);
-	for (y = 0; y < h - 2; y++) {
+	for (y = 0; y < (int)rows; y++) {
 		i = ltop + y;
 		put_at(y0 + 1 + y, 1, i < left.n ? left.v[i] : "", MAN_LW - 2,
-		    i == sel_line ? A_REVERSE : 0);
+		    i == rev ? A_REVERSE : 0);
 	}
+	/* The right side: the text, the selected place and the matches. */
 	box_at(y0, MAN_LW, h, rw, "manual");
-	if (p->top + (h - 2) > text->n)
-		p->top = text->n > (size_t)(h - 2) ? text->n - (h - 2) : 0;
-	for (y = 0; y < h - 2; y++) {
+	if (p->top + rows > text->n)
+		p->top = text->n > rows ? text->n - rows : 0;
+	if (p->hit > 0 && u->mfind != NULL)
+		nhits = man_matches(text, u->mfind, &hits);
+	for (y = 0; y < (int)rows; y++) {
+		struct mspan sp[32];
+		size_t nsp = 0;
+
 		i = p->top + y;
-		put_at(y0 + 1 + y, MAN_LW + 1, i < text->n ? text->v[i] : "", rw - 2,
-		    i < text->n && man_heading(text->v[i]) ? A_BOLD : 0);
+		if (i < text->n && stop != NULL && stop->line == i)
+			sp[nsp++] = (struct mspan){ stop->off, stop->len,
+			    A_REVERSE };
+		for (k = 0; i < text->n && k < nhits && nsp < 32; k++)
+			if (hits[k].line == i)
+				sp[nsp++] = (struct mspan){ hits[k].off,
+				    hits[k].len, A_REVERSE |
+				    (u->colour ? COLOR_PAIR(1) : 0) };
+		put_man(y0 + 1 + y, MAN_LW + 1, i < text->n ? text->v[i] : "",
+		    i < text->n && c != NULL ? c->attr.v[i] : NULL, rw - 2,
+		    sp, nsp);
 	}
+	free(hits);
+	free(sel);
 	free(at);
 	lines_free(&sec);
 	lines_free(&links);
 	lines_free(&left);
+}
+
+static int
+man_visible(const struct mpage *p, size_t line, size_t rows)
+{
+	return line >= p->top && line < p->top + rows;
+}
+
+/* Shows the place s of a manual: a heading at the top of the text. */
+static void
+man_show(struct mpage *p, const struct mstop *s, size_t rows)
+{
+	if (s->heading || s->line < p->top)
+		p->top = s->line;
+	else if (s->line >= p->top + rows)
+		p->top = s->line - rows + 1;
+}
+
+/*
+ * The next match of the word to find in a manual (dir 1), the match before
+ * (-1), or the first one from the text on the screen (0).
+ */
+static void
+man_find(struct ui *u, struct mcache *c, struct mpage *p, int dir,
+    size_t rows)
+{
+	struct mstop *m;
+	size_t n, k;
+
+	if (u->mfind == NULL) {
+		snprintf(u->msg, sizeof(u->msg), " Nothing to find: press / first");
+		return;
+	}
+	if ((n = man_matches(&c->text, u->mfind, &m)) == 0) {
+		p->hit = 0;
+		snprintf(u->msg, sizeof(u->msg), " Nothing in %s(%s) matches "
+		    "\"%s\"", p->page, p->sec, u->mfind);
+		return;
+	}
+	if (dir == 0 || p->hit == 0 || p->hit > n) {
+		for (k = 0; k < n && m[k].line < p->top; k++)
+			;
+		if (k == n)
+			k = 0;
+	} else if (dir > 0)
+		k = p->hit % n;
+	else
+		k = (p->hit + n - 2) % n;
+	p->hit = k + 1;
+	if (!man_visible(p, m[k].line, rows))
+		p->top = m[k].line;
+	snprintf(u->msg, sizeof(u->msg), " Match %zu of %zu for \"%s\"", k + 1,
+	    n, u->mfind);
+	free(m);
+}
+
+/*
+ * M: the manual on top in man(1) and its pager, which the reader child
+ * runs in the terminal.  The screen waits, and ignores ^C and ^\ as the
+ * child does; ^Z stops it with the pager, and curses must not draw the
+ * screen over the pager when they go on.
+ */
+static void
+man_external(struct ui *u)
+{
+	struct mpage *p = &u->mstack[u->mdepth - 1];
+	const char *arch = u->m->machine ? u->m->machine : "";
+	struct sigaction ign, dfl, oint, oquit, otstp;
+	int32_t st = 0;
+	int bad;
+
+	if (!u->reader) {
+		snprintf(u->msg, sizeof(u->msg), " Manuals cannot be read: the "
+		    "reader process stopped");
+		return;
+	}
+	memset(&ign, 0, sizeof(ign));
+	sigemptyset(&ign.sa_mask);
+	dfl = ign;
+	ign.sa_handler = SIG_IGN;
+	dfl.sa_handler = SIG_DFL;
+	def_prog_mode();
+	endwin();
+	sigaction(SIGINT, &ign, &oint);
+	sigaction(SIGQUIT, &ign, &oquit);
+	sigaction(SIGTSTP, &dfl, &otstp);
+	bad = write_all(u->req, "M", 1) == -1 || send_word(u->req, arch) ||
+	    send_word(u->req, p->sec) || send_word(u->req, p->page) ||
+	    read_all(u->resp, &st, sizeof(st)) == -1;
+	sigaction(SIGTSTP, &otstp, NULL);
+	sigaction(SIGQUIT, &oquit, NULL);
+	sigaction(SIGINT, &oint, NULL);
+	reset_prog_mode();
+	clear();
+	if (bad) {
+		u->reader = 0;
+		snprintf(u->msg, sizeof(u->msg), " Manuals cannot be read: the "
+		    "reader process stopped");
+	} else if (st != 0)
+		snprintf(u->msg, sizeof(u->msg), " man(1) stopped with status %d",
+		    (int)st);
 }
 
 /* The keys of a manual. */
@@ -1590,16 +1843,15 @@ static void
 man_key(struct ui *u, int ch, int page)
 {
 	struct mpage *p = &u->mstack[u->mdepth - 1];
-	struct lines *text = man_top(u), sec = { 0 }, links = { 0 };
-	size_t *at = NULL, nitems;
+	struct mcache *c = man_top(u);
+	struct mstop *st;
+	size_t rows = page, ns, s;
 
-	if (text == NULL) {
+	if (c == NULL) {
 		man_back(u);
 		return;
 	}
-	man_sections(text, &sec, &at);
-	man_links(text, &links);
-	nitems = sec.n + links.n;
+	ns = c->nstops;
 	switch (ch) {
 	case KEY_UP: case 'k':
 		if (p->top > 0)
@@ -1618,29 +1870,63 @@ man_key(struct ui *u, int ch, int page)
 		p->top = 0;
 		break;
 	case KEY_END: case 'G':
-		p->top = text->n;
+		p->top = c->text.n;
 		break;
 	case '\t': case KEY_BTAB:
-		if (nitems == 0)
+		if (ns == 0)
 			break;
-		if (ch == '\t')
-			p->sel = (p->sel + 1) % nitems;
-		else
-			p->sel = (p->sel + nitems - 1) % nitems;
-		if (p->sel < sec.n)
-			p->top = at[p->sel];
+		if (p->sel < ns && man_visible(p, c->stops[p->sel].line, rows))
+			s = ch == '\t' ? (p->sel + 1) % ns : (p->sel + ns - 1) % ns;
+		else if (ch == '\t') {
+			/* After a scroll, Tab starts from the text on the screen. */
+			for (s = 0; s < ns && c->stops[s].line < p->top; s++)
+				;
+			if (s == ns)
+				s = 0;
+		} else {
+			for (s = ns; s > 0 && c->stops[s - 1].line >= p->top + rows;
+			    s--)
+				;
+			s = s > 0 ? s - 1 : ns - 1;
+		}
+		p->sel = s;
+		man_show(p, &c->stops[s], rows);
 		break;
 	case '\n': case '\r': case KEY_ENTER:
-		if (p->sel < sec.n && p->sel < nitems)
-			p->top = at[p->sel];
-		else if (p->sel < nitems) {
-			char *l = xstrdup(links.v[p->sel - sec.n]), *o = strchr(l, '(');
+		if (p->sel >= ns)
+			break;
+		st = &c->stops[p->sel];
+		if (st->heading || !man_visible(p, st->line, rows))
+			man_show(p, st, rows);
+		else {
+			char *l = xstrndup(c->text.v[st->line] + st->off, st->len);
+			char *o = strchr(l, '(');
 
 			*o++ = '\0';
 			o[strlen(o) - 1] = '\0';
 			man_open(u, l, o);
 			free(l);
 		}
+		break;
+	case '/': {
+		char *f = prompt("Find in the manual: ");
+
+		if (f != NULL && *f != '\0') {
+			free(u->mfind);
+			u->mfind = f;
+			man_find(u, c, p, 0, rows);
+		} else
+			free(f);
+		break;
+	}
+	case 'n':
+		man_find(u, c, p, 1, rows);
+		break;
+	case 'N':
+		man_find(u, c, p, -1, rows);
+		break;
+	case 'M':
+		man_external(u);
 		break;
 	case 27: case KEY_LEFT: case 'h': case KEY_BACKSPACE: case 127: case 8:
 		man_back(u);
@@ -1652,9 +1938,6 @@ man_key(struct ui *u, int ch, int page)
 	default:
 		break;
 	}
-	free(at);
-	lines_free(&sec);
-	lines_free(&links);
 }
 
 static int
@@ -2046,7 +2329,7 @@ draw(struct ui *u, int help)
 	draw_tabs(u, 1);
 	if (u->mdepth > 0) {
 		draw_manual(u, 2, LINES - 3);
-		keys = " j k scroll  Tab next  Enter go  Esc back  m close  "
+		keys = " j k scroll  Tab next  Enter go  / find  M man  Esc back  "
 		    "? help  q quit";
 	} else if (u->tab == TAB_DRIVERS) {
 		draw_drivers(u, 2, LINES - 3);
@@ -2334,6 +2617,8 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 	for (i = 0; i < MCACHE; i++) {
 		free(u.cache[i].key);
 		lines_free(&u.cache[i].text);
+		lines_free(&u.cache[i].attr);
+		free(u.cache[i].stops);
 	}
 	free(u.bname);
 	model_free(u.m);
@@ -2341,6 +2626,7 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 	lines_free(&u.closed);
 	lines_free(&u.first);
 	free(u.find);
+	free(u.mfind);
 	snap_free(u.raw);
 	return 0;
 }

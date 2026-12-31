@@ -79,11 +79,13 @@ resize() {
 	settle
 }
 
-# check NAME: compares the screen with tests/golden/screen-NAME.txt.
+# check NAME [-e]: compares the screen with tests/golden/screen-NAME.txt.
+# With -e the capture has the escapes of bold, underline and reverse. The
+# pager that man(1) starts shows the name of a temporary file: X stays.
 check() {
 	n=$((n + 1))
-	tmux -L "$sock" capture-pane -p -t hw | sed -e 's/ *$//' \
-	    >"$tmp/screen-$1.txt"
+	tmux -L "$sock" capture-pane -p ${2:-} -t hw | sed -e 's/ *$//' \
+	    -e 's|/tmp/man\.[A-Za-z0-9]*|/tmp/man.X|' >"$tmp/screen-$1.txt"
 	# An empty capture: tmux did not start; never a golden file.
 	if ! [ -s "$tmp/screen-$1.txt" ]; then
 		echo "FAIL screen-$1: no screen" >&2
@@ -172,7 +174,8 @@ keys Enter
 check manual
 keys Tab Tab
 check manual-section
-keys Tab Tab Enter
+# Tab goes to the link in the text, to SEE ALSO, then to its first link.
+keys Tab Tab Tab Enter
 check manual-link
 keys Escape
 check manual-back
@@ -205,6 +208,29 @@ keys 2 Home Right Right m
 check blocks-manual
 keys 1
 check blocks-tab
+keys q
+
+# 9. A manual: a link in a paragraph, the looks that man(1) gives, a
+#    search, and man(1) with its pager for M, then the screen again.
+start 100 30 en_US.UTF-8 -i -f desktop
+keys 3 / a z a Enter Enter Tab Tab Tab
+check manual-text-link -e
+keys Enter
+check manual-text-open
+keys Escape / a u d i o Enter
+check manual-find -e
+keys n n
+check manual-find-next
+keys M
+check manual-man
+keys q
+check manual-man-back
+keys q
+
+# 10. A manual in the C locale is ASCII.
+start 80 24 C -i -f desktop
+keys 3 / a z a Enter Enter
+check manual-ascii
 keys q
 
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }

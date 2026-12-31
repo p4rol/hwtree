@@ -1,0 +1,30 @@
+[7m hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+[0m  1 Tree   2 Blocks   3 Drivers   [7m[azalia(4)][0m
+┌ azalia(4) ─────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
+│  NAME              ││[1mNAME[0m                                                                        │
+│  SYNOPSIS          ││     [1mazalia[0m – generic High Definition Audio device                          │
+│▶ DESCRIPTION       ││                                                                            │
+│  SEE ALSO          ││[1mSYNOPSIS[0m                                                                    │
+│                    ││     [1mazalia*[0m [1mat[0m [1mpci?[0m                                                        │
+│Devices             ││     [1maudio*[0m [1mat[0m [1mazalia?[0m                                                      │
+│  azalia0           ││                                                                            │
+│                    ││[1mDESCRIPTION[0m                                                                 │
+│See also            ││     The [1mazalia[0m driver supports High Definition Audio controllers and the   │
+│  audio(4)          ││     codecs on them.  Programs play and record sound through the [7maudio(4)[0m   │
+│  intro(4)          ││     layer.                                                                 │
+│  mixerctl(8)       ││                                                                            │
+│                    ││     This page is a test page of hwtree(1): the real page comes with the    │
+│                    ││     system.                                                                │
+│                    ││                                                                            │
+│                    ││[1mSEE[0m [1mALSO[0m                                                                    │
+│                    ││     audio(4), intro(4), mixerctl(8)                                        │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+│                    ││                                                                            │
+└────────────────────┘└────────────────────────────────────────────────────────────────────────────┘
+ j k scroll  Tab next  Enter go  / find  M man  Esc back  ? help  q quit
