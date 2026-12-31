@@ -39,7 +39,7 @@ with test snapshots only.
 |--------|--------------|
 | `-b` | Prints the blocks: CPU, memory, storage, network, USB and the other devices. |
 | `-d` | Prints the drivers, with the line of each driver's manual that says what it is. |
-| `-f dir` | Reads the snapshot in `dir`, not the machine. |
+| `-f path` | Reads a snapshot folder, a dmesg file, or `-` for the standard input, not the machine. |
 | `-i` | Opens the screen. |
 | `-l` | Prints a list of the devices, with a tab between the fields. |
 | `-p` | Shows the private values. |
@@ -129,6 +129,27 @@ Use a snapshot to show the hardware of a machine to other people:
 
 Without `-p`, the snapshot holds no private values. With `-p`, it holds
 them, and a file named `PRIVATE` marks it.
+
+## Dmesg files
+
+A dmesg file holds the boot messages of a machine, as `dmesg` prints them.
+With `-f`, hwtree shows that machine from the file. Dmesg files from mails,
+web pages and other machines show how other hardware is put together:
+
+```
+$ hwtree -f mail.txt
+hwtree: mail.txt: 2 boots: hwtree shows the last one, OpenBSD 8.0
+hwtree: mail.txt: the quote marks ("> ") of a mail are removed
+EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64 · dmesg only
+mainbus0
+├─ bios0                     SMBIOS 3.2, EXAMPLE EXL1.20 06/14/2024
+...
+$ ssh server dmesg | hwtree -b -f -
+```
+
+hwtree shows the last boot of the file. It removes the quote marks of a
+mail, the indent of a web page and the carriage returns. A dmesg file has
+no sensors, interfaces, mounts, or PCI and USB IDs: the details say so.
 
 ## Documents
 

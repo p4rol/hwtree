@@ -284,7 +284,15 @@ test_hide(void)
 	/* The build line after the header names a user and a host. */
 	HIDE(SRC_DMESG, "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec 7 2026\n"
 	    "    someone@example.org:/usr/src/sys/arch/amd64/compile/GENERIC.MP\n",
-	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec 7 2026\n    (hidden)\n");
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec 7 2026\n"
+	    "    (hidden):/usr/src/sys/arch/amd64/compile/GENERIC.MP\n");
+	/* The path of another kernel can name a person or a machine. */
+	HIDE(SRC_DMESG, "OpenBSD 8.0 (BOX) #1: Mon Dec 7 2026\n"
+	    "    me@box:/home/me/src/sys/arch/amd64/compile/BOX\n",
+	    "OpenBSD 8.0 (BOX) #1: Mon Dec 7 2026\n    (hidden)\n");
+	HIDE(SRC_DMESG, "OpenBSD 8.0 (GENERIC) #1: Mon Dec 7 2026\n"
+	    "    me@box:/usr/src/sys/arch/amd64/compile/GENERIC.MP/obj\n",
+	    "OpenBSD 8.0 (GENERIC) #1: Mon Dec 7 2026\n    (hidden)\n");
 	/* Not private: these stay. */
 	HIDE(SRC_DMESG, "cpu0: mwait min=64, max=64, C-substates=0.2.1.2.4.1, IBE\n",
 	    "cpu0: mwait min=64, max=64, C-substates=0.2.1.2.4.1, IBE\n");
@@ -628,6 +636,107 @@ test_manual(void)
 		free(s.text[i]);
 }
 
+/* A dmesg file: quotes, carriage returns, boots, and the hw values. */
+static void
+test_dmesg_file(void)
+{
+	struct snap s;
+	struct model *m;
+	char *t, *last, *h;
+	int boots, quoted;
+
+	t = dmesg_clean("On Monday, someone wrote:\r\n"
+	    "> OpenBSD 7.9 (GENERIC) #1: x\r\n"
+	    ">     someone@example.org:/usr/src/sys/arch/i386/compile/GENERIC\r\n"
+	    ">\r\n> mainbus0 at root\r\n> OpenBSD 8.0 (GENERIC.MP) #2: y\r\n"
+	    ">     (hidden)\r\n> cpu0 at mainbus0\r\nThanks\r\n", &boots,
+	    &quoted, &last);
+	EQ(t, "On Monday, someone wrote:\nOpenBSD 7.9 (GENERIC) #1: x\n"
+	    "    someone@example.org:/usr/src/sys/arch/i386/compile/GENERIC\n\n"
+	    "mainbus0 at root\nOpenBSD 8.0 (GENERIC.MP) #2: y\n    (hidden)\n"
+	    "cpu0 at mainbus0\nThanks\n");
+	CHECK(boots == 2 && quoted == 1 && last != NULL &&
+	    strcmp(last, "8.0") == 0);
+	/* The machine is the one of the last boot: its line is hidden. */
+	CHECK(dmesg_machine(t) == NULL);
+	free(t);
+	free(last);
+	t = dmesg_machine("OpenBSD 7.9 (GENERIC) #1: x\n"
+	    "    someone@example.org:/usr/src/sys/arch/i386/compile/GENERIC\n");
+	EQ(t, "i386");
+	free(t);
+	t = dmesg_machine("OpenBSD 8.0 (GENERIC.MP) #2: y\n"
+	    "    (hidden):/usr/src/sys/arch/arm64/compile/GENERIC.MP\n");
+	EQ(t, "arm64");
+	free(t);
+	CHECK(dmesg_machine("OpenBSD 8.0 x\n    a@b:/x/sys/arch/../compile/X\n")
+	    == NULL);
+	CHECK(dmesg_machine(NULL) == NULL);
+
+	/* A paste with an indent: the indent goes, and it is no quote. */
+	t = dmesg_clean("    OpenBSD 8.0 (GENERIC) #1: x\n        a@b:/c\n"
+	    "    mainbus0 at root\n", &boots, &quoted, &last);
+	EQ(t, "OpenBSD 8.0 (GENERIC) #1: x\n    a@b:/c\nmainbus0 at root\n");
+	CHECK(boots == 1 && quoted == 0);
+	free(t);
+	free(last);
+	/* The start of a boot that the message buffer lost. */
+	t = dmesg_clean("sd0 at scsibus1 targ 0 lun 0\n", &boots, &quoted, &last);
+	EQ(t, "sd0 at scsibus1 targ 0 lun 0\n");
+	CHECK(boots == 0 && quoted == 0 && last == NULL);
+	free(t);
+
+	/* The header from the boot messages only. */
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG] = xstrdup("OpenBSD 8.0 (GENERIC.MP) #2: y\n"
+	    "    (hidden):/usr/src/sys/arch/amd64/compile/GENERIC.MP\n"
+	    "real mem = 17179869184 (16384MB)\nmainbus0 at root\n"
+	    "bios0 at mainbus0: SMBIOS rev. 3.0 @ 0x8f000000 (80 entries)\n"
+	    "bios0: vendor EXAMPLE version \"EX01A\" date 01/01/2016\n"
+	    "bios0: EXAMPLE SFF-1\n"
+	    "cpu0 at mainbus0: apid 0 (boot processor)\n"
+	    "cpu0: Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz, 2793.50 MHz, "
+	    "06-9e-09\ncpu1 at mainbus0: apid 2 (application processor)\n");
+	m = model_build(&s);
+	h = model_header(m);
+	EQ(h, "EXAMPLE SFF-1 \xc2\xb7 i5-7500T \xc2\xb7 2 CPUs \xc2\xb7 16G "
+	    "\xc2\xb7 OpenBSD 8.0 amd64 \xc2\xb7 dmesg only");
+	CHECK(model_bootonly(m));
+	free(h);
+	model_free(m);
+	free(s.text[SRC_DMESG]);
+	/* arm64: mainbus0 names the board, and cpu0 the CPU. */
+	s.text[SRC_DMESG] = xstrdup("OpenBSD 8.0 (GENERIC.MP) #2: y\n"
+	    "    (hidden):/usr/src/sys/arch/arm64/compile/GENERIC.MP\n"
+	    "mainbus0 at root: Raspberry Pi 4 Model B Rev 1.4\n"
+	    "cpu0 at mainbus0 mpidr 0: ARM Cortex-A72 r0p3\n");
+	m = model_build(&s);
+	CHECK(m->machine != NULL && strcmp(m->machine, "arm64") == 0);
+	CHECK(m->product != NULL &&
+	    strcmp(m->product, "Raspberry Pi 4 Model B Rev 1.4") == 0);
+	CHECK(m->hwmodel != NULL && strcmp(m->hwmodel, "ARM Cortex-A72 r0p3") == 0);
+	CHECK(m->ncpufound == 1);
+	model_free(m);
+	free(s.text[SRC_DMESG]);
+	/* arm64 prints the memory with two blanks: "real mem  = ". */
+	s.text[SRC_DMESG] = xstrdup("OpenBSD 8.0 (GENERIC.MP) #2: y\n"
+	    "real mem  = 4124856320 (3933MB)\nmainbus0 at root\n");
+	m = model_build(&s);
+	CHECK(m->realmem == 4124856320LL);
+	model_free(m);
+	free(s.text[SRC_DMESG]);
+	/* With the hw values, the boot messages change nothing. */
+	s.text[SRC_DMESG] = xstrdup("OpenBSD 8.0 (GENERIC.MP) #2: y\n"
+	    "mainbus0 at root: Raspberry Pi 4 Model B Rev 1.4\n");
+	s.text[SRC_HW] = xstrdup("hw.machine=arm64\nhw.vendor=Raspberry Pi "
+	    "Foundation\nhw.product=Raspberry Pi 4\n");
+	m = model_build(&s);
+	CHECK(strcmp(m->product, "Raspberry Pi 4") == 0 && !model_bootonly(m));
+	model_free(m);
+	free(s.text[SRC_DMESG]);
+	free(s.text[SRC_HW]);
+}
+
 int
 main(void)
 {
@@ -639,6 +748,7 @@ main(void)
 	test_formats();
 	test_sources();
 	test_manual();
+	test_dmesg_file();
 	if (failures) {
 		fprintf(stderr, "unit tests: %d of %d checks failed\n", failures,
 		    checks);

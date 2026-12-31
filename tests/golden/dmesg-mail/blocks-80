@@ -1,0 +1,15 @@
+hwtree: tests/dmesg/mail.txt: 2 boots: hwtree shows the last one, OpenBSD 8.0
+hwtree: tests/dmesg/mail.txt: the quote marks ("> ") of a mail are removed
+EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64 · dmesg only
+┌ CPU ────────────────────────────────┐ ┌ Storage ────────────────────────────┐
+│ 12th Gen Intel Core i7-1260P        │ │ nvme0                               │
+│ 4 CPUs                              │ │   sd0  476.9G  SAMSUNG MZVLB512     │
+│ cache L2 1MB, L3 18MB               │ │ softraid0                           │
+│                                     │ │   sd1  476.9G  root  OPENBSD SR CR… │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘
+┌ USB ────────────────────────────────┐ ┌ Other ──────────────────────────────┐
+│ xhci0  USB 3.0                      │ │ Graphics  Intel Iris Xe Graphics    │
+│   port 6  Chicony Integrated Camera │ │ Audio     Realtek ALC257            │
+│   port 10  Intel AX201 Bluetooth    │ │ TPM       2.0, INTC                 │
+│                                     │ │ ⚠ 3 devices with no driver          │
+└─────────────────────────────────────┘ └─────────────────────────────────────┘

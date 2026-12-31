@@ -33,6 +33,7 @@
 #include <curses.h>
 #include <err.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -827,7 +828,9 @@ detail_node(struct ui *u, struct lines *l, struct node *n)
 	} else if (n->parent && n->parent->driver &&
 	    strcmp(n->parent->driver, "uhub") == 0 && !m->have[SRC_USB]) {
 		lines_add(l, xstrdup(""));
-		lines_add(l, xstrdup("USB IDs and speed: run as root"));
+		lines_add(l, xstrdup(model_bootonly(m) ?
+		    "USB IDs and speed: not in the boot messages" :
+		    "USB IDs and speed: run as root"));
 	}
 	if (n->pci != NULL) {
 		lines_add(l, xstrdup(""));
@@ -840,7 +843,9 @@ detail_node(struct ui *u, struct lines *l, struct node *n)
 			    n->pci->maxwidth));
 	} else if (n->parent && n->parent->pcibus >= 0 && !m->have[SRC_PCI]) {
 		lines_add(l, xstrdup(""));
-		lines_add(l, xstrdup("PCI IDs, class and link: run as root"));
+		lines_add(l, xstrdup(model_bootonly(m) ?
+		    "PCI IDs, class and link: not in the boot messages" :
+		    "PCI IDs, class and link: run as root"));
 	}
 }
 
@@ -2549,13 +2554,16 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 {
 	struct ui u;
 	size_t i;
+	int stdin_text;
 
 	memset(&u, 0, sizeof(u));
 	u.raw = snap;
 	u.priv = private;
 	u.verbose = verbose;
 	u.live = live;
-	if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+	/* With -f -, the keys come from the terminal after the text. */
+	stdin_text = !live && dir != NULL && strcmp(dir, "-") == 0;
+	if ((!stdin_text && !isatty(STDIN_FILENO)) || !isatty(STDOUT_FILENO)) {
 		warnx("-i needs a terminal");
 		return 1;
 	}
@@ -2579,6 +2587,18 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 			    dir);
 		if (snap->text[SRC_DRIVERS] == NULL)
 			snap->text[SRC_DRIVERS] = drivers_text(snap);
+		if (stdin_text) {
+			int fd = open("/dev/tty", O_RDWR);
+
+			if (fd == -1 || dup2(fd, STDIN_FILENO) == -1) {
+				warn("/dev/tty");
+				return 1;
+			}
+			if (fd != STDIN_FILENO)
+				close(fd);
+		}
+		if (snap->note != NULL)
+			snprintf(u.msg, sizeof(u.msg), " %s", snap->note);
 		/* Only for the manuals. */
 		if (start_reader(&u) == -1)
 			u.child = 0;

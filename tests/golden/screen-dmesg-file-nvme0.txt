@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64 · dmesg only
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ───────────────────────────────┐┌ nvme0 ─ scsibus1 ──────────────────────────────────────┐
+│▾ mainbus0                              ││ nvme0                                                  │
+│  ├─▾ bios0                             ││ nvme(4): Non-Volatile Memory Host Controller Interface │
+│  │ ├── efi0                            ││ Samsung SM981/PM981 NVMe                               │
+│  │ └─▸ acpi0 (23)                      ││ Attached to pci1: device 0, function 0                 │
+│  ├─▸ cpu0–3                            ││ rev 0x00                                               │
+│  ├── ioapic0                           ││ msix, NVMe 1.3                                         │
+│  ├─▾ pci0                              ││                                                        │
+│  │ ├── pchb0                           ││ PCI IDs, class and link: not in the boot messages      │
+│  │ ├─▸ inteldrm0 (2)                   ││                                                        │
+│  │ ├─▸ xhci0 (5)                       ││ scsibus1                                               │
+│  │ ├── iwx0                            ││ scsi(4): SCSI system                                   │
+│  │ ├─▾ ppb0 ─ pci1                     ││ Attached to nvme0                                      │
+│  │ │ └─▸ nvme0 ─ scsibus1 (1)          ││                                                        │
+│  │ ├─▾ pcib0 ─ isa0                    ││ Press d to see what the kernel said about              │
+│  │ │ ├── isadma0                       ││ nvme0 ─ scsibus1 (3 lines)                             │
+│  │ │ ├─▸ pckbc0 (4)                    ││                                                        │
+│  │ │ └── pcppi0 ─ spkr0                ││                                                        │
+│  │ ├── azalia0 ─ audio0                ││                                                        │
+│  │ ├── ichiic0 ─ iic0                  ││                                                        │
+│  │ └─▸ ⚠ 1 not configured              ││                                                        │
+│  └── vmm0                              ││                                                        │
+│  mpath0 ─ scsibus0                     ││                                                        │
+│  vscsi0 ─ scsibus2                     ││                                                        │
+│▾ softraid0 ─ scsibus3                  ││                                                        │
+│  └── sd1  476.9G  root                 ││                                                        │
+└────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

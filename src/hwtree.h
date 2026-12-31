@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.4.0"
+#define HWTREE_VERSION	"1.5.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -42,6 +42,7 @@ extern const char *const src_file[NSRC];
 struct snap {
 	char	*text[NSRC];
 	int	 private;	/* read from a snapshot saved with -p */
+	char	*note;		/* what hwtree did to a dmesg file, or NULL */
 };
 
 /* util.c */
@@ -254,6 +255,7 @@ char	*node_summary(const struct model *, const struct node *);
 char	*node_place(const struct node *);
 char	*node_facts(const struct model *, const struct node *);
 char	*model_header(const struct model *);
+int	 model_bootonly(const struct model *);
 char	*cpu_model_clean(const char *);
 char	*memory_module(const char *);
 char	*fmt_temp(double);
@@ -268,6 +270,8 @@ const struct mdrv *model_manual(const struct model *, const char *);
 /* dmesg.c */
 void	 dmesg_parse(struct model *, const char *, const char *);
 int	 dmesg_name(const char *, size_t);
+char	*dmesg_clean(const char *, int *, int *, char **);
+char	*dmesg_machine(const char *);
 
 /* rows.c: the tree as rows, shared by the tree view and the screen. */
 enum rowkind { R_NODE, R_RUN, R_NODRIVER, R_TITLE, R_LOOSE, R_VIRT, R_OTHER };

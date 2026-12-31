@@ -1,0 +1,33 @@
+Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · OpenBSD …
+mainbus0
+├─ cpu0–3                   ARM Cortex-A72 r0p3
+├─ efi0                     UEFI 2.7
+├─ apm0
+├─ psci0                    PSCI 1.1, SMCCC 1.2
+├─ agtimer0                 54000 kHz
+├─ simplebus0
+│  ├─ bcmintc0
+│  ├─ bcmdog0
+│  ├─ pluart0               rev 0, 16 byte fifo
+│  ├─ bcmmbox0
+│  ├─ bcmgpio0
+│  │  └─ gpio0–1
+│  ├─ bcmaux0
+│  ├─ bcmdmac0              DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 DMA9
+│  ├─ bse0 ─ brgphy0        BCM5481 10/100/1000baseT PHY, rev. 2
+│  ├─ sdhc0
+│  │  └─ sdmmc0 ─ scsibus0  4-bit, sd high-speed, mmc high-speed, dma
+│  │     └─ sd0             SD/MMC SC32G                             29.7G  root
+│  ├─ bcmtmon0
+│  ├─ bcmpcie0 ─ pci0 ─ ppb0 ─ pci1  Broadcom BCM2711
+│  │  └─ xhci0              VIA VL805 xHCI
+│  │     └─ usb0            USB revision 3.0
+│  │        └─ uhub0        VIA xHCI root hub
+│  │           └─ uhub1     VIA Labs USB2.0 Hub                           port 1
+│  │              └─ ure0   Realtek USB 10/100/1000 LAN                   port 3
+│  │                 └─ rgephy0  RTL8251 PHY, rev. 0
+│  └─ ⚠ 3 not configured    firmware, power, mailbox
+└─ simplefb0                1920x1080, 32bpp
+   └─ wsdisplay0            console (std, vt100 emulation)
+vscsi0 ─ scsibus1
+softraid0 ─ scsibus2

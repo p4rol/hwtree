@@ -1,0 +1,75 @@
+hwtree: tests/dmesg/mail.txt: 2 boots: hwtree shows the last one, OpenBSD 8.0
+hwtree: tests/dmesg/mail.txt: the quote marks ("> ") of a mail are removed
+name	parent	class	state	id	manual	description
+mainbus0	-	bus	attached	-	mainbus(4)	
+bios0	mainbus0	firmware	attached	-	bios(4)	SMBIOS 3.2, EXAMPLE EXL1.20 06/14/2024
+efi0	bios0	firmware	attached	-	efi(4)	UEFI 2.7
+acpi0	bios0	firmware	attached	-	acpi(4)	ACPI 6.3
+acpitimer0	acpi0	firmware	attached	-	acpitimer(4)	3579545 Hz, 24 bits
+acpimadt0	acpi0	firmware	attached	-	acpimadt(4)	PC-AT compat
+acpihpet0	acpi0	firmware	attached	-	acpihpet(4)	19200000 Hz
+acpiprt0	acpi0	firmware	attached	-	acpiprt(4)	bus 0 (PCI0)
+acpiprt1	acpi0	firmware	attached	-	acpiprt(4)	bus 2 (RP09)
+acpiprt2	acpi0	firmware	attached	-	acpiprt(4)	bus -1 (RP10)
+acpiec0	acpi0	firmware	attached	-	acpiec(4)	
+acpipci0	acpi0	bus	attached	-	acpipci(4)	
+acpicmos0	acpi0	firmware	attached	-	acpicmos(4)	
+acpibat0	acpi0	sensor	attached	-	acpibat(4)	BAT0 model "EXB14" serial (hidden) type LiP oem "EXAMPLE"
+acpiac0	acpi0	sensor	attached	-	acpiac(4)	AC unit online
+acpibtn0	acpi0	firmware	attached	-	acpibtn(4)	LID0
+acpibtn1	acpi0	firmware	attached	-	acpibtn(4)	PWRB
+"INTC1055"	acpi0	other	no driver	-	-	INTC1055
+"ACPI0010"	acpi0	other	no driver	-	-	ACPI0010
+tpm0	acpi0	firmware	attached	-	tpm(4)	TPM 2.0, INTC
+acpicpu0	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
+acpicpu1	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
+acpicpu2	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
+acpicpu3	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
+acpitz0	acpi0	sensor	attached	-	acpitz(4)	
+acpivideo0	acpi0	firmware	attached	-	acpivideo(4)	GFX0
+acpivout0	acpivideo0	firmware	attached	-	acpivout(4)	DD1F
+cpu0	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P
+cpu1	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P
+cpu2	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P
+cpu3	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P
+ioapic0	mainbus0	other	attached	-	ioapic(4)	apid 2 pa 0xfec00000, version 20, 120 pins
+pci0	mainbus0	bus	attached	-	pci(4)	
+pchb0	pci0	bus	attached	-	pchb(4)	Intel Core 12G Host
+inteldrm0	pci0	graphics	attached	-	drm(4)	Intel Iris Xe Graphics
+drm0	inteldrm0	graphics	attached	-	drm(4)	
+wsdisplay0	inteldrm0	graphics	attached	-	wsdisplay(4)	console (std, vt100 emulation), using wskbd0
+xhci0	pci0	usb	attached	-	xhci(4)	Intel 600 Series xHCI
+usb0	xhci0	usb	attached	-	usb(4)	USB revision 3.0
+uhub0	usb0	usb	attached	-	usb(4)	Intel xHCI root hub
+uvideo0	uhub0	other	attached	-	uvideo(4)	Chicony Integrated Camera, port 6
+video0	uvideo0	other	attached	-	video(4)	
+ugen0	uhub0	other	attached	-	ugen(4)	Intel AX201 Bluetooth, port 10
+iwx0	pci0	other	attached	-	iwx(4)	Intel Wi-Fi 6 AX201
+ppb0	pci0	bus	attached	-	ppb(4)	Intel 600 Series PCIE
+pci1	ppb0	bus	attached	-	pci(4)	
+nvme0	pci1	storage	attached	-	nvme(4)	Samsung SM981/PM981 NVMe
+scsibus1	nvme0	bus	attached	-	scsi(4)	
+sd0	scsibus1	storage	attached	-	sd(4)	SAMSUNG MZVLB512, 476.9G
+pcib0	pci0	bus	attached	-	pcib(4)	Intel 600 Series LPC
+isa0	pcib0	bus	attached	-	isa(4)	
+isadma0	isa0	bus	attached	-	isa(4)	
+pckbc0	isa0	input	attached	-	pckbc(4)	
+pckbd0	pckbc0	input	attached	-	pckbd(4)	
+wskbd0	pckbd0	input	attached	-	wskbd(4)	console keyboard
+pms0	pckbc0	input	attached	-	pms(4)	
+wsmouse0	pms0	input	attached	-	wsmouse(4)	
+pcppi0	isa0	other	attached	-	pcppi(4)	
+spkr0	pcppi0	other	attached	-	speaker(4)	
+azalia0	pci0	audio	attached	-	azalia(4)	Intel 600 Series HD Audio, Realtek ALC257
+audio0	azalia0	audio	attached	-	audio(4)	
+ichiic0	pci0	bus	attached	-	ichiic(4)	Intel 600 Series SMBus
+iic0	ichiic0	bus	attached	-	iic(4)	
+"Intel 600 Series SPI"	pci0	other	no driver	-	-	Intel 600 Series SPI
+vmm0	mainbus0	other	attached	-	vmm(4)	VMX/EPT
+mpath0	-	bus	attached	-	mpath(4)	
+scsibus0	mpath0	bus	attached	-	scsi(4)	
+vscsi0	-	storage	attached	-	vscsi(4)	
+scsibus2	vscsi0	bus	attached	-	scsi(4)	
+softraid0	-	storage	attached	-	softraid(4)	
+scsibus3	softraid0	bus	attached	-	scsi(4)	
+sd1	scsibus3	storage	attached	-	sd(4)	OPENBSD SR CRYPTO, 476.9G  root

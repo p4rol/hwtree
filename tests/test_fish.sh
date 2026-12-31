@@ -54,6 +54,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin" "$tmp/completions" "$tmp/none" "$tmp/work"
 ln -s "$top/hwtree" "$tmp/bin/hwtree"
 cp -R tests/cases/desktop "$tmp/work/snap"
+cp tests/dmesg/mail.txt "$tmp/work/mail.txt"
 cp "$file" "$tmp/completions/"
 
 # What fish completes for the command line $1, in $tmp/work, with only
@@ -88,7 +89,8 @@ expect_has() {
 }
 
 expect "hwtree -" "-S -V -b -d -f -i -l -p -v"
-expect "hwtree -f " "snap/"
+expect "hwtree -f " "mail.txt snap/"
+expect "hwtree -f mail.txt nv" "nvme0"
 expect "hwtree -S " "snap/"
 expect "hwtree -f snap ah" "ahci0"
 expect "hwtree -fsnap -l az" "azalia0"

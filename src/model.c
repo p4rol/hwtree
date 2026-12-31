@@ -656,6 +656,50 @@ classify(struct model *m, struct node *n)
 	return CL_OTHER;
 }
 
+static char	*cpu_summary(const struct node *);
+
+/*
+ * Without the hw values (a dmesg file), the boot messages give the
+ * machine, the CPU, the number of CPUs and the product.  The product line
+ * of bios0 holds the maker too, as hw.vendor and hw.product do together.
+ */
+static void
+hw_from_dmesg(struct model *m, const struct snap *s)
+{
+	struct node *n;
+	size_t i;
+
+	if (m->machine == NULL &&
+	    (m->machine = dmesg_machine(s->text[SRC_DMESG_BOOT])) == NULL)
+		m->machine = dmesg_machine(s->text[SRC_DMESG]);
+	if (m->hwmodel == NULL && (n = model_find(m, "cpu0")) != NULL)
+		m->hwmodel = cpu_summary(n);
+	if (m->ncpu == 0 && m->ncpufound == 0)
+		for (i = 0; i < m->nnodes; i++)
+			if (m->nodes[i]->name != NULL && m->nodes[i]->driver &&
+			    strcmp(m->nodes[i]->driver, "cpu") == 0)
+				m->ncpufound++;
+	if (m->vendor != NULL || m->product != NULL)
+		return;
+	if ((n = model_find(m, "bios0")) != NULL)
+		for (i = 0; i < n->more.n && m->product == NULL; i++)
+			if (!starts(n->more.v[i], "vendor ") &&
+			    strchr(n->more.v[i], ':') == NULL)
+				m->product = xstrdup(n->more.v[i]);
+	if (m->product == NULL && (n = model_find(m, "mainbus0")) != NULL &&
+	    n->detail != NULL)
+		m->product = xstrdup(n->detail);
+}
+
+/* Only the boot messages: a dmesg file, or a snapshot of one. */
+int
+model_bootonly(const struct model *m)
+{
+	return !m->have[SRC_HW] && !m->have[SRC_SENSORS] &&
+	    !m->have[SRC_NET] && !m->have[SRC_MOUNTS] && !m->have[SRC_PCI] &&
+	    !m->have[SRC_USB];
+}
+
 struct model *
 model_build(const struct snap *s)
 {
@@ -668,6 +712,7 @@ model_build(const struct snap *s)
 	dmesg_parse(m, s->text[SRC_DMESG_BOOT], s->text[SRC_DMESG]);
 	if (s->text[SRC_HW])
 		parse_hw(m, s->text[SRC_HW]);
+	hw_from_dmesg(m, s);
 	if (s->text[SRC_SENSORS])
 		parse_sensors(m, s->text[SRC_SENSORS]);
 	if (s->text[SRC_NET])
@@ -1308,6 +1353,8 @@ model_header(const struct model *m)
 		PART(s);
 		free(s);
 	}
+	if (model_bootonly(m))
+		PART("dmesg only");
 #undef PART
 	return buf_take(&b);
 }

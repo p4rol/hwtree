@@ -233,6 +233,17 @@ keys 3 / a z a Enter Enter
 check manual-ascii
 keys q
 
+# 11. A dmesg file: the screen says what hwtree did to it, and the details
+#     say what a dmesg cannot give. Then a dmesg on the standard input.
+start 100 30 en_US.UTF-8 -i -f ../dmesg/mail.txt
+check dmesg-file
+keys / n v m e 0 Enter
+check dmesg-file-nvme0
+keys q
+start 100 30 en_US.UTF-8 -i -f - \< ../dmesg/pi4.txt
+check dmesg-stdin
+keys q
+
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then
 	echo "test_screen: wrote $n golden screens"

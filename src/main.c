@@ -37,9 +37,9 @@ static void __dead
 usage(void)
 {
 	fprintf(stderr,
-	    "usage: hwtree [-d | -l] [-pv] [-f dir] [device ...]\n"
-	    "       hwtree -b | -i [-pv] [-f dir]\n"
-	    "       hwtree [-p] [-f dir] -S dir\n"
+	    "usage: hwtree [-d | -l] [-pv] [-f path] [device ...]\n"
+	    "       hwtree -b | -i [-pv] [-f path]\n"
+	    "       hwtree [-p] [-f path] -S dir\n"
 	    "       hwtree -V\n");
 	exit(2);
 }
@@ -130,9 +130,10 @@ main(int argc, char *argv[])
 
 	if (sdir != NULL && snap_mkdir(sdir) == -1)
 		return 1;
-	if (fdir != NULL)
-		xunveil(fdir, "r");
-	else {
+	if (fdir != NULL) {
+		if (strcmp(fdir, "-") != 0)
+			xunveil(fdir, "r");
+	} else {
 		xunveil("/var/run/dmesg.boot", "r");
 		xunveil("/dev", "r");
 	}

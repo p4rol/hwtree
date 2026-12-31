@@ -276,6 +276,29 @@ hide_mount(const char *line)
 	return hide_line(line, H_MAC | H_IP | H_DUID);
 }
 
+/*
+ * The path of the build line of a GENERIC kernel, which is the same on
+ * every machine and gives the machine: ":/usr/src/sys/arch/amd64/compile/
+ * GENERIC.MP".  Another path or kernel can name a person or a machine.
+ */
+static int
+generic_path(const char *p)
+{
+	const char *k;
+	size_t n;
+
+	if (p == NULL || !starts(p, ":/usr/src/sys/arch/"))
+		return 0;
+	p += strlen(":/usr/src/sys/arch/");
+	for (n = 0; islower((unsigned char)p[n]) || isdigit((unsigned char)p[n]);
+	    n++)
+		;
+	if (n == 0 || !starts(p + n, "/compile/"))
+		return 0;
+	k = p + n + strlen("/compile/");
+	return strcmp(k, "GENERIC") == 0 || strcmp(k, "GENERIC.MP") == 0;
+}
+
 char *
 hide_text(enum src src, const char *text)
 {
@@ -295,7 +318,10 @@ hide_text(enum src src, const char *text)
 			if (after_header && (line[0] == ' ' || line[0] == '\t') &&
 			    strchr(line, '@') != NULL) {
 				size_t n = strspn(line, " \t");
-				s = xasprintf("%.*s%s", (int)n, line, HIDDEN);
+				const char *path = strchr(line + n, ':');
+
+				s = xasprintf("%.*s%s%s", (int)n, line, HIDDEN,
+				    generic_path(path) ? path : "");
 			} else
 				s = hide_line(line, H_MAC | H_IP | H_DUID |
 				    H_SERIAL);

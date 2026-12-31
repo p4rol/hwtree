@@ -94,7 +94,7 @@ end
 complete -c hwtree -f
 complete -c hwtree -n __hwtree_options_ok -s b -d 'print the blocks'
 complete -c hwtree -n __hwtree_options_ok -s d -d 'print the drivers and what each is'
-complete -c hwtree -n __hwtree_options_ok -s f -x -a '(__fish_complete_directories)' -d 'read a snapshot'
+complete -c hwtree -n __hwtree_options_ok -s f -r -F -d 'read a snapshot or a dmesg file'
 complete -c hwtree -n __hwtree_options_ok -s i -d 'open the screen'
 complete -c hwtree -n __hwtree_options_ok -s l -d 'print a list of the devices'
 complete -c hwtree -n __hwtree_options_ok -s p -d 'show the private values'

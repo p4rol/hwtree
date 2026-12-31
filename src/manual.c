@@ -287,7 +287,9 @@ drivers_text(const struct snap *s)
 	char *machine;
 	size_t i, k;
 
-	if ((machine = machine_of(s->text[SRC_HW])) == NULL)
+	if ((machine = machine_of(s->text[SRC_HW])) == NULL &&
+	    (machine = dmesg_machine(s->text[SRC_DMESG_BOOT])) == NULL &&
+	    (machine = dmesg_machine(s->text[SRC_DMESG])) == NULL)
 		machine = xstrdup("");
 	index_build(machine);
 	free(machine);

@@ -34,6 +34,31 @@ run() {
 	    "$prog" "$@" >"$tmp/$name" 2>&1 || echo "exit $?" >>"$tmp/$name"
 }
 
+# finish CASE: writes the outputs in $tmp as tests/golden/CASE, or
+# compares them with it.
+finish() {
+	gold=tests/golden/$1
+	if [ "$write" = 1 ]; then
+		mkdir -p "$gold"
+		for f in "$tmp"/*; do
+			cp "$f" "$gold/$(basename "$f")"
+		done
+		return
+	fi
+	for f in "$tmp"/*; do
+		name=$(basename "$f")
+		n=$((n + 1))
+		if [ ! -f "$gold/$name" ]; then
+			echo "golden: $1/$name: no golden file (run make golden)" >&2
+			fail=1
+		elif ! cmp -s "$f" "$gold/$name"; then
+			echo "golden: $1/$name differs:" >&2
+			diff -u "$gold/$name" "$f" | head -40 >&2 || true
+			fail=1
+		fi
+	done
+}
+
 for dir in tests/cases/*/; do
 	case=$(basename "$dir")
 	gold=tests/golden/$case
@@ -55,28 +80,30 @@ for dir in tests/cases/*/; do
 		run select-list 80 "$utf8" -l -f "$dir" $(cat "$gold/args")
 		run select-drivers 100 "$utf8" -d -f "$dir" $(cat "$gold/args")
 	fi
-	if [ "$write" = 1 ]; then
-		mkdir -p "$gold"
-		for f in "$tmp"/*; do
-			cp "$f" "$gold/$(basename "$f")"
-		done
-		continue
-	fi
-	for f in "$tmp"/*; do
-		name=$(basename "$f")
-		n=$((n + 1))
-		if [ ! -f "$gold/$name" ]; then
-			echo "golden: $case/$name: no golden file (run make golden)" >&2
-			fail=1
-		elif ! cmp -s "$f" "$gold/$name"; then
-			echo "golden: $case/$name differs:" >&2
-			diff -u "$gold/$name" "$f" | head -40 >&2 || true
-			fail=1
-		fi
-	done
+	finish "$case"
+done
+
+# The dmesg files in tests/dmesg: each view, the standard input, and a
+# snapshot saved from the file and read back.
+for file in tests/dmesg/*.txt; do
+	case=dmesg-$(basename "$file" .txt)
+	rm -rf "$tmp"/*
+	run tree 80 "$utf8" -f "$file"
+	run tree-ascii 80 C -f "$file"
+	run tree-v 100 "$utf8" -v -f "$file"
+	run blocks-80 80 "$utf8" -b -f "$file"
+	run list 80 "$utf8" -l -f "$file"
+	run drivers 100 "$utf8" -d -f "$file"
+	env -i PATH=/usr/bin:/bin COLUMNS=80 LC_CTYPE="$utf8" TZ=UTC \
+	    "$prog" -f - <"$file" >"$tmp/stdin" 2>&1 || echo "exit $?" >>"$tmp/stdin"
+	"$prog" -f "$file" -S "$tmp/snap" 2>/dev/null
+	run snapshot 80 "$utf8" -f "$tmp/snap"
+	ls "$tmp/snap" >"$tmp/snapshot-files"
+	rm -rf "$tmp/snap"
+	finish "$case"
 done
 
 [ "$write" = 1 ] && { echo "golden files written"; exit 0; }
 [ "$fail" = 0 ] || exit 1
 echo "golden checks passed: $n outputs of $(ls -d tests/cases/*/ | wc -l |
-    tr -d ' ') cases"
+    tr -d ' ') cases and $(ls tests/dmesg/*.txt | wc -l | tr -d ' ') dmesg files"

@@ -22,15 +22,15 @@
 .Nm hwtree
 .Op Fl d | l
 .Op Fl pv
-.Op Fl f Ar dir
+.Op Fl f Ar path
 .Op Ar device ...
 .Nm hwtree
 .Fl b | i
 .Op Fl pv
-.Op Fl f Ar dir
+.Op Fl f Ar path
 .Nm hwtree
 .Op Fl p
-.Op Fl f Ar dir
+.Op Fl f Ar path
 .Fl S Ar dir
 .Nm hwtree
 .Fl V
@@ -73,10 +73,12 @@ manual that says what it is.
 If the driver has no manual of its own, an arrow gives the manual that
 describes it.
 A device that detached is not in the list.
-.It Fl f Ar dir
-Read the snapshot in
-.Ar dir ,
-not the machine.
+.It Fl f Ar path
+Read a snapshot or a dmesg file, not the machine.
+.Ar path
+is the folder of a snapshot, a file of boot messages, or
+.Sq -
+for the standard input.
 .It Fl i
 Open the screen, which is described below.
 .It Fl l
@@ -181,6 +183,22 @@ it holds them, and a file named
 marks it.
 .Nm
 gives a warning when it reads such a snapshot.
+.Ss Dmesg files
+A dmesg file holds the boot messages of a machine, as
+.Xr dmesg 8
+prints them.
+With
+.Fl f ,
+.Nm
+shows that machine.
+If the file holds more than one boot,
+.Nm
+shows the last one.
+It removes the quote marks of a mail, the indent of a web page and the
+carriage returns.
+A dmesg file has no sensors, interfaces, mounts, or PCI and USB IDs, so
+the header says
+.Dq dmesg only .
 .Ss The screen
 With
 .Fl i ,
@@ -209,9 +227,6 @@ devices and the DESCRIPTION section of its manual.
 The
 .Ic m
 key opens the manual of the driver of the selected device.
-The manual has the bold and underlined words that
-.Xr man 1
-gives.
 The left side lists its sections, its devices and the manuals that its
 SEE ALSO section names.
 .Ic Tab
@@ -219,13 +234,6 @@ selects the next heading or link.
 A link is the name of a manual in the text, such as audio(4).
 .Ic Enter
 goes to the heading, or opens the manual of the link.
-.Ic /
-finds a word in the manual.
-.Ic M
-shows the manual in
-.Xr man 1
-and its pager.
-When the pager stops, the screen comes back.
 .Pp
 On the machine, the screen reads the message buffer, the sensors, the
 network interfaces and the mounted filesystems again every 2 seconds.
@@ -341,6 +349,11 @@ Save a snapshot to show to other people, then show it as blocks:
 Find what each driver of the storage devices is:
 .Pp
 .Dl $ hwtree -d ahci0 sd0 sd1
+.Pp
+Show the blocks of another machine from its boot messages:
+.Bd -literal -offset indent
+$ ssh server dmesg | hwtree -b -f -
+.Ed
 .Pp
 Find the PCI IDs of the network interfaces:
 .Bd -literal -offset indent

@@ -266,6 +266,7 @@ snap_free(struct snap *s)
 		return;
 	for (i = 0; i < NSRC; i++)
 		free(s->text[i]);
+	free(s->note);
 	free(s);
 }
 

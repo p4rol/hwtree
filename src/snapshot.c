@@ -30,22 +30,14 @@
 
 #define SNAP_MAX	(16 * 1024 * 1024)	/* per file */
 
+/* All of fd, at most SNAP_MAX bytes; path names it in the messages. */
 static char *
-load(const char *dir, const char *name, int *error)
+read_fd(int fd, const char *path, int *error)
 {
 	struct buf b = { 0 };
-	char path[1024], chunk[8192];
+	char chunk[8192];
 	ssize_t n;
-	int fd;
 
-	snprintf(path, sizeof(path), "%s/%s", dir, name);
-	if ((fd = open(path, O_RDONLY)) == -1) {
-		if (errno != ENOENT) {
-			warn("%s", path);
-			*error = 1;
-		}
-		return NULL;
-	}
 	while ((n = read(fd, chunk, sizeof(chunk))) > 0) {
 		if (b.len + n > SNAP_MAX) {
 			warnx("%s: larger than %d bytes", path, SNAP_MAX);
@@ -58,12 +50,83 @@ load(const char *dir, const char *name, int *error)
 		warn("%s", path);
 		*error = 1;
 	}
-	close(fd);
 	if (*error) {
 		free(b.s);
 		return NULL;
 	}
 	return buf_take(&b);
+}
+
+static char *
+load(const char *dir, const char *name, int *error)
+{
+	char path[1024], *t;
+	int fd;
+
+	snprintf(path, sizeof(path), "%s/%s", dir, name);
+	if ((fd = open(path, O_RDONLY)) == -1) {
+		if (errno != ENOENT) {
+			warn("%s", path);
+			*error = 1;
+		}
+		return NULL;
+	}
+	t = read_fd(fd, path, error);
+	close(fd);
+	return t;
+}
+
+/*
+ * A dmesg file, or "-" for the standard input: the text goes in as the
+ * message buffer, which can hold more than one boot.  What hwtree did to
+ * the text goes to the standard error, and into s->note for the screen.
+ */
+static int
+load_dmesg(struct snap *s, const char *path)
+{
+	const char *name = strcmp(path, "-") == 0 ? "the standard input" : path;
+	struct buf note = { 0 };
+	char *raw, *last;
+	int fd = STDIN_FILENO, error = 0, boots, quoted;
+
+	if (strcmp(path, "-") != 0 && (fd = open(path, O_RDONLY)) == -1) {
+		warn("%s", path);
+		return -1;
+	}
+	raw = read_fd(fd, name, &error);
+	if (fd != STDIN_FILENO)
+		close(fd);
+	if (error)
+		return -1;
+	s->text[SRC_DMESG] = dmesg_clean(raw, &boots, &quoted, &last);
+	free(raw);
+	if (strspn(s->text[SRC_DMESG], " \t\n") == strlen(s->text[SRC_DMESG])) {
+		warnx("%s: no boot messages in it", name);
+		free(last);
+		return -1;
+	}
+	if (boots > 1) {
+		warnx("%s: %d boots: hwtree shows the last one, OpenBSD %s",
+		    name, boots, last);
+		buf_printf(&note, "%d boots: this is the last, OpenBSD %s", boots,
+		    last);
+	}
+	if (quoted) {
+		warnx("%s: the quote marks (\"> \") of a mail are removed", name);
+		buf_printf(&note, "%sthe quote marks are removed",
+		    note.len ? "; " : "");
+	}
+	if (boots == 0) {
+		warnx("%s: no line \"OpenBSD ...\": the start of the boot is "
+		    "missing", name);
+		buf_printf(&note, "%sthe start of the boot is missing",
+		    note.len ? "; " : "");
+	}
+	if (note.len)
+		s->note = xasprintf("%s: %s", name, note.s);
+	free(note.s);
+	free(last);
+	return 0;
 }
 
 /* Returns 0, or -1 after a message. */
@@ -74,8 +137,16 @@ snap_load(struct snap *s, const char *dir)
 	char path[1024];
 	int i, error = 0, any = 0;
 
-	if (stat(dir, &st) == -1 || !S_ISDIR(st.st_mode)) {
-		warnx("%s: not a snapshot directory", dir);
+	if (strcmp(dir, "-") == 0)
+		return load_dmesg(s, dir);
+	if (stat(dir, &st) == -1) {
+		warn("%s", dir);
+		return -1;
+	}
+	if (S_ISREG(st.st_mode))
+		return load_dmesg(s, dir);
+	if (!S_ISDIR(st.st_mode)) {
+		warnx("%s: not a snapshot folder or a dmesg file", dir);
 		return -1;
 	}
 	for (i = 0; i < NSRC; i++) {

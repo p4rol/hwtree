@@ -53,6 +53,90 @@ is_header(const char *line)
 	return starts(line, "OpenBSD ") && isdigit((unsigned char)line[8]);
 }
 
+/*
+ * A dmesg as people save or send it, made ready for the parser: with no
+ * carriage returns, and with no quote marks ("> ") or indent of a mail or
+ * a web page.  The prefix is the one of the first line "OpenBSD 8.0 ...",
+ * if it is only quote marks and blanks.  boots: the number of those lines;
+ * quoted: the prefix had quote marks; last: the release of the last boot,
+ * as "8.0", or NULL.
+ */
+char *
+dmesg_clean(const char *raw, int *boots, int *quoted, char **last)
+{
+	struct lines l = { 0 };
+	struct buf b = { 0 };
+	const char *prefix = NULL;
+	size_t i, plen = 0;
+
+	*boots = *quoted = 0;
+	*last = NULL;
+	lines_split(&l, raw);
+	for (i = 0; i < l.n && prefix == NULL; i++) {
+		size_t n = strspn(l.v[i], "> \t");
+
+		if (is_header(l.v[i] + n)) {
+			prefix = l.v[i];
+			plen = n;
+		}
+	}
+	for (i = 0; i < plen; i++)
+		if (prefix[i] == '>')
+			*quoted = 1;
+	buf_add(&b, "");
+	for (i = 0; i < l.n; i++) {
+		const char *s = l.v[i];
+
+		if (plen > 0 && strncmp(s, prefix, plen) == 0)
+			s += plen;
+		else if (plen > 0 && strspn(s, "> \t") == strlen(s))
+			s = "";		/* an empty line of the quote: ">" */
+		if (is_header(s)) {
+			const char *r = s + strlen("OpenBSD ");
+
+			(*boots)++;
+			free(*last);
+			*last = xstrndup(r, strcspn(r, " "));
+		}
+		buf_printf(&b, "%s\n", s);
+	}
+	lines_free(&l);
+	return buf_take(&b);
+}
+
+/*
+ * The machine of the last boot in text, from the build line of its kernel
+ * ("/usr/src/sys/arch/amd64/compile/GENERIC.MP"): amd64.  NULL if the
+ * line is not there.
+ */
+char *
+dmesg_machine(const char *text)
+{
+	struct lines l = { 0 };
+	char *arch = NULL;
+	size_t i, n;
+
+	lines_split(&l, text);
+	for (i = 0; i + 1 < l.n; i++) {
+		const char *p;
+
+		if (!is_header(l.v[i]))
+			continue;
+		free(arch);
+		arch = NULL;
+		if ((p = strstr(l.v[i + 1], "/sys/arch/")) == NULL)
+			continue;
+		p += strlen("/sys/arch/");
+		for (n = 0; islower((unsigned char)p[n]) ||
+		    isdigit((unsigned char)p[n]); n++)
+			;
+		if (n > 0 && n <= 16 && p[n] == '/')
+			arch = xstrndup(p, n);
+	}
+	lines_free(&l);
+	return arch;
+}
+
 static ssize_t
 last_header(const struct lines *l)
 {
@@ -365,8 +449,9 @@ parse_line(struct model *m, const char *line, int late, int *after_header)
 		parse_root(m, line);
 		return;
 	}
-	if (starts(line, "real mem = "))
-		m->realmem = strtoll(line + strlen("real mem = "), NULL, 10);
+	/* arm64 prints "real mem  = ", with two blanks. */
+	if (starts(line, "real mem ") && line[strspn(line + 8, " ") + 8] == '=')
+		m->realmem = strtoll(line + strspn(line + 8, " ") + 9, NULL, 10);
 	lines_add(&m->others, xstrdup(line));
 }
 

@@ -1,5 +1,19 @@
 # Changes
 
+## 1.5.0 (2026-12-31)
+
+- `-f` reads a dmesg file, or the standard input with `-f -`, as well as a
+  snapshot folder: `ssh server dmesg | hwtree -b -f -`. hwtree shows the
+  last boot of the file. It removes the quote marks of a mail, the indent
+  of a web page and the carriage returns, and says what it did.
+- Without the hw values, the boot messages give the machine, the CPU, the
+  number of CPUs and the product. The header ends with "dmesg only", and
+  the details say "PCI IDs, class and link: not in the boot messages".
+- The build line of a GENERIC kernel keeps its path when it is hidden, so
+  a snapshot keeps the machine: "(hidden):/usr/src/sys/arch/amd64/...".
+- The memory of arm64 machines comes from "real mem  = ", with two blanks,
+  when there are no hw values.
+
 ## 1.4.0 (2026-12-31)
 
 - Manuals on the screen have the bold and underlined words of man(1), and
