@@ -222,19 +222,19 @@ and the arrow keys move between their devices.
 .Pp
 The Drivers tab lists the drivers of
 .Fl d .
-The right side shows the DESCRIPTION section of the manual of the selected
-driver.
+The right side shows the devices of the selected driver and its whole
+manual.
+.Ic Tab
+goes into the manual, and
+.Ic Esc
+goes back to the list.
 .Pp
 The
 .Ic m
 key opens the manual of the driver of the selected device.
 The left side lists its sections, its devices and the manuals that its
 SEE ALSO section names.
-.Ic Tab
-selects the next heading or link.
 A link is the name of a manual in the text, such as audio(4).
-.Ic Enter
-goes to the heading, or opens the manual of the link.
 .Pp
 On the machine, the screen reads the message buffer, the sensors, the
 interrupt counts, the network interfaces and the mounted filesystems again
@@ -251,6 +251,7 @@ Move up or down one row.
 In a manual, scroll one line.
 .It PgUp , PgDn , Home , End
 Move one page, or to the first or last row.
+In the Drivers tab, PgUp and PgDn scroll the manual.
 .It Right , l
 Open the row.
 On an open row, move to its first child.
@@ -259,7 +260,7 @@ Close the row.
 On a closed row, move to its parent.
 .It Enter , Space
 Open or close the row.
-On a driver, open its manual.
+On a driver, go into its manual.
 In the Blocks tab, show the selected device in the tree.
 .It + , -
 Open all rows, or close all rows.

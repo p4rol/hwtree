@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks  [3 Drivers]
+┌ Drivers 55 ──────────────────────┐┏ hwtree(1) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+│acpi0           acpi              │┃ NAME                                                         ┃
+│acpibtn0–1      acpibtn           │┃      hwtree – show the hardware as a tree, as blocks or on a ┃
+│acpicmos0       acpicmos          │┃      screen                                                  ┃
+│acpicpu0–3      acpicpu           │┃                                                              ┃
+│acpiec0         acpiec            │┃ SYNOPSIS                                                     ┃
+│acpihpet0       acpihpet          │┃      hwtree [-d | -I | -l] [-pv] [-f path] [device ...]      ┃
+│acpimadt0       acpimadt          │┃      hwtree -b | -i [-pv] [-f path]                          ┃
+│acpimcfg0       acpimcfg          │┃      hwtree [-p] [-f path] -S dir                            ┃
+│acpipci0        acpipci           │┃      hwtree -V                                               ┃
+│acpiprt0–23     acpiprt           │┃                                                              ┃
+│acpipwrres0–27  acpipwrres        │┃ DESCRIPTION                                                  ┃
+│acpitimer0      acpitimer         │┃      hwtree shows the devices of the machine as the kernel   ┃
+│acpitz0–1       acpitz            │┃      attached them.  Each device is shown under its parent,  ┃
+│acpivideo0      acpivideo         │┃      the device that it is attached at.  hwtree gives the    ┃
+│acpivout0       acpivout          │┃      facts that other sources add: disk sizes, mount points, ┃
+│ahci0           ahci              │┃      network media, temperatures and frequencies.  It only   ┃
+│audio0          audio             │┃      reads, and it opens no network connection.              ┃
+│azalia0         azalia            │┃                                                              ┃
+│bios0           bios              │┃      With no option, hwtree prints the tree.  Devices of one ┃
+│cpu0–3          cpu               │┃      driver with the next numbers and no children share a    ┃
+│drm0            drm               │┃      row, as in ‘cpu0–3’.  A device with one child and no    ┃
+│em0             em                │┃      facts of its own shares a row with the child, as in     ┃
+│ichiic0         ichiic            │┃      ‘ppb0 — pci1’.  Devices that have no driver show as one ┃
+│igc0            igc               │┃      row under their parent, with a warning sign.  The       ┃
+│iic0            iic               │┃ PgDn: 286 more lines                                         ┃
+└──────────────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+ j k scroll  Tab next  Enter go  / find  m reader  Esc list  ? help  q quit

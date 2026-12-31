@@ -1,30 +1,30 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
   1 Tree   2 Blocks  [3 Drivers]
-┌ Drivers 55 ──────────────────────┐┌ azalia(4) ───────────────────────────────────────────────────┐
-│acpi0           acpi              ││ generic High Definition Audio device                         │
-│acpibtn0–1      acpibtn           ││                                                              │
-│acpicmos0       acpicmos          ││ azalia0  Intel 100 Series HD Audio, Realtek ALC662           │
-│acpicpu0–3      acpicpu           ││          Attached to pci0: device 31, function 3             │
-│acpiec0         acpiec            ││          → audio0                                            │
+┌ Drivers 55 ──────────────────────┐┌ azalia(4) · 1 device ────────────────────────────────────────┐
+│acpi0           acpi              ││ azalia0  Intel 100 Series HD Audio, Realtek ALC662           │
+│acpibtn0–1      acpibtn           ││          Attached to pci0: device 31, function 3             │
+│acpicmos0       acpicmos          ││ ──────────────────────────────────────────────────────────── │
+│acpicpu0–3      acpicpu           ││ NAME                                                         │
+│acpiec0         acpiec            ││      azalia – generic High Definition Audio device           │
 │acpihpet0       acpihpet          ││                                                              │
-│acpimadt0       acpimadt          ││ DESCRIPTION                                                  │
-│acpimcfg0       acpimcfg          ││      The azalia driver supports High Definition Audio        │
-│acpipci0        acpipci           ││      controllers and the codecs on them.  Programs play and  │
-│acpiprt0–23     acpiprt           ││      record sound through the audio(4) layer.                │
-│acpipwrres0–27  acpipwrres        ││                                                              │
-│acpitimer0      acpitimer         ││      This page is a test page of hwtree(1): the real page    │
-│acpitz0–1       acpitz            ││      comes with the system.                                  │
-│acpivideo0      acpivideo         ││                                                              │
-│acpivout0       acpivout          ││ Sections: SEE ALSO                                           │
-│ahci0           ahci              ││                                                              │
-│audio0          audio             ││                                                              │
+│acpimadt0       acpimadt          ││ SYNOPSIS                                                     │
+│acpimcfg0       acpimcfg          ││      azalia* at pci?                                         │
+│acpipci0        acpipci           ││      audio* at azalia?                                       │
+│acpiprt0–23     acpiprt           ││                                                              │
+│acpipwrres0–27  acpipwrres        ││ DESCRIPTION                                                  │
+│acpitimer0      acpitimer         ││      The azalia driver supports High Definition Audio        │
+│acpitz0–1       acpitz            ││      controllers and the codecs on them.  Programs play and  │
+│acpivideo0      acpivideo         ││      record sound through the audio(4) layer.                │
+│acpivout0       acpivout          ││                                                              │
+│ahci0           ahci              ││      This page is a test page of hwtree(1): the real page    │
+│audio0          audio             ││      comes with the system.                                  │
 │azalia0         azalia            ││                                                              │
-│bios0           bios              ││                                                              │
-│cpu0–3          cpu               ││                                                              │
+│bios0           bios              ││ SEE ALSO                                                     │
+│cpu0–3          cpu               ││      audio(4), intro(4), mixerctl(8)                         │
 │drm0            drm               ││                                                              │
 │em0             em                ││                                                              │
 │ichiic0         ichiic            ││                                                              │
-│igc0            igc               ││ Enter reads the manual                                       │
-│iic0            iic               ││ t shows azalia0 in the tree                                  │
+│igc0            igc               ││                                                              │
+│iic0            iic               ││                                                              │
 └──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
- j k move  Enter manual  t tree  / find  1 2 3 tabs  ? help  q quit
+ j k move  Tab manual  PgDn scroll  t tree  / find  1 2 3 tabs  ? help  q quit

@@ -95,7 +95,7 @@ keys b
 shot blocks
 keys 3 / a z a Enter
 shot drivers
-keys Enter
+keys m
 shot manual
 keys q
 

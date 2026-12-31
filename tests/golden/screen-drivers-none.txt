@@ -27,4 +27,4 @@
 │xhci0           xhci              ││                                                              │
 │10 devices      ⚠ no driver       ││ t shows them in the tree                                     │
 └──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
- j k move  Enter manual  t tree  / find  1 2 3 tabs  ? help  q quit
+ j k move  Tab manual  PgDn scroll  t tree  / find  1 2 3 tabs  ? help  q quit

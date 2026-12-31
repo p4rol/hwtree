@@ -4,13 +4,13 @@
 │▾│ PgUp, PgDn, Home, End: move a page, to the top, to the end               │ │
 │ │ Right, l: open the row; on an open row, go to its first child            │ │
 │ │ Left, h: close the row; on a closed row, go to its parent                │ │
-│ │ Enter, Space: open or close the row                                      │ │
-│ │ +, -: open all rows, close all rows                                      │ │
+│ │ Enter, Space, +, -: open or close the row; open all, close all           │ │
 │ │ b: show the blocks, or the tree again                                    │ │
 │ │ d: show what the kernel said about the device, or its details again      │ │
 │ │ e: explain the boot messages of the device; PgUp, PgDn scroll them       │ │
 │ │ m: read the manual of the driver                                         │ │
 │ │ t: show the device in the tree (drivers and blocks)                      │ │
+│ │ Tab: in the drivers, go to the manual, and back to the list              │ │
 │ │ Tab, Enter: select the next heading or link of a manual, go to it        │ │
 │ │ Esc: go back to the manual or the tab before                             │ │
 │ │ M: read the manual with man(1) and its pager; quit it to come back       │ │

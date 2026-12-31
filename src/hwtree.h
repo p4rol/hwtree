@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.9.0"
+#define HWTREE_VERSION	"1.10.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -92,6 +92,7 @@ struct glyphs {
 	const char *sel;
 	const char *sbranch, *slast, *sbar, *sleaf;	/* screen tree */
 	const char *spark[8];			/* a graph, low to high */
+	const char *hh, *hv, *htl, *htr, *hbl, *hbr;	/* the box in focus */
 };
 extern const struct glyphs *G;
 void	 glyphs_init(int);

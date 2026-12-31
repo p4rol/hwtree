@@ -57,13 +57,13 @@ static const char *const help_text[] = {
 	"PgUp, PgDn, Home, End: move a page, to the top, to the end",
 	"Right, l: open the row; on an open row, go to its first child",
 	"Left, h: close the row; on a closed row, go to its parent",
-	"Enter, Space: open or close the row",
-	"+, -: open all rows, close all rows",
+	"Enter, Space, +, -: open or close the row; open all, close all",
 	"b: show the blocks, or the tree again",
 	"d: show what the kernel said about the device, or its details again",
 	"e: explain the boot messages of the device; PgUp, PgDn scroll them",
 	"m: read the manual of the driver",
 	"t: show the device in the tree (drivers and blocks)",
+	"Tab: in the drivers, go to the manual, and back to the list",
 	"Tab, Enter: select the next heading or link of a manual, go to it",
 	"Esc: go back to the manual or the tab before",
 	"M: read the manual with man(1) and its pager; quit it to come back",
@@ -121,6 +121,12 @@ struct ui {
 	size_t		 ndrv, dsel, dlist;
 	struct lines	 nd;
 	struct node	**ndn;
+	int		 dfocus;	/* the keys go to the manual on the right */
+	struct mpage	 dstack[MSTACK];	/* the driver's page, then links */
+	int		 ddepth;
+	char		*dname;		/* the driver of dstack[0] */
+	size_t		 drows;		/* the rows of its text, at the last draw */
+	int		 dmw;		/* the width of its text */
 	/* The blocks tab: the selected tile and the device of its line */
 	size_t		 bt, bl;
 	char		*bname;
@@ -760,32 +766,40 @@ put_at(int y, int x, const char *s, size_t width, int attr)
 	free(c);
 }
 
+/* A box with a title; the box in focus has heavy lines. */
 static void
-box_at(int y, int x, int h, int w, const char *title)
+box_draw(int y, int x, int h, int w, const char *title, int focus)
 {
+	const char *hz = focus ? G->hh : G->h, *vt = focus ? G->hv : G->v;
 	struct buf b = { 0 };
 	int i;
 	char *t;
 
 	t = u8cut(title, w > 6 ? w - 6 : 0, G->more);
-	buf_printf(&b, "%s %s ", G->tl, t);
+	buf_printf(&b, "%s %s ", focus ? G->htl : G->tl, t);
 	for (i = u8width(t) + 4; i < w; i++)
-		buf_add(&b, G->h);
-	buf_add(&b, G->tr);
+		buf_add(&b, hz);
+	buf_add(&b, focus ? G->htr : G->tr);
 	mvaddstr(y, x, b.s);
 	free(b.s);
 	free(t);
 	for (i = 1; i < h - 1; i++) {
-		mvaddstr(y + i, x, G->v);
-		mvaddstr(y + i, x + w - 1, G->v);
+		mvaddstr(y + i, x, vt);
+		mvaddstr(y + i, x + w - 1, vt);
 	}
 	memset(&b, 0, sizeof(b));
-	buf_add(&b, G->bl);
+	buf_add(&b, focus ? G->hbl : G->bl);
 	for (i = 2; i < w; i++)
-		buf_add(&b, G->h);
-	buf_add(&b, G->br);
+		buf_add(&b, hz);
+	buf_add(&b, focus ? G->hbr : G->br);
 	mvaddstr(y + h - 1, x, b.s);
 	free(b.s);
+}
+
+static void
+box_at(int y, int x, int h, int w, const char *title)
+{
+	box_draw(y, x, h, w, title, 0);
 }
 
 /*
@@ -1614,86 +1628,205 @@ draw_tabs(struct ui *u, int y)
 	}
 }
 
-/* The right side of the drivers tab, for a driver. */
+/* The width of the two sides of the drivers tab. */
+static void
+drivers_widths(int *lw, int *rw)
+{
+	*lw = COLS * 36 / 100;
+	if (*lw < 28)
+		*lw = 28;
+	*rw = COLS - *lw;
+}
+
+/*
+ * The manual on the right of the drivers tab: the page of the selected
+ * driver, then the pages that its links opened.
+ */
+static void
+dpage_clear(struct ui *u)
+{
+	while (u->ddepth > 0) {
+		u->ddepth--;
+		free(u->dstack[u->ddepth].page);
+		free(u->dstack[u->ddepth].sec);
+	}
+}
+
+static void
+dpage_push(struct ui *u, const char *page, const char *sec)
+{
+	struct mpage *p;
+
+	if (u->ddepth == MSTACK) {
+		/* The driver's page stays; the oldest link goes. */
+		free(u->dstack[1].page);
+		free(u->dstack[1].sec);
+		memmove(&u->dstack[1], &u->dstack[2],
+		    (MSTACK - 2) * sizeof(u->dstack[0]));
+		u->ddepth--;
+	}
+	p = &u->dstack[u->ddepth++];
+	memset(p, 0, sizeof(*p));
+	p->page = xstrdup(page);
+	p->sec = xstrdup(sec);
+}
+
+/* The pages follow the selected driver: another driver starts again. */
+static void
+dpage_sync(struct ui *u)
+{
+	const char *d = u->dsel < u->ndrv ? u->drv[u->dsel].driver : NULL;
+	int lw, rw;
+
+	drivers_widths(&lw, &rw);
+	u->dmw = rw - 4;
+	if (d != NULL && u->dname != NULL && strcmp(d, u->dname) == 0 &&
+	    u->ddepth > 0)
+		return;
+	if (d == NULL && u->dname == NULL)
+		return;
+	dpage_clear(u);
+	free(u->dname);
+	u->dname = d != NULL ? xstrdup(d) : NULL;
+	if (d != NULL)
+		dpage_push(u, driver_page(u, d), "4");
+	else
+		u->dfocus = 0;
+}
+
+static struct mcache *
+dpage_text(struct ui *u)
+{
+	struct mpage *p = &u->dstack[u->ddepth - 1];
+
+	return manual(u, u->dmw, p->sec, p->page);
+}
+
+/*
+ * The head of the right side, over the manual: the devices of the driver.
+ * Returns the title.
+ */
 static char *
-driver_details(struct ui *u, struct drvrow *r, int width, struct lines *det)
+driver_head(struct ui *u, struct drvrow *r, struct lines *head)
 {
 	const struct mdrv *d = model_manual(u->m, r->driver);
-	struct mcache *c;
-	struct lines desc = { 0 }, sec = { 0 };
-	struct buf b = { 0 };
-	size_t *at, k, nk;
+	size_t k, nw = 8;
 
-	if (d != NULL) {
-		lines_add(det, xstrdup(d->desc));
-		if (strcmp(d->page, r->driver) != 0)
-			lines_add(det, xasprintf("%s is described in %s(4)", r->driver,
-			    d->page));
-	} else
-		lines_add(det, xstrdup("(no manual page)"));
-	lines_add(det, xstrdup(""));
-	for (k = 0; k < r->n && k < 8; k++) {
-		struct node *n = r->nodes[k], *ch;
-		char *s = node_summary(u->m, n);
+	if (d == NULL)
+		lines_add(head, xstrdup("(no manual page)"));
+	else if (strcmp(d->page, r->driver) != 0)
+		lines_add(head, xasprintf("%s is described in %s(4)", r->driver,
+		    d->page));
+	for (k = 0; k < r->n && k < 3; k++)
+		if (u8width(r->nodes[k]->name) + 1 > nw)
+			nw = u8width(r->nodes[k]->name) + 1;
+	for (k = 0; k < r->n && k < 3; k++) {
+		struct node *n = r->nodes[k];
+		char *s = node_summary(u->m, n), *pl = node_place(n);
 
-		lines_add(det, xasprintf("%-8s %s", n->name, s ? s : ""));
+		if (s == NULL || *s == '\0') {
+			lines_add(head, xasprintf("%-*s %s", (int)nw, n->name,
+			    pl ? pl : ""));
+		} else {
+			lines_add(head, xasprintf("%-*s %s", (int)nw, n->name, s));
+			if (r->n <= 2 && pl != NULL)
+				lines_add(head, xasprintf("%-*s %s", (int)nw, "", pl));
+		}
 		free(s);
-		if (r->n > 3)
-			continue;
-		if ((s = node_place(n)) != NULL) {
-			lines_add(det, xasprintf("%-8s %s", "", s));
-			free(s);
-		}
-		for (ch = n->child, nk = 0; ch != NULL; ch = ch->next) {
-			if (ch->name == NULL)
-				continue;
-			if (nk++ < 4)
-				lines_add(det, xasprintf("%-8s %s %s", "", G->arrow,
-				    ch->name));
-		}
-		if (nk > 4)
-			lines_add(det, xasprintf("%-8s %s and %zu more", "", G->arrow,
-			    nk - 4));
+		free(pl);
 	}
-	if (r->n > 8)
-		lines_add(det, xasprintf("and %zu more", r->n - 8));
-	c = manual(u, width, "4", driver_page(u, r->driver));
-	if (c->ok) {
-		man_section(&c->text, "DESCRIPTION", &desc);
-		lines_add(det, xstrdup(""));
-		lines_add(det, xstrdup("DESCRIPTION"));
-		for (k = 0; k < desc.n; k++)
-			lines_add(det, xstrdup(desc.v[k]));
-		man_sections(&c->text, NULL, &sec, &at);
-		free(at);
-		for (k = 0; k < sec.n; k++)
-			if (strcmp(sec.v[k], "NAME") != 0 &&
-			    strcmp(sec.v[k], "SYNOPSIS") != 0 &&
-			    strcmp(sec.v[k], "DESCRIPTION") != 0)
-				buf_printf(&b, "%s%s", b.len ? ", " : "", sec.v[k]);
-		if (b.len) {
-			lines_add(det, xstrdup(""));
-			lines_add(det, xasprintf("Sections: %s", b.s));
-		}
-		free(b.s);
-		lines_free(&desc);
-		lines_free(&sec);
+	if (r->n > 3)
+		lines_add(head, xasprintf("and %zu more", r->n - 3));
+	return xasprintf("%s%s %s %zu device%s", d != NULL ? d->page : r->driver,
+	    d != NULL ? "(4)" : "", G->dot, r->n, r->n == 1 ? "" : "s");
+}
+
+/* A part of a line of a manual to show in another way: a link, a match. */
+struct mspan {
+	size_t	 off, len;
+	int	 attr;
+};
+
+static void	put_man(int, int, const char *, const char *, size_t,
+		    const struct mspan *, size_t);
+
+/* The right side for a driver: its devices, then the whole manual. */
+static void
+draw_dpane(struct ui *u, int y0, int x, int h, int w)
+{
+	struct mpage *p = &u->dstack[u->ddepth - 1];
+	struct mcache *c = dpage_text(u);
+	struct lines head = { 0 }, none = { 0 }, *text;
+	struct mstop *hits = NULL, *stop = NULL;
+	struct buf rule = { 0 };
+	size_t i, k, rows, nhits = 0;
+	char *title;
+	int y;
+
+	if (u->ddepth == 1)
+		title = driver_head(u, &u->drv[u->dsel], &head);
+	else
+		title = xasprintf("%s(%s)", p->page, p->sec);
+	if (!c->ok)
+		lines_add(&head, xasprintf("The manual %s(%s) cannot be read",
+		    p->page, p->sec));
+	if (head.n > 0 && c->ok) {
+		for (y = 0; y < w - 4; y++)
+			buf_add(&rule, G->h);
+		lines_add(&head, buf_take(&rule));
 	}
-	return d != NULL ? xasprintf("%s(4)", d->page) : xstrdup(r->driver);
+	text = c->ok ? &c->text : &none;
+	box_draw(y0, x, h, w, title, u->dfocus);
+	free(title);
+	for (y = 0; y < h - 2 && (size_t)y < head.n; y++)
+		put_at(y0 + 1 + y, x + 2, head.v[y], w - 4, 0);
+	rows = h - 2 > (int)head.n ? (size_t)(h - 2) - head.n : 0;
+	u->drows = rows > 0 ? rows : 1;
+	if (p->top + rows > text->n)
+		p->top = text->n > rows ? text->n - rows : 0;
+	if (u->dfocus && c->ok && p->sel < c->nstops)
+		stop = &c->stops[p->sel];
+	if (p->hit > 0 && u->mfind != NULL)
+		nhits = man_matches(text, u->mfind, &hits);
+	for (y = 0; (size_t)y < rows; y++) {
+		struct mspan sp[32];
+		size_t nsp = 0;
+		int ty = y0 + 1 + (int)head.n + y;
+
+		i = p->top + y;
+		if ((size_t)y + 1 == rows && text->n > i + 1) {
+			char *more = xasprintf("PgDn: %zu more lines",
+			    text->n - i);
+
+			put_at(ty, x + 2, more, w - 4, A_REVERSE);
+			free(more);
+			break;
+		}
+		if (i < text->n && stop != NULL && stop->line == i)
+			sp[nsp++] = (struct mspan){ stop->off, stop->len,
+			    A_REVERSE };
+		for (k = 0; i < text->n && k < nhits && nsp < 32; k++)
+			if (hits[k].line == i)
+				sp[nsp++] = (struct mspan){ hits[k].off,
+				    hits[k].len, A_REVERSE |
+				    (u->colour ? COLOR_PAIR(1) : 0) };
+		put_man(ty, x + 2, i < text->n ? text->v[i] : "",
+		    i < text->n ? c->attr.v[i] : NULL, w - 4, sp, nsp);
+	}
+	free(hits);
+	lines_free(&head);
 }
 
 static void
 draw_drivers(struct ui *u, int y0, int h)
 {
-	int lw = COLS * 36 / 100, rw, i, hint;
+	int lw, rw, i, hint;
 	struct lines det = { 0 };
-	struct node *first;
 	size_t n = drv_count(u), k, dw = 4;
 	char *title;
 
-	if (lw < 28)
-		lw = 28;
-	rw = COLS - lw;
+	dpage_sync(u);
+	drivers_widths(&lw, &rw);
 	for (k = 0; k < u->ndrv; k++)
 		if (u8width(u->drv[k].devices) > dw)
 			dw = u8width(u->drv[k].devices);
@@ -1737,42 +1870,26 @@ draw_drivers(struct ui *u, int y0, int h)
 		return;
 	}
 	if (u->dsel < u->ndrv) {
-		title = driver_details(u, &u->drv[u->dsel], rw - 4, &det);
-		first = u->drv[u->dsel].nodes[0];
-	} else {
-		lines_add(&det, xstrdup("No driver attached to these devices."));
-		lines_add(&det, xstrdup(""));
-		for (k = 0; k < u->nd.n; k++)
-			lines_add(&det, xasprintf("\"%s\", found on %s", u->nd.v[k],
-			    u->ndn[k]->pname ? u->ndn[k]->pname : "?"));
-		title = xstrdup("no driver");
-		first = u->ndn[0];
+		draw_dpane(u, y0, lw, h, rw);
+		return;
 	}
-	box_at(y0, lw, h, rw, title);
-	free(title);
-	/* The last two lines say what the keys do. */
-	hint = h >= 10 ? h - 4 : h;
+	lines_add(&det, xstrdup("No driver attached to these devices."));
+	lines_add(&det, xstrdup(""));
+	for (k = 0; k < u->nd.n; k++)
+		lines_add(&det, xasprintf("\"%s\", found on %s", u->nd.v[k],
+		    u->ndn[k]->pname ? u->ndn[k]->pname : "?"));
+	box_at(y0, lw, h, rw, "no driver");
+	/* The last line says what t does. */
+	hint = h >= 10 ? h - 3 : h;
 	for (i = 0; i < h - 2; i++)
 		if (i < hint)
 			put_at(y0 + 1 + i, lw + 2, (size_t)i < det.n ? det.v[i] : "",
 			    rw - 4, 0);
-	if (hint < h) {
-		char *t = u->dsel < u->ndrv ? xasprintf("t shows %s in the tree",
-		    first->name) : xstrdup("t shows them in the tree");
-
-		put_at(y0 + 1 + hint, lw + 2, u->dsel < u->ndrv ?
-		    "Enter reads the manual" : "", rw - 4, A_DIM);
-		put_at(y0 + 2 + hint, lw + 2, t, rw - 4, A_DIM);
-		free(t);
-	}
+	if (hint < h)
+		put_at(y0 + 1 + hint, lw + 2, "t shows them in the tree", rw - 4,
+		    A_DIM);
 	lines_free(&det);
 }
-
-/* A part of a line of a manual to show in another way: a link, a match. */
-struct mspan {
-	size_t	 off, len;
-	int	 attr;
-};
 
 /* A line of a manual with its looks (see man_overstrike()) and spans. */
 static void
@@ -1984,9 +2101,8 @@ man_find(struct ui *u, struct mcache *c, struct mpage *p, int dir,
  * screen over the pager when they go on.
  */
 static void
-man_external(struct ui *u)
+man_external(struct ui *u, const struct mpage *p)
 {
-	struct mpage *p = &u->mstack[u->mdepth - 1];
 	const char *arch = u->m->machine ? u->m->machine : "";
 	struct sigaction ign, dfl, oint, oquit, otstp;
 	int32_t st = 0;
@@ -2024,20 +2140,19 @@ man_external(struct ui *u)
 		    (int)st);
 }
 
-/* The keys of a manual. */
-static void
-man_key(struct ui *u, int ch, int page)
-{
-	struct mpage *p = &u->mstack[u->mdepth - 1];
-	struct mcache *c = man_top(u);
-	struct mstop *st;
-	size_t rows = page, ns, s;
+/* What a key in a manual asks of the screen. */
+enum mact { MA_NONE, MA_LINK, MA_BACK, MA_CLOSE };
 
-	if (c == NULL) {
-		man_back(u);
-		return;
-	}
-	ns = c->nstops;
+/*
+ * The keys of the manual p, with rows lines of its text on the screen.  For
+ * MA_LINK, *link is the page of the link and *sec its section, to free.
+ */
+static enum mact
+man_page_key(struct ui *u, struct mpage *p, struct mcache *c, int ch,
+    size_t rows, char **link, char **sec)
+{
+	struct mstop *st;
+	size_t page = rows, ns = c->nstops, s;
 	switch (ch) {
 	case KEY_UP: case 'k':
 		if (p->top > 0)
@@ -2047,7 +2162,7 @@ man_key(struct ui *u, int ch, int page)
 		p->top++;
 		break;
 	case KEY_PPAGE:
-		p->top = p->top > (size_t)page ? p->top - page : 0;
+		p->top = p->top > page ? p->top - page : 0;
 		break;
 	case KEY_NPAGE: case ' ':
 		p->top += page;
@@ -2090,8 +2205,9 @@ man_key(struct ui *u, int ch, int page)
 
 			*o++ = '\0';
 			o[strlen(o) - 1] = '\0';
-			man_open(u, l, o);
-			free(l);
+			*sec = xstrdup(o);
+			*link = l;
+			return MA_LINK;
 		}
 		break;
 	case '/': {
@@ -2112,18 +2228,46 @@ man_key(struct ui *u, int ch, int page)
 		man_find(u, c, p, -1, rows);
 		break;
 	case 'M':
-		man_external(u);
+		man_external(u, p);
 		break;
 	case 27: case KEY_LEFT: case 'h': case KEY_BACKSPACE: case 127: case 8:
+		return MA_BACK;
+	case 'm':
+		return MA_CLOSE;
+	default:
+		break;
+	}
+	return MA_NONE;
+}
+
+/* The keys of the manual reader. */
+static void
+man_key(struct ui *u, int ch, int page)
+{
+	struct mcache *c = man_top(u);
+	char *link = NULL, *sec = NULL;
+
+	if (c == NULL) {
+		man_back(u);
+		return;
+	}
+	switch (man_page_key(u, &u->mstack[u->mdepth - 1], c, ch, page, &link,
+	    &sec)) {
+	case MA_LINK:
+		man_open(u, link, sec);
+		break;
+	case MA_BACK:
 		man_back(u);
 		break;
-	case 'm':
+	case MA_CLOSE:
 		while (u->mdepth > 0)
 			man_back(u);
 		break;
 	default:
 		break;
 	}
+	free(link);
+	free(sec);
 }
 
 static int
@@ -2162,13 +2306,119 @@ find_driver(struct ui *u, int dir)
 	snprintf(u->msg, sizeof(u->msg), " No driver matches \"%s\"", u->find);
 }
 
+/* Into the manual on the right: its first heading or link on the screen. */
+static void
+dpane_enter(struct ui *u)
+{
+	struct mpage *p = &u->dstack[u->ddepth - 1];
+	struct mcache *c = dpage_text(u);
+	size_t s;
+
+	if (!c->ok) {
+		snprintf(u->msg, sizeof(u->msg), u->reader ?
+		    " The manual %s(%s) cannot be read" :
+		    " Manuals cannot be read: the reader process stopped",
+		    p->page, p->sec);
+		return;
+	}
+	u->dfocus = 1;
+	if (c->nstops == 0)
+		return;
+	for (s = 0; s < c->nstops && c->stops[s].line < p->top; s++)
+		;
+	if (s == c->nstops)
+		s = 0;
+	p->sel = s;
+	man_show(p, &c->stops[s], u->drows);
+}
+
+/*
+ * A link in the manual on the right: a page of a driver of this machine
+ * selects the driver; another page opens over it.
+ */
+static void
+dpane_link(struct ui *u, const char *page, const char *sec)
+{
+	size_t k;
+	int pass;
+
+	for (pass = 0; pass < 2 && strcmp(sec, "4") == 0; pass++)
+		for (k = 0; k < u->ndrv; k++)
+			if (strcmp(pass == 0 ? u->drv[k].driver :
+			    driver_page(u, u->drv[k].driver), page) == 0) {
+				u->dsel = k;
+				dpage_sync(u);
+				dpane_enter(u);
+				return;
+			}
+	if (!manual(u, u->dmw, sec, page)->ok) {
+		snprintf(u->msg, sizeof(u->msg), u->reader ?
+		    " The manual %s(%s) cannot be read" :
+		    " Manuals cannot be read: the reader process stopped", page, sec);
+		return;
+	}
+	dpage_push(u, page, sec);
+	dpane_enter(u);
+}
+
+/* The keys of the manual on the right of the drivers tab. */
+static void
+dpane_key(struct ui *u, int ch)
+{
+	struct mpage *p = &u->dstack[u->ddepth - 1];
+	struct mcache *c = dpage_text(u);
+	char *link = NULL, *sec = NULL;
+	size_t ns = c->nstops;
+	int seen;
+
+	if (!c->ok) {
+		u->dfocus = 0;
+		return;
+	}
+	/* Tab after the last heading or link goes back to the list. */
+	seen = p->sel < ns && man_visible(p, c->stops[p->sel].line, u->drows);
+	if ((ch == '\t' && (ns == 0 || (seen && p->sel + 1 == ns))) ||
+	    (ch == KEY_BTAB && (ns == 0 || (seen && p->sel == 0)))) {
+		u->dfocus = 0;
+		return;
+	}
+	switch (man_page_key(u, p, c, ch, u->drows, &link, &sec)) {
+	case MA_LINK:
+		dpane_link(u, link, sec);
+		break;
+	case MA_BACK:
+		if (u->ddepth > 1) {
+			u->ddepth--;
+			free(u->dstack[u->ddepth].page);
+			free(u->dstack[u->ddepth].sec);
+		} else
+			u->dfocus = 0;
+		break;
+	case MA_CLOSE:
+		/* m: the page in the reader, with its sections on the left. */
+		man_open(u, p->page, p->sec);
+		break;
+	default:
+		break;
+	}
+	free(link);
+	free(sec);
+}
+
 static void
 drivers_key(struct ui *u, int ch, int page)
 {
 	size_t n = drv_count(u);
+	struct mpage *p;
 
 	if (n == 0)
 		return;
+	dpage_sync(u);
+	if (u->dfocus && u->ddepth > 0 && ch != 't') {
+		dpane_key(u, ch);
+		return;
+	}
+	p = u->ddepth > 0 ? &u->dstack[u->ddepth - 1] : NULL;
 	switch (ch) {
 	case KEY_UP: case 'k':
 		if (u->dsel > 0)
@@ -2179,10 +2429,13 @@ drivers_key(struct ui *u, int ch, int page)
 			u->dsel++;
 		break;
 	case KEY_PPAGE:
-		u->dsel = u->dsel > (size_t)page ? u->dsel - page : 0;
+		/* PgUp and PgDn scroll the manual on the right. */
+		if (p != NULL)
+			p->top = p->top > u->drows ? p->top - u->drows : 0;
 		break;
 	case KEY_NPAGE: case ' ':
-		u->dsel = u->dsel + page < n ? u->dsel + page : n - 1;
+		if (p != NULL)
+			p->top += u->drows;	/* the draw keeps it in the text */
 		break;
 	case KEY_HOME: case 'g':
 		u->dsel = 0;
@@ -2190,14 +2443,26 @@ drivers_key(struct ui *u, int ch, int page)
 	case KEY_END: case 'G':
 		u->dsel = n - 1;
 		break;
-	case '\n': case '\r': case KEY_ENTER: case KEY_RIGHT: case 'l': case 'm':
-		if (u->dsel < u->ndrv)
-			man_open(u, driver_page(u, u->drv[u->dsel].driver), "4");
+	case '\t': case '\n': case '\r': case KEY_ENTER: case KEY_RIGHT: case 'l':
+		if (p != NULL)
+			dpane_enter(u);
 		else
 			snprintf(u->msg, sizeof(u->msg), " These devices have no "
 			    "driver, so no manual");
 		break;
+	case 'm':
+		if (p != NULL)
+			man_open(u, p->page, p->sec);
+		else
+			snprintf(u->msg, sizeof(u->msg), " These devices have no "
+			    "driver, so no manual");
+		break;
+	case 'M':
+		if (p != NULL)
+			man_external(u, p);
+		break;
 	case 't':
+		u->dfocus = 0;
 		if (select_node(u, u->dsel < u->ndrv ? u->drv[u->dsel].nodes[0] :
 		    u->ndn[0])) {
 			u->tab = TAB_TREE;
@@ -2223,6 +2488,7 @@ drivers_key(struct ui *u, int ch, int page)
 	default:
 		break;
 	}
+	(void)page;
 }
 
 /* The blocks tab */
@@ -2520,8 +2786,10 @@ draw(struct ui *u, int help)
 		    "? help  q quit";
 	} else if (u->tab == TAB_DRIVERS) {
 		draw_drivers(u, 2, LINES - 3);
-		keys = " j k move  Enter manual  t tree  / find  1 2 3 tabs  "
-		    "? help  q quit";
+		keys = u->dfocus ? " j k scroll  Tab next  Enter go  / find  "
+		    "m reader  Esc list  ? help  q quit" :
+		    " j k move  Tab manual  PgDn scroll  t tree  / find  "
+		    "1 2 3 tabs  ? help  q quit";
 	} else if (u->tab == TAB_BLOCKS) {
 		draw_blocks(u, 2, LINES - 3);
 		keys = " arrows move  Enter tree  m manual  1 2 3 tabs  "
@@ -2836,6 +3104,8 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 	lines_free(&u.nd);
 	while (u.mdepth > 0)
 		man_back(&u);
+	dpage_clear(&u);
+	free(u.dname);
 	for (i = 0; i < MCACHE; i++) {
 		free(u.cache[i].key);
 		lines_free(&u.cache[i].text);

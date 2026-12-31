@@ -1,5 +1,20 @@
 # Changes
 
+## 1.10.0 (2026-12-31)
+
+- The Drivers tab shows the whole manual of the selected driver on the
+  right, under its devices, in place of the DESCRIPTION section. `Tab`
+  goes into the manual and through its headings and links, and back to
+  the list after the last one. `Esc` and Shift-Tab go back too.
+- In the Drivers tab, `PgUp` and `PgDn` scroll the manual, and `Enter`
+  goes into it. `m` opens the manual in the reader, with its sections on
+  the left.
+- A link in the manual to another driver of the machine selects that
+  driver. A link to another page opens it over the driver's page, and
+  `Esc` goes back.
+- The side that the keys go to has heavy lines.
+- In the keys, one line holds `Enter`, `Space`, `+` and `-`.
+
 ## 1.9.0 (2026-12-31)
 
 - As root, the details of a PCI function show more, as `pcidump -v`

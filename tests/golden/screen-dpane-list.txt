@@ -1,0 +1,30 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks  [3 Drivers]
+┌ Drivers 55 ──────────────────────┐┌ acpi(4) · 1 device ──────────────────────────────────────────┐
+│acpi0           acpi              ││ acpi0    ACPI 5.0                                            │
+│acpibtn0–1      acpibtn           ││          Attached to bios0                                   │
+│acpicmos0       acpicmos          ││ ──────────────────────────────────────────────────────────── │
+│acpicpu0–3      acpicpu           ││ NAME                                                         │
+│acpiec0         acpiec            ││      acpi – Advanced Configuration and Power Interface       │
+│acpihpet0       acpihpet          ││                                                              │
+│acpimadt0       acpimadt          ││ SYNOPSIS                                                     │
+│acpimcfg0       acpimcfg          ││      acpi0 at bios?                                          │
+│acpipci0        acpipci           ││                                                              │
+│acpiprt0–23     acpiprt           ││ DESCRIPTION                                                  │
+│acpipwrres0–27  acpipwrres        ││      The acpi driver reads the tables of the firmware and    │
+│acpitimer0      acpitimer         ││      attaches the devices that they name, such as buttons,   │
+│acpitz0–1       acpitz            ││      batteries and thermal zones.                            │
+│acpivideo0      acpivideo         ││                                                              │
+│acpivout0       acpivout          ││      This page is a test page of hwtree(1): the real page    │
+│ahci0           ahci              ││      comes with the system.                                  │
+│audio0          audio             ││                                                              │
+│azalia0         azalia            ││ SEE ALSO                                                     │
+│bios0           bios              ││      acpibtn(4)                                              │
+│cpu0–3          cpu               ││                                                              │
+│drm0            drm               ││                                                              │
+│em0             em                ││                                                              │
+│ichiic0         ichiic            ││                                                              │
+│igc0            igc               ││                                                              │
+│iic0            iic               ││                                                              │
+└──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
+ j k move  Tab manual  PgDn scroll  t tree  / find  1 2 3 tabs  ? help  q quit

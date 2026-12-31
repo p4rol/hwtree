@@ -92,8 +92,9 @@ as a member of the group wheel.
 - **Tree** shows the tree on the left and the selected device on the right.
   A closed device gives the number of devices under it, as `acpi0 (79)`.
 - **Blocks** shows the blocks. The arrow keys move between the devices.
-- **Drivers** lists the drivers. The right side shows what the selected
-  driver is, its devices and the DESCRIPTION section of its manual.
+- **Drivers** lists the drivers. The right side shows the devices of the
+  selected driver and its whole manual. `Tab` goes into the manual, and
+  `Esc` goes back to the list. A link to another driver selects it.
 
 `m` opens the manual of the driver, with the bold and underlined words of
 `man`. The left side of a manual lists its sections and the manuals that
@@ -118,18 +119,18 @@ for is named at the end. Use it to learn what `dmesg` says.
 |-----|--------------|
 | `1`, `2`, `3` | Shows the Tree, Blocks or Drivers tab. |
 | `Up`, `Down`, `k`, `j` | Moves one row. In a manual, scrolls one line. |
-| `PgUp`, `PgDn`, `Home`, `End` | Moves one page, or to the first or last row. |
+| `PgUp`, `PgDn`, `Home`, `End` | Moves one page, or to the first or last row. In the Drivers tab, `PgUp` and `PgDn` scroll the manual. |
 | `Right`, `l` | Opens the row, or moves to its first child. |
 | `Left`, `h` | Closes the row, or moves to its parent. |
-| `Enter`, `Space` | Opens or closes the row. On a driver, opens its manual. |
+| `Enter`, `Space` | Opens or closes the row. On a driver, goes into its manual. |
 | `+`, `-` | Opens all rows, or closes all rows. |
 | `b` | Shows the blocks, or the tree again. |
 | `d` | Shows what the kernel said about the device, or its details again. |
 | `e` | Explains the boot messages of the device. `PgUp` and `PgDn` scroll the text of `d` and `e`. |
 | `m` | Opens the manual of the driver. In a manual, closes every manual. |
 | `t` | Shows the device in the tree. |
-| `Tab`, `Enter` | In a manual, selects the next heading or link, or goes to it. |
-| `Esc` | Goes back to the manual before, or to the tab. |
+| `Tab`, `Enter` | In a manual, selects the next heading or link, or goes to it. In the Drivers tab, `Tab` goes into the manual, and after its last link back to the list. |
+| `Esc` | Goes back to the manual before, to the list of drivers, or to the tab. |
 | `M` | Shows the manual in `man` and its pager. Quit the pager to come back. |
 | `/`, `n`, `N` | Finds a device, a driver or a word in a manual, then the next match, or the match before. |
 | `p` | Shows the private values, after a question, or hides them again. |

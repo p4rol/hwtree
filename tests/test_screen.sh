@@ -38,6 +38,8 @@ trap 'exit 1' 1 2 15
 unset TMUX
 # The guide, as man(1) finds it once it is installed.
 mkdir -p "$tmp/man/man7" && cp hwtree-dmesg.7 "$tmp/man/man7/" || exit 1
+# The manual, for a link in the drivers tab to a page that is not a driver's.
+mkdir -p "$tmp/man/man1" && cp hwtree.1 "$tmp/man/man1/" || exit 1
 fail=0
 n=0
 
@@ -170,14 +172,15 @@ start 80 24 en_US.UTF-8 -i -v -f vmd
 keys End
 check verbose-end
 
-# 7. The drivers tab: a driver, its manual, a link and back, a manual that
-#    is not there, a device in the tree, a found driver, no driver.
+# 7. The drivers tab: a driver, its manual in the reader, a link and back,
+#    a manual that is not there, a device in the tree, a found driver, no
+#    driver.
 start 100 30 en_US.UTF-8 -i -f desktop
 keys 3
 check drivers
 keys j
 check drivers-acpibtn
-keys Enter
+keys m
 check manual
 keys Tab Tab
 check manual-section
@@ -194,6 +197,25 @@ keys 3 / a z a Enter
 check drivers-find
 keys End
 check drivers-none
+keys q
+
+# 7b. The manual on the right of the drivers tab: Tab goes into it, and to
+#     a link; a page that is not a driver's opens over it, and Esc goes
+#     back. A link to a driver selects the driver. Esc goes back to the
+#     list, and Shift-Tab too.
+start 100 30 en_US.UTF-8 -i -f desktop
+keys 3 j Tab
+check dpane-focus
+keys Tab Tab Tab Enter
+check dpane-other
+keys Escape
+check dpane-back
+keys Tab Tab Enter
+check dpane-driver
+keys Escape
+check dpane-list
+keys j Tab BTab
+check dpane-btab
 keys q
 
 # 8. The blocks tab: the selection moves down to the tile below, right,
@@ -220,7 +242,7 @@ keys q
 # 9. A manual: a link in a paragraph, the looks that man(1) gives, a
 #    search, and man(1) with its pager for M, then the screen again.
 start 100 30 en_US.UTF-8 -i -f desktop
-keys 3 / a z a Enter Enter Tab Tab Tab
+keys 3 / a z a Enter m Tab Tab Tab
 check manual-text-link -e
 keys Enter
 check manual-text-open
@@ -236,8 +258,19 @@ keys q
 
 # 10. A manual in the C locale is ASCII.
 start 80 24 C -i -f desktop
-keys 3 / a z a Enter Enter
+keys 3 / a z a Enter m
 check manual-ascii
+keys q
+
+# 10b. At 80x24 the manual of the drivers tab is longer than its side:
+#      PgDn scrolls it from the list. The side in focus is ASCII too.
+start 80 24 C -i -f desktop
+keys 3 j
+check dpane-ascii
+keys NPage
+check dpane-ascii-pgdn
+keys Tab
+check dpane-ascii-focus
 keys q
 
 # 11. A dmesg file: the screen says what hwtree did to it, and the details
