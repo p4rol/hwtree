@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.11.0"
+#define HWTREE_VERSION	"1.12.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -134,6 +134,35 @@ size_t	 man_matches(const struct lines *, const char *, struct mstop **);
 /* hide.c */
 void	 hide_snap(struct snap *);
 char	*hide_text(enum src, const char *);
+
+/* qr.c: QR codes, and the boot messages as a stream of them. */
+#define QR_L		0	/* the levels of error correction */
+#define QR_M		1
+#define QR_Q		2
+#define QR_H		3
+#define QR_HEAD		7	/* the bytes of a code before its piece */
+struct qrcode {
+	int	 ver, size, level, mask;
+	unsigned char *m;	/* size * size modules, by row: 1 is dark */
+};
+struct qrstream {
+	unsigned char *data;	/* the packed text */
+	size_t	 len, textlen, chunk;
+	unsigned long crc;
+	int	 nframes, ver, level;
+};
+size_t	 qr_capacity(int, int);
+void	 qr_ecc(const unsigned char *, size_t, int, unsigned char *);
+unsigned qr_format_bits(int, int);
+unsigned long qr_version_bits(int);
+int	 qr_encode(const unsigned char *, size_t, int, int, struct qrcode *);
+void	 qr_free(struct qrcode *);
+char	*qr_text(const struct snap *, int);
+int	 qr_pack(const char *, struct qrstream *);
+int	 qr_plan(struct qrstream *, int);
+size_t	 qr_piece(const struct qrstream *, int, unsigned char *);
+int	 qr_frame(const struct qrstream *, int, struct qrcode *);
+void	 qr_stream_free(struct qrstream *);
 
 /* Classes of devices, for the blocks. */
 enum cls {
@@ -359,6 +388,7 @@ void	 dmesg_parse(struct model *, const char *, const char *);
 int	 dmesg_name(const char *, size_t);
 char	*dmesg_clean(const char *, int *, int *, char **);
 char	*dmesg_machine(const char *);
+const char *dmesg_last_boot(const char *);
 
 /* rows.c: the tree as rows, shared by the tree view and the screen. */
 enum rowkind { R_NODE, R_RUN, R_NODRIVER, R_TITLE, R_LOOSE, R_VIRT, R_OTHER };

@@ -27,7 +27,7 @@ WARNFLAGS=	-std=c99 -Wall -Wextra -Wpedantic -Wshadow -Wpointer-arith \
 		-Wformat=2 -Werror
 ALL_CFLAGS=	$(WARNFLAGS) $(CFLAGS) -Isrc
 
-LIBSRCS=	src/dmesg.c src/explain.c src/hide.c src/intr.c src/manual.c src/model.c src/pci.c src/rows.c src/snapshot.c \
+LIBSRCS=	src/dmesg.c src/explain.c src/hide.c src/intr.c src/manual.c src/model.c src/pci.c src/qr.c src/rows.c src/snapshot.c \
 		src/source.c src/util.c src/views.c
 SRCS=		src/main.c src/screen.c $(LIBSRCS)
 HDRS=		src/hwtree.h
@@ -35,18 +35,19 @@ HDRS=		src/hwtree.h
 all: $(PROG)
 
 $(PROG): $(SRCS) $(HDRS)
-	$(CC) $(ALL_CFLAGS) $(LDFLAGS) -o $@ $(SRCS) -lcurses
+	$(CC) $(ALL_CFLAGS) $(LDFLAGS) -o $@ $(SRCS) -lcurses -lz
 
 tests/test_unit: tests/test_unit.c $(LIBSRCS) $(HDRS)
-	$(CC) $(ALL_CFLAGS) -o $@ tests/test_unit.c $(LIBSRCS)
+	$(CC) $(ALL_CFLAGS) -o $@ tests/test_unit.c $(LIBSRCS) -lz
 
 # Needs no root and no hardware: unit tests, the golden output of every
-# view for each case in tests/cases, the private values, the screen (in
-# tmux), the pictures, the fish completions and the documents.
+# view for each case in tests/cases, the private values, QR codes, the
+# screen (in tmux), the pictures, the fish completions and the documents.
 test: $(PROG) tests/test_unit
 	./tests/test_unit
 	sh tests/test_golden.sh
 	sh tests/test_private.sh
+	sh tests/test_qr.sh
 	sh tests/test_screen.sh
 	sh tests/test_screenshots.sh
 	sh tests/test_fish.sh
@@ -59,8 +60,9 @@ test-live: $(PROG)
 	sh tests/test_live.sh
 
 # Writes the golden output again from the current build; check the diff.
-golden: $(PROG)
+golden: $(PROG) tests/test_unit
 	sh tests/test_golden.sh -g
+	sh tests/test_qr.sh -g
 	sh tests/test_screen.sh -g
 
 # Draws the pictures in docs/screenshots again; look at them before a

@@ -1,5 +1,5 @@
  hwtree  QEMU Standard PC (i440FX + PIIX, 1996) - QEMU Virtual CPU version 2....
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 + Devices ----------------------++ wd0 ----------------------------------------+
 |[-] mainbus0                   || wd0 at pciide0 channel 0 drive 0: <QEMU     |
 |  |-[-] bios0                  ||   HARDDISK>                                 |
@@ -21,4 +21,4 @@
 |    |---- piixpm0 - iic0       ||             disks over 128 GB               |
 |    |-[+] vga1 (1)             || PgDn: 2 more lines                          |
 +-------------------------------++---------------------------------------------+
- j k move  h l close, open  m manual  / find  1-4 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

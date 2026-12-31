@@ -1,5 +1,23 @@
 # Changes
 
+## 1.12.0 (2027-01-01)
+
+- A fifth tab, QR, shows the boot messages of the last boot as QR codes,
+  for a phone camera. The text is packed with zlib and cut into pieces,
+  one piece in each code. The codes follow each other, five each second.
+  `Space` stops them, and `Left` and `Right` step through them.
+- The window sets the largest code, and so the number of codes. Each code
+  has the highest level of error correction that its size allows. The
+  boot messages of the desktop test snapshot need 31 codes at 80x24, and
+  8 codes at 120x40.
+- Private values stay hidden unless `p` shows them.
+- [qr.md](docs/qr.md) gives the format, for a program that reads the
+  codes. No such program comes with hwtree yet.
+- The QR encoder is part of hwtree, under the same licence. hwtree now
+  links zlib, which is part of OpenBSD.
+- The tabs show `5 QR` with or without the Interrupts tab, and the keys
+  line says `1-5 tabs`.
+
 ## 1.11.0 (2026-12-31)
 
 - A fourth tab, Interrupts, lists the devices by their interrupts now, the

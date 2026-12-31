@@ -15,8 +15,9 @@
  */
 
 /*
- * The screen: three tabs (the tree, the drivers, the blocks) and the
- * manuals of the drivers.
+ * The screen: five tabs (the tree, the blocks, the drivers, the
+ * interrupts, the QR codes of the boot messages) and the manuals of the
+ * drivers.
  *
  * pledge(2) kills the sysctl(2) calls that read the message buffer and
  * the hw values, so a live screen reads them in a child process that
@@ -49,10 +50,12 @@
 #define MAN		"/usr/bin/man"
 #define MSTACK		8	/* manuals open one over the other */
 #define MCACHE		16	/* manuals kept */
+#define QR_MS		200	/* a QR code stays this long */
+#define QR_INFO		30	/* the width of the facts beside a QR code */
 
 /* The keys of the screen, as "?" shows them; the manual lists each one. */
 static const char *const help_text[] = {
-	"1, 2, 3, 4: show the tree, the blocks, the drivers, the interrupts",
+	"1-5: show the tree, the blocks, the drivers, the interrupts, the QR codes",
 	"Up, Down, k, j: move",
 	"PgUp, PgDn, Home, End: move a page, to the top, to the end",
 	"Right, l: open the row; on an open row, go to its first child",
@@ -69,14 +72,14 @@ static const char *const help_text[] = {
 	"M: read the manual with man(1) and its pager; quit it to come back",
 	"/, n, N: find a device, a driver or a word, the next one, the one before",
 	"s: sort the interrupts by the rate now, or by the count since boot",
-	"p: show or hide private values",
-	"r: read all sources again",
+	"Space, Left, Right: stop or start the QR codes; go back or on",
+	"p, r: show or hide private values; read all sources again",
 	"?, q: show this help, quit",
 	NULL
 };
 
 enum openmode { OPEN_DEFAULT, OPEN_ALL, CLOSE_ALL };
-enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS, TAB_INTR };
+enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS, TAB_INTR, TAB_QR };
 
 /* A manual on the screen: its text, and the place in it. */
 struct mpage {
@@ -132,6 +135,13 @@ struct ui {
 	char		*iname;
 	size_t		 itop;
 	int		 isort;		/* by the count since boot */
+	/* The QR tab: the stream of the text, and the code on the screen */
+	char		*qtext;
+	struct qrstream	 qst;
+	int		 qok;		/* qst is planned for qmax */
+	int		 qmax;
+	int		 qframe, qpause;
+	long		 qnext;		/* the time of the next code */
 	/* The blocks tab: the selected tile and the device of its line */
 	size_t		 bt, bl;
 	char		*bname;
@@ -1625,13 +1635,15 @@ static void
 draw_tabs(struct ui *u, int y)
 {
 	static const char *const names[] = { "1 Tree", "2 Blocks", "3 Drivers",
-	    "4 Interrupts" };
+	    "4 Interrupts", "5 QR" };
 	int x = 1, i, on;
 
 	put_at(y, 0, "", COLS, 0);
-	for (i = 0; i < (u->m->nintr > 0 ? 4 : 3); i++) {
+	for (i = 0; i < 5; i++) {
 		char *t;
 
+		if (i == TAB_INTR && u->m->nintr == 0)
+			continue;
 		on = (int)u->tab == i && u->mdepth == 0;
 		t = xasprintf(on ? "[%s]" : " %s ", names[i]);
 		put_at(y, x, t, u8width(t), on ? A_REVERSE : 0);
@@ -3205,6 +3217,191 @@ blocks_key(struct ui *u, int ch, int page)
 	}
 }
 
+/*
+ * The QR tab: the boot messages, packed, as QR codes one after the other.
+ * With UTF-8, a character holds two modules, one over the other, as the
+ * half blocks; else two characters side by side hold one module.  The
+ * codes are dark on light, and have a quiet zone of two modules.
+ */
+static long	now_ms(void);
+
+/* The highest version that fits in rows x cols, or 0. */
+static int
+qr_fit(int rows, int cols)
+{
+	int side;
+
+	if (glyphs_utf8())
+		rows *= 2;
+	else
+		cols /= 2;
+	side = (rows < cols ? rows : cols) - 4;
+	if (side < 21)
+		return 0;
+	return (side - 17) / 4 > 40 ? 40 : (side - 17) / 4;
+}
+
+/* Makes the stream of the text, as hidden or not, for codes of maxver. */
+static int
+qr_sync(struct ui *u, int maxver)
+{
+	char *t = qr_text(u->raw, u->priv);
+
+	if (t == NULL)
+		return -1;
+	if (u->qtext == NULL || strcmp(t, u->qtext) != 0) {
+		free(u->qtext);
+		qr_stream_free(&u->qst);
+		u->qtext = t;
+		u->qok = 0;
+		u->qmax = 0;
+		u->qframe = 0;
+		if (qr_pack(t, &u->qst) == -1)
+			return -1;
+	} else
+		free(t);
+	if (u->qst.data == NULL)
+		return -1;
+	if (u->qmax != maxver) {
+		u->qmax = maxver;
+		u->qok = qr_plan(&u->qst, maxver) == 0;
+		if (u->qok && u->qframe >= u->qst.nframes)
+			u->qframe = 0;
+	}
+	return u->qok ? 0 : -1;
+}
+
+static int
+qr_moving(const struct ui *u)
+{
+	return u->tab == TAB_QR && u->mdepth == 0 && !u->qpause && u->qok &&
+	    u->qst.nframes > 1;
+}
+
+static int
+module(const struct qrcode *q, int x, int y)
+{
+	return x >= 0 && y >= 0 && x < q->size && y < q->size &&
+	    q->m[y * q->size + x];
+}
+
+static void
+draw_code(const struct qrcode *q, int y0, int x0, int base)
+{
+	int side = q->size + 4, r, c, top, bot;
+	struct buf b = { 0 };
+
+	if (glyphs_utf8()) {
+		for (r = 0; r < (side + 1) / 2; r++) {
+			b.len = 0;
+			for (c = 0; c < side; c++) {
+				top = module(q, c - 2, 2 * r - 2);
+				bot = module(q, c - 2, 2 * r - 1);
+				buf_add(&b, top && bot ? "\u2588" : top ? "\u2580" :
+				    bot ? "\u2584" : " ");
+			}
+			attron(base);
+			mvaddstr(y0 + r, x0, b.s);
+			attroff(base);
+		}
+		free(b.s);
+		return;
+	}
+	for (r = 0; r < side; r++) {
+		move(y0 + r, x0);
+		for (c = 0; c < side; c++) {
+			int a = module(q, c - 2, r - 2) ? base ^ A_REVERSE : base;
+
+			attron(a);
+			addstr("  ");
+			attroff(a);
+		}
+	}
+}
+
+static void
+draw_qr(struct ui *u, int y0, int h)
+{
+	struct qrcode q;
+	int va = qr_fit(h, COLS - QR_INFO - 3), vb = qr_fit(h - 3, COLS);
+	int right = va >= vb, utf8 = glyphs_utf8(), side, w, rows, y, x, i, n;
+	char *full, *packed, *l[7];
+
+	if ((right ? va : vb) < 1 || qr_sync(u, right ? va : vb) == -1) {
+		put_at(y0 + 1, 2, "The window is too small for a QR code of the "
+		    "boot messages.", COLS - 4, 0);
+		if (!utf8)
+			put_at(y0 + 2, 2, "A UTF-8 terminal puts two rows of a "
+			    "code in one line.", COLS - 4, 0);
+		return;
+	}
+	if (qr_frame(&u->qst, u->qframe, &q) == -1)
+		return;
+	side = q.size + 4;
+	w = utf8 ? side : side * 2;
+	rows = utf8 ? (side + 1) / 2 : side;
+	full = fmt_size(u->qst.textlen);
+	packed = fmt_size(u->qst.len);
+	n = u->qst.nframes;
+	if (right) {
+		y = y0 + (h - rows) / 2;
+		x = 2;
+		l[0] = xstrdup("The boot messages");
+		l[1] = xasprintf("%s, packed in %s", full, packed);
+		l[2] = xstrdup("");
+		l[3] = xasprintf("Code %d of %d", u->qframe + 1, n);
+		l[4] = xasprintf("Version %d, level %c", q.ver, "LMQH"[q.level]);
+		l[5] = xstrdup(u->priv ? "Private values are shown" :
+		    "Private values are hidden");
+		l[6] = xstrdup(n == 1 ? "" : u->qpause ?
+		    "Stopped: Space starts the codes" : "5 codes a second");
+		for (i = 0; i < 7; i++) {
+			put_at(y + 1 + i, x + w + 3, l[i], COLS - x - w - 4, 0);
+			free(l[i]);
+		}
+	} else {
+		y = y0 + 3 + (h - 3 - rows) / 2;
+		x = (COLS - w) / 2;
+		l[0] = xasprintf("The boot messages, %s packed in %s. Code %d of "
+		    "%d, version %d, level %c.", full, packed, u->qframe + 1, n,
+		    q.ver, "LMQH"[q.level]);
+		l[1] = xasprintf("Private values are %s.%s", u->priv ? "shown" :
+		    "hidden", n == 1 ? "" : u->qpause ?
+		    " Stopped: Space starts the codes." : " 5 codes a second.");
+		put_at(y0, 2, l[0], COLS - 4, 0);
+		put_at(y0 + 1, 2, l[1], COLS - 4, 0);
+		free(l[0]);
+		free(l[1]);
+	}
+	draw_code(&q, y, x, u->colour ? COLOR_PAIR(3) : A_REVERSE);
+	free(full);
+	free(packed);
+	qr_free(&q);
+}
+
+static void
+qr_key(struct ui *u, int ch)
+{
+	int n = u->qok ? u->qst.nframes : 1;
+
+	switch (ch) {
+	case ' ':
+		u->qpause = !u->qpause;
+		u->qnext = now_ms() + QR_MS;
+		break;
+	case KEY_LEFT: case 'h':
+		u->qpause = 1;
+		u->qframe = (u->qframe + n - 1) % n;
+		break;
+	case KEY_RIGHT: case 'l':
+		u->qpause = 1;
+		u->qframe = (u->qframe + 1) % n;
+		break;
+	default:
+		break;
+	}
+}
+
 static void
 draw_help(void)
 {
@@ -3234,7 +3431,7 @@ static void
 draw(struct ui *u, int help)
 {
 	char *h, *t, *keys;
-	const char *tabs = u->m->nintr > 0 ? "1-4 tabs" : "1 2 3 tabs";
+	const char *tabs = "1-5 tabs";
 
 	erase();
 	if (COLS < 60 || LINES < 12) {
@@ -3252,6 +3449,13 @@ draw(struct ui *u, int help)
 		draw_manual(u, 2, LINES - 3);
 		keys = xstrdup(" j k scroll  Tab next  Enter go  / find  M man  "
 		    "Esc back  ? help  q quit");
+	} else if (u->tab == TAB_QR) {
+		draw_qr(u, 2, LINES - 3);
+		if (u->qok && u->qst.nframes > 1)
+			keys = xasprintf(" Space %s  Left Right step  p private  "
+			    "%s  ? help  q quit", u->qpause ? "start" : "stop", tabs);
+		else
+			keys = xasprintf(" p private  %s  ? help  q quit", tabs);
 	} else if (u->tab == TAB_INTR) {
 		draw_intr(u, 2, LINES - 3);
 		keys = xasprintf(" j k move  Enter tree  m manual  s sort  / find  "
@@ -3432,9 +3636,13 @@ run(struct ui *u)
 
 	for (;;) {
 		draw(u, help);
-		timeout(250);
+		timeout(qr_moving(u) ? QR_MS : 250);
 		ch = getch();
 		if (ch == ERR) {
+			if (qr_moving(u) && now_ms() >= u->qnext) {
+				u->qframe = (u->qframe + 1) % u->qst.nframes;
+				u->qnext = now_ms() + QR_MS;
+			}
 			if (u->live && now_ms() - last >= REFRESH_MS) {
 				reload(u, 'l');
 				last = now_ms();
@@ -3469,6 +3677,14 @@ run(struct ui *u)
 				man_back(u);
 			u->tab = TAB_INTR;
 			continue;
+		case '5':
+			while (u->mdepth > 0)
+				man_back(u);
+			u->tab = TAB_QR;
+			u->qframe = 0;
+			u->qpause = 0;
+			u->qnext = now_ms() + QR_MS;
+			continue;
 		case 'p':
 			toggle_private(u);
 			continue;
@@ -3494,6 +3710,8 @@ run(struct ui *u)
 			drivers_key(u, ch, page);
 		else if (u->tab == TAB_INTR)
 			intr_key(u, ch, page);
+		else if (u->tab == TAB_QR)
+			qr_key(u, ch);
 		else if (u->tab == TAB_BLOCKS)
 			blocks_key(u, ch, page);
 		else
@@ -3571,6 +3789,7 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 		use_default_colors();
 		init_pair(1, COLOR_YELLOW, -1);
 		init_pair(2, COLOR_GREEN, -1);
+		init_pair(3, COLOR_BLACK, COLOR_WHITE);	/* QR codes */
 		u.colour = 1;
 	}
 	rebuild_model(&u);
@@ -3600,6 +3819,8 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 		free(u.cache[i].stops);
 	}
 	free(u.bname);
+	free(u.qtext);
+	qr_stream_free(&u.qst);
 	model_free(u.m);
 	lines_free(&u.opened);
 	lines_free(&u.closed);

@@ -1,5 +1,5 @@
  hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 ┌ Devices ───────────────────────────────────────┐┌ sd2 ───────────────────────────────────────────────────────────────┐
 │▾ mainbus0                                      ││ sd(4): SCSI disk driver                                            │
 │  ├─▾ bios0                                     ││ SanDisk Ultra Fit                                                  │
@@ -37,4 +37,4 @@
 │  vscsi0 ─ scsibus2                             ││                                                                    │
 │▾ softraid0 ─ scsibus3                          ││                                                                    │
 └────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1-4 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

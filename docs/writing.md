@@ -57,7 +57,8 @@ names, where precision comes first.
 | no driver        | A device that the boot messages call "not configured". |
 | block            | A box of the blocks view: CPU, Memory, Storage, Network, USB or Other. |
 | screen           | The full-screen view of `-i`. |
-| tab              | One of the three parts of the screen: Tree, Blocks or Drivers. |
+| tab              | One of the five parts of the screen: Tree, Blocks, Drivers, Interrupts or QR. |
+| QR code          | A square of dark and light modules that a phone camera reads. The QR tab shows the boot messages as QR codes. |
 | details          | The right side of the screen: the facts of the selected device. |
 | source           | A thing hwtree reads, such as the boot messages or the sensors. |
 | boot messages    | What the kernel printed at boot: `/var/run/dmesg.boot`. |

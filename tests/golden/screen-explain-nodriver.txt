@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 ┌ Devices ───────────────────────────────┐┌ "PNP0C14" ─────────────────────────────────────────────┐
 │▾ mainbus0                              ││ "PNP0C14" at acpi0 not configured                      │
 │  ├─▾ bios0                             ││   "PNP0C14" an ACPI ID: Windows Management             │
@@ -37,4 +37,4 @@
 │  │ ├── pchb0                           ││                                                        │
 │  │ ├─▸ inteldrm0 (2)                   ││                                                        │
 └────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1-4 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

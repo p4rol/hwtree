@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
-  1 Tree   2 Blocks  [3 Drivers]  4 Interrupts
+  1 Tree   2 Blocks  [3 Drivers]  4 Interrupts   5 QR
 ┌ Drivers 55 ──────────────────────┐┌ no driver ───────────────────────────────────────────────────┐
 │mpath0          mpath             ││ No driver attached to these devices.                         │
 │pchb0           pchb              ││                                                              │
@@ -27,4 +27,4 @@
 │xhci0           xhci              ││                                                              │
 │10 devices      ⚠ no driver       ││ t shows them in the tree                                     │
 └──────────────────────────────────┘└──────────────────────────────────────────────────────────────┘
- j k move  Tab manual  PgDn scroll  t tree  / find  1-4 tabs  ? help  q quit
+ j k move  Tab manual  PgDn scroll  t tree  / find  1-5 tabs  ? help  q quit

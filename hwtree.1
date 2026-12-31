@@ -52,8 +52,8 @@ as in
 A device with one child and no facts of its own shares a row with the
 child, as in
 .Sq ppb0 \(em pci1 .
-Devices that have no driver show as one row under their parent, with a
-warning sign.
+Devices with no driver share one row under their parent, with a warning
+sign.
 The devices in
 .Va hw.sensors
 that the boot messages do not name are under
@@ -107,9 +107,9 @@ Show more: each device on its own row, the virtual interfaces, the boot
 messages that name no device and the interrupt counters at 0.
 .El
 .Pp
-Give the name of one or more devices, such as
+Name one or more devices, such as
 .Ar em0 ,
-to see only those devices, their parents and their children.
+to see only them, their parents and their children.
 With
 .Fl d ,
 only those devices are shown.
@@ -121,9 +121,7 @@ and the message buffer that
 .Xr dmesg 8
 prints.
 The boot messages give the tree.
-In the message buffer,
-.Nm
-finds the devices that attached or detached after boot.
+The message buffer gives the devices that attached or detached after boot.
 If the message buffer has wrapped,
 .Nm
 says so, because it can miss some of these devices.
@@ -135,8 +133,7 @@ values, the interrupt counts, the sensors, the network interfaces and the
 mounted filesystems.
 As root, it reads the PCI configuration space: the IDs, link, interrupts,
 power states and memory of each function.
-As root or as a member of the group wheel, it reads the USB devices, which
-gives their IDs, speed and power.
+As root or wheel, it reads the IDs, speed and power of the USB devices.
 .Pp
 For each driver,
 .Nm
@@ -206,14 +203,13 @@ and USB IDs, so the header says
 .Ss The screen
 With
 .Fl i ,
-the screen has four tabs: Tree, Blocks, Drivers and Interrupts.
+the screen has five tabs: Tree, Blocks, Drivers, Interrupts and QR.
 .Pp
 The Tree tab shows the tree on the left.
-A mark at the end of each branch shows if the row is open or closed.
 A closed device gives the number of devices under it in brackets.
 The right side shows the selected device.
-It gives the line of its manual, what the boot messages say and the facts
-of the other sources.
+It gives the line of its manual, its boot messages and the facts of the
+other sources.
 For a SATA controller, it shows a table of its ports and their disks.
 .Pp
 The Blocks tab shows the blocks of
@@ -231,8 +227,12 @@ goes back to the list.
 .Pp
 The Interrupts tab lists the devices by their interrupts now, the busiest
 first.
-The right side shows each counter of the selected device and what the
-numbers say.
+The right side shows the counters of the selected device.
+.Pp
+The QR tab shows the boot messages of the last boot as QR codes, for a
+phone camera.
+Each code holds a piece of the text, packed with zlib.
+Five codes show each second.
 .Pp
 The
 .Ic m
@@ -246,8 +246,8 @@ New devices are green, and devices that detached are dim.
 .Pp
 The keys:
 .Bl -tag -width Ds
-.It 1 , 2 , 3 , 4
-Show the Tree, Blocks, Drivers or Interrupts tab.
+.It 1-5
+Show the Tree, Blocks, Drivers, Interrupts or QR tab.
 .It Up , Down , k , j
 Move up or down one row.
 In a manual, scroll one line.
@@ -266,6 +266,8 @@ On a driver, go into its manual.
 In the Blocks tab, show the selected device in the tree.
 .It + , -
 Open all rows, or close all rows.
+.It Space , Left , Right
+In the QR tab, stop or start the codes, or step back or on.
 .It b
 Show the blocks, or the tree again.
 .It d
@@ -296,8 +298,8 @@ Show the manual in
 and its pager.
 Quit the pager to come back.
 .It / , n , N
-Find a device by its name or description, then find the next match, or
-the match before.
+Find a device by its name or description, then the next match or the one
+before.
 In the Drivers tab, find a driver.
 In a manual, find a word, with no regard to case.
 .It s
@@ -333,8 +335,7 @@ The default is
 .It Ev LC_CTYPE
 With a UTF-8 locale,
 .Nm
-draws the tree with lines, and the manuals have UTF-8 quotes and dashes.
-In other locales, it uses ASCII.
+draws lines, half blocks, quotes and dashes in UTF-8; else it uses ASCII.
 .It Ev NO_COLOR
 If set, the screen has no colours.
 .It Ev TERM

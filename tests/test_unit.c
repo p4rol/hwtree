@@ -20,10 +20,12 @@
  * addresses are made at run time, so that no file holds one.
  */
 
+#include <err.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <zlib.h>
 
 #include "hwtree.h"
 
@@ -1236,9 +1238,254 @@ test_pci(void)
 	CHECK(pci_cap_name(0, 0x01) == NULL);
 }
 
-int
-main(void)
+
+static int
+dark(const struct qrcode *q, int x, int y)
 {
+	return q->m[y * q->size + x];
+}
+
+static void
+test_qr(void)
+{
+	static const unsigned char hello[16] = { 32, 91, 11, 120, 209, 114,
+	    220, 77, 67, 64, 236, 17, 236, 17, 236, 17 };
+	static const unsigned char hecc[10] = { 196, 35, 39, 119, 235, 215,
+	    231, 226, 93, 23 };
+	unsigned char ecc[10], *b;
+	struct qrcode q;
+	struct qrstream st;
+	struct snap s;
+	struct buf all = { 0 };
+	char *t, *text, *m1, *m2;
+	uLongf n;
+	int i;
+
+	/* Bytes in byte mode, as the tables of the standard give them. */
+	CHECK(qr_capacity(1, QR_L) == 17 && qr_capacity(1, QR_M) == 14);
+	CHECK(qr_capacity(1, QR_Q) == 11 && qr_capacity(1, QR_H) == 7);
+	CHECK(qr_capacity(5, QR_L) == 106 && qr_capacity(9, QR_L) == 230);
+	CHECK(qr_capacity(10, QR_L) == 271 && qr_capacity(40, QR_L) == 2953);
+	CHECK(qr_capacity(40, QR_M) == 2331 && qr_capacity(40, QR_Q) == 1663);
+	CHECK(qr_capacity(40, QR_H) == 1273);
+	CHECK(qr_capacity(0, QR_L) == 0 && qr_capacity(41, QR_L) == 0);
+
+	/* Format and version information. */
+	CHECK(qr_format_bits(QR_M, 0) == 0x5412);
+	CHECK(qr_format_bits(QR_L, 0) == 0x77c4);
+	CHECK(qr_version_bits(7) == 0x07c94);
+	CHECK(qr_version_bits(40) == 0x28c69);
+
+	/* Reed-Solomon: the words of "HELLO WORLD", version 1-M. */
+	qr_ecc(hello, sizeof(hello), 10, ecc);
+	CHECK(memcmp(ecc, hecc, sizeof(ecc)) == 0);
+
+	/* The patterns: finders, the dark module, the size. */
+	CHECK(qr_encode((const unsigned char *)"hwtree", 6, 1, QR_M, &q) == 0);
+	CHECK(q.size == 21 && dark(&q, 0, 0) && dark(&q, 6, 6) &&
+	    !dark(&q, 7, 7) && dark(&q, 8, 13) && dark(&q, 20, 0) &&
+	    dark(&q, 0, 20) && !dark(&q, 7, 0));
+	qr_free(&q);
+	CHECK(qr_encode((const unsigned char *)"hwtree", 6, 40, QR_H, &q) == 0);
+	CHECK(q.size == 177 && dark(&q, 170, 170) && !dark(&q, 169, 169) &&
+	    dark(&q, 169, 168));
+	qr_free(&q);
+	/* Too much for the version. */
+	CHECK(qr_encode((const unsigned char *)"0123456789abcdefgh", 18, 1,
+	    QR_L, &q) == -1);
+
+	/* The stream: the last boot, private values hidden, packed. */
+	memset(&s, 0, sizeof(s));
+	m1 = mac(0x55);
+	m2 = mac(0x66);
+	s.text[SRC_DMESG] = xasprintf("OpenBSD 7.9 (GENERIC) #1: Mon Jan  1\n"
+	    "em0 at pci0 dev 25 function 0 \"Intel\" rev 0x00: address %s\n"
+	    "OpenBSD 8.0 (GENERIC.MP) #2: Tue Jan  2\n"
+	    "em0 at pci0 dev 25 function 0 \"Intel\" rev 0x00: address %s\n",
+	    m1, m2);
+	text = qr_text(&s, 0);
+	CHECK(text != NULL && starts(text, "OpenBSD 8.0 ") &&
+	    strstr(text, m2) == NULL && strstr(text, "(hidden)") != NULL);
+	t = qr_text(&s, 1);
+	CHECK(t != NULL && strstr(t, m2) != NULL && strstr(t, m1) == NULL &&
+	    strstr(t, "7.9") == NULL);
+	free(t);
+	free(m1);
+	free(m2);
+	free(s.text[SRC_DMESG]);
+	s.text[SRC_DMESG] = NULL;
+	CHECK(qr_text(&s, 0) == NULL);
+
+	/* Long enough for many pieces: the pieces join to the text again. */
+	for (i = 0; i < 40; i++)
+		buf_printf(&all, "%sdevice%d at pci%d dev %d function 0 rev "
+		    "0x%02x\n", text, i, i % 3, i * 7 % 31, i * 13 % 256);
+	free(text);
+	text = buf_take(&all);
+	CHECK(qr_pack(text, &st) == 0 && st.textlen == strlen(text));
+	CHECK(qr_plan(&st, 5) == 0 && st.nframes > 1 && st.ver <= 5);
+	CHECK((size_t)st.nframes * st.chunk >= st.len &&
+	    (size_t)(st.nframes - 1) * st.chunk < st.len);
+	CHECK(qr_capacity(st.ver, st.level) >= st.chunk + QR_HEAD);
+	CHECK(st.ver == 1 || qr_capacity(st.ver - 1, QR_L) <
+	    st.chunk + QR_HEAD);
+	b = xmalloc(QR_HEAD + st.chunk);
+	for (i = 0; i < st.nframes; i++) {
+		size_t k = qr_piece(&st, i, b);
+
+		CHECK(b[0] == 1 && b[1] == i && b[2] == st.nframes &&
+		    b[3] == (st.crc >> 24 & 0xff) && b[6] == (st.crc & 0xff));
+		buf_addn(&all, (const char *)b + QR_HEAD, k - QR_HEAD);
+	}
+	free(b);
+	CHECK(all.len == st.len && memcmp(all.s, st.data, st.len) == 0);
+	t = xmalloc(st.textlen + 1);
+	n = st.textlen;
+	CHECK(uncompress((Bytef *)t, &n, (const Bytef *)all.s, all.len) ==
+	    Z_OK && n == st.textlen && memcmp(t, text, n) == 0);
+	free(t);
+	free(all.s);
+	CHECK(qr_frame(&st, 0, &q) == 0 && q.ver == st.ver);
+	qr_free(&q);
+	CHECK(qr_frame(&st, st.nframes, &q) == -1);
+	/* A window too small for 255 pieces, or for any code. */
+	CHECK(qr_plan(&st, 1) == -1 || st.nframes <= 255);
+	CHECK(qr_plan(&st, 0) == -1);
+	/* One piece: the highest level that the version holds. */
+	CHECK(qr_plan(&st, 40) == 0 && st.nframes == 1 &&
+	    qr_capacity(st.ver, st.level) >= st.len + QR_HEAD &&
+	    (st.level == QR_H || qr_capacity(st.ver, st.level + 1) <
+	    st.len + QR_HEAD));
+	qr_stream_free(&st);
+	free(text);
+}
+
+/* A code as a PBM picture: 4 modules of quiet zone, 3 pixels a module. */
+static void
+write_pbm(const char *path, const struct qrcode *q)
+{
+	FILE *f;
+	int px = 3, quiet = 4, w = (q->size + 2 * quiet) * px, x, y, mx, my;
+	unsigned char byte;
+
+	if ((f = fopen(path, "wb")) == NULL)
+		err(1, "%s", path);
+	fprintf(f, "P4\n%d %d\n", w, w);
+	for (y = 0; y < w; y++) {
+		for (x = 0, byte = 0; x < w; x++) {
+			mx = x / px - quiet;
+			my = y / px - quiet;
+			if (mx >= 0 && mx < q->size && my >= 0 && my < q->size &&
+			    q->m[my * q->size + mx])
+				byte |= 0x80 >> (x % 8);
+			if (x % 8 == 7 || x == w - 1) {
+				fputc(byte, f);
+				byte = 0;
+			}
+		}
+	}
+	fclose(f);
+}
+
+/* A code as text, a row of the code on each line: # is dark. */
+static void
+write_txt(const char *path, const struct qrcode *q)
+{
+	FILE *f;
+	int x, y;
+
+	if ((f = fopen(path, "w")) == NULL)
+		err(1, "%s", path);
+	for (y = 0; y < q->size; y++) {
+		for (x = 0; x < q->size; x++)
+			fputc(q->m[y * q->size + x] ? '#' : '.', f);
+		fputc('\n', f);
+	}
+	fclose(f);
+}
+
+static void
+write_bin(const char *path, const unsigned char *b, size_t n)
+{
+	FILE *f;
+
+	if ((f = fopen(path, "wb")) == NULL || fwrite(b, 1, n, f) != n)
+		err(1, "%s", path);
+	fclose(f);
+}
+
+/*
+ * test_unit -q DIR [DMESG]: writes QR codes for tests/test_qr.sh, and for
+ * a QR reader to check: NAME.pbm, the picture; NAME.bin, the bytes that it
+ * holds; NAME.txt, its modules.  Each version and level, full; and the
+ * stream of DMESG for codes of versions 5, 15 and 40.
+ */
+static int
+qr_samples(const char *dir, const char *dmesg)
+{
+	unsigned char b[3000];
+	struct qrcode q;
+	struct qrstream st;
+	struct snap s;
+	char *path, *text;
+	size_t n, i;
+	int ver, level, max, maxv[3] = { 5, 15, 40 };
+
+	for (ver = 1; ver <= 40; ver++)
+		for (level = QR_L; level <= QR_H; level++) {
+			n = qr_capacity(ver, level);
+			for (i = 0; i < n; i++)
+				b[i] = (i * 31 + ver * 7 + level) & 0xff;
+			if (qr_encode(b, n, ver, level, &q) == -1)
+				errx(1, "version %d, level %d", ver, level);
+			path = xasprintf("%s/v%02d-%c.pbm", dir, ver, "LMQH"[level]);
+			write_pbm(path, &q);
+			free(path);
+			path = xasprintf("%s/v%02d-%c.bin", dir, ver, "LMQH"[level]);
+			write_bin(path, b, n);
+			free(path);
+			path = xasprintf("%s/v%02d-%c.txt", dir, ver, "LMQH"[level]);
+			write_txt(path, &q);
+			free(path);
+			qr_free(&q);
+		}
+	if (dmesg == NULL)
+		return 0;
+	memset(&s, 0, sizeof(s));
+	if (snap_load(&s, dmesg) == -1 || (text = qr_text(&s, 0)) == NULL)
+		errx(1, "%s: no boot messages", dmesg);
+	path = xasprintf("%s/stream.txt", dir);
+	write_bin(path, (const unsigned char *)text, strlen(text));
+	free(path);
+	for (max = 0; max < 3; max++) {
+		if (qr_pack(text, &st) == -1 || qr_plan(&st, maxv[max]) == -1)
+			errx(1, "the stream for version %d", maxv[max]);
+		for (ver = 0; ver < st.nframes; ver++) {
+			n = qr_piece(&st, ver, b);
+			if (qr_frame(&st, ver, &q) == -1)
+				errx(1, "piece %d", ver);
+			path = xasprintf("%s/s%02d-%03d.pbm", dir, maxv[max], ver);
+			write_pbm(path, &q);
+			free(path);
+			path = xasprintf("%s/s%02d-%03d.bin", dir, maxv[max], ver);
+			write_bin(path, b, n);
+			free(path);
+			qr_free(&q);
+		}
+		qr_stream_free(&st);
+	}
+	free(text);
+	for (i = 0; i < NSRC; i++)
+		free(s.text[i]);
+	free(s.note);
+	return 0;
+}
+
+int
+main(int argc, char *argv[])
+{
+	if (argc >= 3 && strcmp(argv[1], "-q") == 0)
+		return qr_samples(argv[2], argc > 3 ? argv[3] : NULL);
 	glyphs_init(1);
 	test_names();
 	test_shapes();
@@ -1251,6 +1498,7 @@ main(void)
 	test_explain();
 	test_interrupts();
 	test_pci();
+	test_qr();
 	if (failures) {
 		fprintf(stderr, "unit tests: %d of %d checks failed\n", failures,
 		    checks);

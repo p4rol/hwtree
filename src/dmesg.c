@@ -137,6 +137,22 @@ dmesg_machine(const char *text)
 	return arch;
 }
 
+/* The text from its last line "OpenBSD 8.0 ...": the last boot. */
+const char *
+dmesg_last_boot(const char *text)
+{
+	const char *p = text, *last = text;
+
+	for (;;) {
+		if (is_header(p))
+			last = p;
+		if ((p = strchr(p, '\n')) == NULL)
+			break;
+		p++;
+	}
+	return last;
+}
+
 static ssize_t
 last_header(const struct lines *l)
 {

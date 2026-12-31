@@ -359,6 +359,35 @@ start 100 30 en_US.UTF-8 -i -f ../dmesg/mail.txt
 keys 4
 check intr-dmesg
 keys q
+# 18. The QR tab: the boot messages as QR codes. 5 and Space stop the
+#     codes at the first; Right and Left step, round to the last; p shows
+#     the private values after a question (the snapshot has none, so the
+#     codes stay; test_unit.c checks the change). In a tall window, the
+#     facts go over the code. In the C locale at 80x24, no code fits, and
+#     the keys line has no keys for codes. A dmesg file has no tab 4, but
+#     it has tab 5.
+start 80 24 en_US.UTF-8 -i -f desktop
+keys 5 Space
+check qr
+keys Right
+check qr-next
+keys Left Left
+check qr-last
+keys p y
+check qr-private
+keys q
+start 80 60 en_US.UTF-8 -i -f laptop
+keys 5 Space
+check qr-tall
+keys q
+start 80 24 C -i -f laptop
+keys 5
+check qr-ascii
+keys q
+start 100 30 en_US.UTF-8 -i -f ../dmesg/mail.txt
+keys 5 Space
+check qr-dmesg
+keys q
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then
 	echo "test_screen: wrote $n golden screens"

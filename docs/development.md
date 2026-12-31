@@ -56,6 +56,10 @@ live system ──► source text ──► hide ──► parse ──► model
 6. **Views** (`src/views.c`, `src/screen.c`). The tree, the list and the
    blocks print the rows or the model. The screen draws them with curses.
 
+7. **QR codes** (`src/qr.c`). The QR tab packs the boot messages with
+   zlib and shows them as a stream of QR codes, made by the encoder in
+   the same file. [qr.md](qr.md) gives the format of the stream.
+
 ## pledge and unveil
 
 pledge(2) kills a process that reads `kern.msgbuf`, the `hw.*` strings or
@@ -99,7 +103,8 @@ for the manuals.
 
 | Test | What it checks |
 |------|----------------|
-| `tests/test_unit.c` | Names, the line shapes of the parser, the join of the message buffer, hiding, formats. |
+| `tests/test_unit.c` | Names, the line shapes of the parser, the join of the message buffer, hiding, formats, the QR encoder and stream. |
+| `tests/test_qr.sh` | With zbarimg(1) (the zbar package), each QR version and level, filled to the end, and the stream of a test snapshot read back from pictures. Without it, the test is skipped. |
 | `tests/test_golden.sh` | Every view of each snapshot in `tests/cases`, at three widths, in UTF-8 and ASCII, against `tests/golden`. |
 | `tests/test_private.sh` | The test snapshots hold no private values; a made-up snapshot full of them shows none without `-p`. |
 | `tests/man` | Short test manuals for the screen tests: `MANPATH` points there, so the screens do not change with the manuals of the system. |

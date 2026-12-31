@@ -87,7 +87,7 @@ as a member of the group wheel.
 
 ## The screen
 
-`hwtree -i` opens the screen. It has four tabs:
+`hwtree -i` opens the screen. It has five tabs:
 
 - **Tree** shows the tree on the left and the selected device on the right.
   A closed device gives the number of devices under it, as `acpi0 (79)`.
@@ -99,6 +99,10 @@ as a member of the group wheel.
   first. The right side shows each counter of the selected device, such
   as the queues of a network card, and what the numbers say. `clock` and
   `ipi` are counters of the kernel, not devices.
+- **QR** shows the boot messages of the last boot as QR codes, for a phone
+  camera. Each code holds a piece of the text, packed with zlib, and the
+  codes follow each other, five each second. No program reads them yet:
+  [qr.md](docs/qr.md) gives the format.
 
 `m` opens the manual of the driver, with the bold and underlined words of
 `man`. The left side of a manual lists its sections and the manuals that
@@ -121,13 +125,14 @@ for is named at the end. Use it to learn what `dmesg` says.
 
 | Key | What it does |
 |-----|--------------|
-| `1`, `2`, `3`, `4` | Shows the Tree, Blocks, Drivers or Interrupts tab. |
+| `1-5` | Shows the Tree, Blocks, Drivers, Interrupts or QR tab. |
 | `Up`, `Down`, `k`, `j` | Moves one row. In a manual, scrolls one line. |
 | `PgUp`, `PgDn`, `Home`, `End` | Moves one page, or to the first or last row. In the Drivers tab, `PgUp` and `PgDn` scroll the manual. |
 | `Right`, `l` | Opens the row, or moves to its first child. |
 | `Left`, `h` | Closes the row, or moves to its parent. |
 | `Enter`, `Space` | Opens or closes the row. On a driver, goes into its manual. |
 | `+`, `-` | Opens all rows, or closes all rows. |
+| `Space`, `Left`, `Right` | In the QR tab, stops or starts the codes, or shows the one before or after. |
 | `b` | Shows the blocks, or the tree again. |
 | `d` | Shows what the kernel said about the device, or its details again. |
 | `e` | Explains the boot messages of the device. `PgUp` and `PgDn` scroll the text of `d` and `e`. |
@@ -192,12 +197,17 @@ no sensors, interfaces, mounts, or PCI and USB IDs: the details say so.
 - [development.md](docs/development.md) tells how the code works and how
   to test it.
 - [writing.md](docs/writing.md) gives the rules for the text people read.
+- [qr.md](docs/qr.md) gives the format of the QR codes of the QR tab.
 - [SECURITY.md](SECURITY.md) tells how to report a vulnerability.
 
 ## Bugs
 
 Report bugs in [GitHub Issues](https://github.com/p4rol/hwtree/issues).
 Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
+
+## Trademarks
+
+QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 
 ## Licence
 

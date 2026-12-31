@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
-  1 Tree   2 Blocks  [3 Drivers]  4 Interrupts
+  1 Tree   2 Blocks  [3 Drivers]  4 Interrupts   5 QR
 ┌ Drivers 55 ──────────────────────┐┏ hwtree(1) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │acpi0           acpi              │┃ NAME                                                         ┃
 │acpibtn0–1      acpibtn           │┃      hwtree – show the hardware as a tree, as blocks or on a ┃
@@ -23,8 +23,8 @@
 │cpu0–3          cpu               │┃      driver with the next numbers and no children share a    ┃
 │drm0            drm               │┃      row, as in ‘cpu0–3’.  A device with one child and no    ┃
 │em0             em                │┃      facts of its own shares a row with the child, as in     ┃
-│ichiic0         ichiic            │┃      ‘ppb0 — pci1’.  Devices that have no driver show as one ┃
-│igc0            igc               │┃      row under their parent, with a warning sign.  The       ┃
-│iic0            iic               │┃ PgDn: 290 more lines                                         ┃
+│ichiic0         ichiic            │┃      ‘ppb0 — pci1’.  Devices with no driver share one row    ┃
+│igc0            igc               │┃      under their parent, with a warning sign.  The devices   ┃
+│iic0            iic               │┃ PgDn: 294 more lines                                         ┃
 └──────────────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
  j k scroll  Tab next  Enter go  / find  m reader  Esc list  ? help  q quit

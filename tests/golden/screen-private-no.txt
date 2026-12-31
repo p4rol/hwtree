@@ -1,5 +1,5 @@
  hwtree  Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A7…
- [1 Tree]  2 Blocks   3 Drivers
+ [1 Tree]  2 Blocks   3 Drivers   5 QR
 ┌ Devices ──────────────────────┐┌ mainbus0 ───────────────────────────────────┐
 │▾ mainbus0                     ││ mainbus(4): device tree root                │
 │  ├─▸ cpu0–3  47 °C            ││ The root of the tree                        │
@@ -21,4 +21,4 @@
 │  │ ├─▾ bcmpcie0 ─ pci0 ─ ppb0…││                                             │
 │  │ │ └─▸ xhci0 (5)            ││                                             │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

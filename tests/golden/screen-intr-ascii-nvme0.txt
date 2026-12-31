@@ -1,5 +1,5 @@
  hwtree  EXAMPLE Laptop 14 - i7-1260P - 4 CPUs - 15.8G - OpenBSD 8.0 amd64
-  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]
+  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]  5 QR
 + Interrupts - 509 a second -----++ nvme0 -------------------------------------+
 |  DEVICE      NOW/s   SINCE BOOT|| nvme(4): Non-Volatile Memory Host Contr... |
 |  iwx0          310      450 740|| Attached to pci1: device 0, function 0     |
@@ -21,4 +21,4 @@
 |                                || other       AER (error reports),           |
 |                                || Enter: the tree   m: nvme(4)               |
 +--------------------------------++--------------------------------------------+
- j k move  Enter tree  m manual  s sort  / find  1-4 tabs  ? help  q quit
+ j k move  Enter tree  m manual  s sort  / find  1-5 tabs  ? help  q quit

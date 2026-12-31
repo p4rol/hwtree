@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE Laptop 14 - i7-1260P - 4 CPUs - 15.8G - OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [5 QR]
+
+  The window is too small for a QR code of the boot messages.
+  A UTF-8 terminal puts two rows of a code in one line.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ p private  1-5 tabs  ? help  q quit
