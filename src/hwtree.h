@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.8.0"
+#define HWTREE_VERSION	"1.9.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -162,10 +162,32 @@ struct sval {
 	int	 has_num;
 };
 
+#define MAXBARS	6
+#define MAXCAPS	48
+
+/* A base address register: a range of memory or of I/O ports. */
+struct pcibar {
+	int	 reg;		/* 0x10 to 0x24 */
+	int	 io, prefetch;
+	unsigned long long addr, size;
+};
+
 struct pcirow {
 	int	 domain, bus, dev, func;
 	unsigned vendor, product, class, subclass, rev;
 	int	 gen, width, maxgen, maxwidth;	/* PCI Express link, 0 if none */
+	int	 aspm;		/* the link's power saving: 1 L0s, 2 L1; -1 */
+	char	 pin;		/* the interrupt line, 'A' to 'D'; 0 if none */
+	int	 pinoff;	/* the line is turned off */
+	int	 msi, msien, msion;	/* MSI vectors: can do, enabled; on */
+	int	 msix, msixon;	/* MSI-X vectors, on */
+	int	 msixbar, msixpba;	/* the BARs of its table and bits; -1 */
+	int	 power;		/* the D state now, -1 if not read */
+	char	 sleep[16];	/* the states it can sleep in: "D1,D3" */
+	struct pcibar bar[MAXBARS];
+	int	 nbar;
+	unsigned caps[MAXCAPS], ecaps[MAXCAPS];	/* capability IDs */
+	int	 ncaps, necaps;
 	int	 used;
 };
 
@@ -283,6 +305,12 @@ int	 node_freq(const struct node *, double *);
 int	 node_children(const struct node *);
 const char *speed_name(const char *);
 const struct mdrv *model_manual(const struct model *, const char *);
+
+/* pci.c: the PCI functions, for root */
+void	 parse_pci(struct model *, const char *);
+const char *pci_class_name(unsigned, unsigned);
+const char *pci_cap_name(int, unsigned);
+void	 pci_lines(const struct pcirow *, struct lines *, int);
 
 /* intr.c: the interrupt counters */
 struct nintr {

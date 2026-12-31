@@ -128,6 +128,49 @@ if [ "$(id -u)" = 0 ]; then
 	awk '{ print $2 }' "$tmp/p/pci" | sort |
 	    diff "$tmp/want" - >"$tmp/diff" ||
 	    problem "the PCI functions are not those of pcidump: $(cat "$tmp/diff")"
+	# The BARs, the capabilities, MSI, MSI-X and the power state, as
+	# pcidump -v gives them, in one form: "0 1:0:0 bar 0x10 0xdf1/0x100".
+	pcidump -v | awk '
+	function h(x) { sub(/^0x0*/, "", x); return "0x" (x == "" ? "0" : x) }
+	/^Domain \/dev\/pci/ { d = $2; sub(/.*pci/, "", d); sub(/:$/, "", d) }
+	/^ [0-9]+:[0-9]+:[0-9]+: / { f = d " " $1; sub(/:$/, "", f); c = "" }
+	/: BAR (mem|io) / { r = $1; sub(/:$/, "", r)
+		a = $NF; split(a, p, "/")
+		print f, "bar", h(r), h(p[1]) "/" h(p[2]) }
+	/: Capability 0x/ { c = $3; sub(/:$/, "", c); print f, "cap", c }
+	/: Enhanced Capability 0x/ { e = $4; sub(/:$/, "", e)
+		print f, "ecap", e; c = "" }
+	/^\t\tState: D/ && c == "0x01" { print f, "power", $2 }
+	/^\t\tEnabled: / && c == "0x05" { v = $5; gsub(/[^0-9]/, "", v)
+		print f, "msi", $3 + 0, v + 0, ($2 == "yes;") ? "on" : "off" }
+	/^\t\tEnabled: / && c == "0x11" { b = $NF
+		sub(/:.*/, "", b); print f, "msix", $5 + 0,
+		($2 == "yes;") ? "on" : "off", "bar", b }
+	' | sort >"$tmp/want"
+	awk '
+	function h(x) { sub(/^0x0*/, "", x); return "0x" (x == "" ? "0" : x) }
+	{ f = $1 " " $2
+	for (i = 3; i <= NF; i++) {
+		if ($i == "bar" && i + 4 <= NF && $(i + 2) ~ /^(io|mem)/) {
+			print f, "bar", h($(i + 1)), h($(i + 3)) "/" h($(i + 4))
+			i += 4
+		} else if ($i == "caps" || $i == "ecaps") {
+			n = split($(i + 1), c, ",")
+			for (j = 1; j <= n; j++)
+				print f, ($i == "caps" ? "cap" : "ecap"), "0x" c[j]
+			i++
+		} else if ($i == "power") {
+			print f, "power", $(i + 1); i += 3
+		} else if ($i == "msi") {
+			print f, "msi", $(i + 1), $(i + 2), $(i + 3); i += 3
+		} else if ($i == "msix") {
+			print f, "msix", $(i + 1), $(i + 2), "bar", $(i + 4)
+			i += 6
+		}
+	} }' "$tmp/p/pci" | sort |
+	    diff "$tmp/want" - >"$tmp/diff" ||
+	    problem "the PCI detail is not that of pcidump -v: $(cat "$tmp/diff")"
+	grep -q ' bar 0x' "$tmp/p/pci" || problem "no BARs in the pci source"
 	usbdevs | grep -c 'addr ' >"$tmp/want"
 	grep -c . "$tmp/p/usb" | diff "$tmp/want" - >/dev/null ||
 	    problem "the USB devices are not those of usbdevs"

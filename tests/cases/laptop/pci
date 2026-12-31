@@ -1,10 +1,10 @@
-0 0:0:0 vendor 8086 product 4621 class 06 subclass 00 rev 02
-0 0:2:0 vendor 8086 product 46a6 class 03 subclass 00 rev 0c
-0 0:20:0 vendor 8086 product 51ed class 0c subclass 03 rev 01
-0 0:20:3 vendor 8086 product 51f0 class 02 subclass 80 rev 01
-0 0:29:0 vendor 8086 product 51b0 class 06 subclass 04 rev 01 link gen3 x4 max gen4 x4
-0 0:31:0 vendor 8086 product 5182 class 06 subclass 01 rev 01
-0 0:31:3 vendor 8086 product 51c8 class 04 subclass 01 rev 01
-0 0:31:4 vendor 8086 product 51a3 class 0c subclass 05 rev 01
-0 0:31:5 vendor 8086 product 51a4 class 0c subclass 80 rev 01
-0 2:0:0 vendor 144d product a808 class 01 subclass 08 rev 00 link gen3 x4 max gen3 x4
+0 0:0:0 vendor 8086 product 4621 class 06 subclass 00 rev 02 caps 09
+0 0:2:0 vendor 8086 product 46a6 class 03 subclass 00 rev 0c pin A off power D0 can D3 msi 1 1 on caps 09,10,05,01 bar 0x10 mem 0x603c000000 0x1000000 bar 0x18 mem-pf 0x4000000000 0x10000000 bar 0x20 io 0x3000 0x40
+0 0:20:0 vendor 8086 product 51ed class 0c subclass 03 rev 01 pin A off power D0 can D3 msi 8 1 on caps 01,05 bar 0x10 mem 0x6040100000 0x10000
+0 0:20:3 vendor 8086 product 51f0 class 02 subclass 80 rev 01 pin A off power D0 can D3 msi 1 1 off msix 16 on bar 0 pba 0 caps 01,05,10,11 ecaps 18,1e bar 0x10 mem 0x6040108000 0x4000
+0 0:29:0 vendor 8086 product 51b0 class 06 subclass 04 rev 01 pin A off link gen3 x4 max gen4 x4 aspm 2 msi 1 1 on power D0 can D3 caps 10,05,0d,01 ecaps 01,0d,1f
+0 0:31:0 vendor 8086 product 5182 class 06 subclass 01 rev 01 caps 09
+0 0:31:3 vendor 8086 product 51c8 class 04 subclass 01 rev 01 pin A off power D0 can D3 msi 1 1 on caps 01,09,10,05 bar 0x10 mem 0x6040110000 0x4000 bar 0x20 mem 0x6040000000 0x100000
+0 0:31:4 vendor 8086 product 51a3 class 0c subclass 05 rev 01 pin A bar 0x10 mem 0x6040120000 0x100 bar 0x20 io 0xefa0 0x20
+0 0:31:5 vendor 8086 product 51a4 class 0c subclass 80 rev 01 bar 0x10 mem 0x50400000 0x1000
+0 2:0:0 vendor 144d product a808 class 01 subclass 08 rev 00 pin A off power D0 can D3 msi 32 1 off link gen3 x4 max gen3 x4 aspm 2 msix 33 on bar 0 pba 0 caps 01,05,10,11 ecaps 01,03,04,19,18,1e bar 0x10 mem 0x6a100000 0x4000

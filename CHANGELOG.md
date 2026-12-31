@@ -1,5 +1,16 @@
 # Changes
 
+## 1.9.0 (2026-12-31)
+
+- As root, the details of a PCI function show more, as `pcidump -v`
+  gives it, in words: the class by name, the power saving of the PCI
+  Express link, MSI and MSI-X with their vectors, the interrupt line, the
+  power state, the memory and the I/O ports, and the other capabilities.
+  Only the IDs of the capabilities are read: the serial number stays out.
+- Without root, the details say "PCI IDs, memory and power: run as root".
+- As root, `tests/test_live.sh` compares the new values with
+  `pcidump -v`.
+
 ## 1.8.0 (2026-12-31)
 
 - A guide, hwtree-dmesg(7), reads the boot messages of one machine: the

@@ -341,31 +341,6 @@ parse_mounts(struct model *m, const char *text)
 	lines_free(&l);
 }
 
-static void
-parse_pci(struct model *m, const char *text)
-{
-	struct lines l = { 0 };
-	struct pcirow r;
-	size_t i;
-
-	lines_split(&l, text);
-	m->pci = xcalloc(l.n, sizeof(*m->pci));
-	for (i = 0; i < l.n; i++) {
-		const char *link;
-
-		memset(&r, 0, sizeof(r));
-		if (sscanf(l.v[i], "%d %d:%d:%d vendor %x product %x class %x "
-		    "subclass %x rev %x", &r.domain, &r.bus, &r.dev, &r.func,
-		    &r.vendor, &r.product, &r.class, &r.subclass, &r.rev) != 9)
-			continue;
-		if ((link = strstr(l.v[i], " link ")) != NULL)
-			sscanf(link, " link gen%d x%d max gen%d x%d", &r.gen,
-			    &r.width, &r.maxgen, &r.maxwidth);
-		m->pci[m->npci++] = r;
-	}
-	lines_free(&l);
-}
-
 static char *
 field(char **p)
 {

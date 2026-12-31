@@ -133,8 +133,8 @@ also reads
 .Xr sysctl 2
 values, the interrupt counts, the sensors, the network interfaces and the
 mounted filesystems.
-As root, it reads the PCI configuration space, which gives the vendor and
-product IDs and the speed of each PCI Express link.
+As root, it reads the PCI configuration space: the IDs, link, interrupts,
+power states and memory of each function.
 As root or as a member of the group wheel, it reads the USB devices, which
 gives their IDs, speed and power.
 .Pp

@@ -81,9 +81,9 @@ xhci0      49      431 223      3
 …
 ```
 
-Run hwtree as root to see the PCI vendor and product IDs and the speed of
-each PCI Express link. To see the USB IDs, run it as root or as a member of
-the group wheel.
+Run hwtree as root to see the PCI details of each function: its IDs, link,
+interrupts, power states and memory. To see the USB IDs, run it as root or
+as a member of the group wheel.
 
 ## The screen
 

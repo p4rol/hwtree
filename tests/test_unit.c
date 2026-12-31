@@ -1079,6 +1079,116 @@ test_interrupts(void)
 	free(s.text[SRC_DMESG_BOOT]);
 }
 
+/* The text of the rows, one line each. */
+static char *
+pci_text(const char *line, int width)
+{
+	struct model m;
+	struct lines l = { 0 };
+	struct buf b = { 0 };
+	size_t i;
+
+	memset(&m, 0, sizeof(m));
+	parse_pci(&m, line);
+	if (m.npci != 1) {
+		free(m.pci);
+		return xstrdup("(no row)");
+	}
+	pci_lines(&m.pci[0], &l, width);
+	for (i = 0; i < l.n; i++)
+		buf_printf(&b, "%s\n", l.v[i]);
+	lines_free(&l);
+	free(m.pci);
+	return buf_take(&b);
+}
+
+static void
+test_pci(void)
+{
+	struct model m;
+	char *t;
+
+	/* A network function with MSI-X: the words in any order. */
+	memset(&m, 0, sizeof(m));
+	parse_pci(&m, "0 1:0:0 vendor 8086 product 15f3 class 02 subclass 00 "
+	    "rev 03 pin A off power D0 can D3 msi 1 1 off msix 5 on bar 3 pba 3 "
+	    "link gen2 x1 max gen2 x1 aspm 2 caps 01,05,11,10 "
+	    "ecaps 01,03,18,1f,1e,7f bar 0x10 mem 0xa1200000 0x100000 "
+	    "bar 0x1c mem 0xa1300000 0x4000\n");
+	CHECK(m.npci == 1);
+	CHECK(m.pci[0].bus == 1 && m.pci[0].vendor == 0x8086);
+	CHECK(m.pci[0].gen == 2 && m.pci[0].maxwidth == 1 && m.pci[0].aspm == 2);
+	CHECK(m.pci[0].pin == 'A' && m.pci[0].pinoff);
+	CHECK(m.pci[0].msi == 1 && !m.pci[0].msion);
+	CHECK(m.pci[0].msix == 5 && m.pci[0].msixon && m.pci[0].msixbar == 3);
+	CHECK(m.pci[0].power == 0 && strcmp(m.pci[0].sleep, "D3") == 0);
+	CHECK(m.pci[0].ncaps == 4 && m.pci[0].caps[2] == 0x11);
+	CHECK(m.pci[0].necaps == 6 && m.pci[0].ecaps[5] == 0x7f);
+	CHECK(m.pci[0].nbar == 2 && m.pci[0].bar[1].reg == 0x1c &&
+	    m.pci[0].bar[1].size == 0x4000 && !m.pci[0].bar[1].io);
+	free(m.pci);
+
+	t = pci_text("0 1:0:0 vendor 8086 product 15f3 class 02 subclass 00 "
+	    "rev 03 pin A off power D0 can D3 msi 1 1 off msix 5 on bar 3 pba 3 "
+	    "link gen2 x1 max gen2 x1 aspm 2 caps 01,05,11,10 "
+	    "ecaps 01,03,18,1f,1e,7f bar 0x10 mem 0xa1200000 0x100000 "
+	    "bar 0x1c mem 0xa1300000 0x4000\n", 54);
+	/* The names of the capabilities wrap as a whole. */
+	EQ(t,
+	    "PCI         8086:15f3, class 02.00, Ethernet\n"
+	    "PCIe link   gen2 x1, can do gen2 x1\n"
+	    "            power saving in L1\n"
+	    "MSI-X       5 vectors, in use\n"
+	    "MSI         1 vector\n"
+	    "power       D0 (on), can sleep in D3\n"
+	    "memory      0xa1200000  1M\n"
+	    "            0xa1300000  16K  MSI-X table and pending bits\n"
+	    "other       AER (error reports), serial number,\n"
+	    "            LTR (latency reports), PTM (precise time),\n"
+	    "            L1 substates, extended 0x7f\n");
+	free(t);
+
+	/* An older snapshot: the IDs and the link only. */
+	t = pci_text("0 2:0:0 vendor 144d product a808 class 01 subclass 08 "
+	    "rev 00 link gen3 x4 max gen3 x4\n", 54);
+	EQ(t,
+	    "PCI         144d:a808, class 01.08, NVMe storage\n"
+	    "PCIe link   gen3 x4, can do gen3 x4\n");
+	free(t);
+
+	/* The line in use, I/O ports, prefetchable memory, an unknown class. */
+	t = pci_text("0 0:31:4 vendor 1234 product 5678 class ff subclass 00 "
+	    "rev 01 pin B power D3 can D1,D2,D3 bar 0x10 mem-pf 0x4000000000 "
+	    "0x10000000 bar 0x20 io 0xefa0 0x20 caps 01,09\n", 54);
+	EQ(t,
+	    "PCI         1234:5678, class ff.00\n"
+	    "line        INTB, in use\n"
+	    "power       D3 (off), can sleep in D1, D2, D3\n"
+	    "memory      0x4000000000  256M  prefetchable\n"
+	    "I/O ports   0xefa0  32B\n"
+	    "other       vendor data\n");
+	free(t);
+
+	/* MSI with some of its vectors: the line is not in use. */
+	t = pci_text("0 0:20:0 vendor 8086 product 51ed class 0c subclass 03 "
+	    "rev 01 pin A msi 8 1 on\n", 54);
+	EQ(t,
+	    "PCI         8086:51ed, class 0c.03, USB\n"
+	    "MSI         1 of 8 vectors in use\n");
+	free(t);
+
+	/* Not a line of the source. */
+	t = pci_text("0 0:0:0 vendor\n", 54);
+	EQ(t, "(no row)");
+	free(t);
+
+	CHECK(strcmp(pci_class_name(0x02, 0x80), "network") == 0);
+	CHECK(strcmp(pci_class_name(0x06, 0x04), "PCI bridge") == 0);
+	CHECK(pci_class_name(0x0b, 0x00) == NULL);
+	CHECK(strcmp(pci_cap_name(1, 0x01), "AER (error reports)") == 0);
+	CHECK(pci_cap_name(0, 0x01) == NULL);
+}
+
 int
 main(void)
 {
@@ -1093,6 +1203,7 @@ main(void)
 	test_dmesg_file();
 	test_explain();
 	test_interrupts();
+	test_pci();
 	if (failures) {
 		fprintf(stderr, "unit tests: %d of %d checks failed\n", failures,
 		    checks);

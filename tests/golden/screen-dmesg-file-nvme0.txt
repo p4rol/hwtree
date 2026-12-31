@@ -8,7 +8,7 @@
 │  ├─▸ cpu0–3                            ││ rev 0x00                                               │
 │  ├── ioapic0                           ││ msix, NVMe 1.3                                         │
 │  ├─▾ pci0                              ││                                                        │
-│  │ ├── pchb0                           ││ PCI IDs, class and link: not in the boot messages      │
+│  │ ├── pchb0                           ││ PCI IDs, memory and power: not in the boot messages    │
 │  │ ├─▸ inteldrm0 (2)                   ││                                                        │
 │  │ ├─▸ xhci0 (5)                       ││ scsibus1                                               │
 │  │ ├── iwx0                            ││ scsi(4): SCSI system                                   │

@@ -939,18 +939,12 @@ detail_node(struct ui *u, struct lines *l, struct node *n)
 	}
 	if (n->pci != NULL) {
 		lines_add(l, xstrdup(""));
-		lines_add(l, xasprintf("PCI %04x:%04x, class %02x/%02x, rev %02x",
-		    n->pci->vendor, n->pci->product, n->pci->class,
-		    n->pci->subclass, n->pci->rev));
-		if (n->pci->maxwidth > 0)
-			lines_add(l, xasprintf("PCIe link gen%d x%d, can do gen%d x%d",
-			    n->pci->gen, n->pci->width, n->pci->maxgen,
-			    n->pci->maxwidth));
+		pci_lines(n->pci, l, u->dwidth);
 	} else if (n->parent && n->parent->pcibus >= 0 && !m->have[SRC_PCI]) {
 		lines_add(l, xstrdup(""));
 		lines_add(l, xstrdup(model_bootonly(m) ?
-		    "PCI IDs, class and link: not in the boot messages" :
-		    "PCI IDs, class and link: run as root"));
+		    "PCI IDs, memory and power: not in the boot messages" :
+		    "PCI IDs, memory and power: run as root"));
 	}
 }
 

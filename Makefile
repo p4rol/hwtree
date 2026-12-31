@@ -27,7 +27,7 @@ WARNFLAGS=	-std=c99 -Wall -Wextra -Wpedantic -Wshadow -Wpointer-arith \
 		-Wformat=2 -Werror
 ALL_CFLAGS=	$(WARNFLAGS) $(CFLAGS) -Isrc
 
-LIBSRCS=	src/dmesg.c src/explain.c src/hide.c src/intr.c src/manual.c src/model.c src/rows.c src/snapshot.c \
+LIBSRCS=	src/dmesg.c src/explain.c src/hide.c src/intr.c src/manual.c src/model.c src/pci.c src/rows.c src/snapshot.c \
 		src/source.c src/util.c src/views.c
 SRCS=		src/main.c src/screen.c $(LIBSRCS)
 HDRS=		src/hwtree.h

@@ -13,7 +13,7 @@
 │  │ ├─▸ ahci0 ─ scsibus1 (2)            ││ since boot  1 370 672                                  │
 │  │ ├─▾ ppb0 ─ pci1                     ││ now         148 a second                               │
 │  │ │ └── igc0  1000baseT full-duplex  …││                                                        │
-│  │ ├─▾ pcib0 ─ isa0                    ││ PCI IDs, class and link: run as root                   │
+│  │ ├─▾ pcib0 ─ isa0                    ││ PCI IDs, memory and power: run as root                 │
 │  │ │ ├── isadma0                       ││                                                        │
 │  │ │ ├── pckbc0 ─ pckbd0 ─ wskbd0      ││ Press d to see what the kernel said about igc0         │
 │  │ │ └── pcppi0 ─ spkr0                ││ (1 line)                                               │

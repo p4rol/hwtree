@@ -11,7 +11,7 @@
 |    |---- pchb0                         || since boot  3 601                                      |
 |    |-[-] pcib0 - isa0                  || average     0.5 a second since boot                    |
 |    | |---- isadma0                     ||                                                        |
-|    | |---- fdc0 - fd0                  || PCI IDs, class and link: run as root                   |
+|    | |---- fdc0 - fd0                  || PCI IDs, memory and power: run as root                 |
 |    | |-[+] pckbc0 (4)                  ||                                                        |
 |    | `---- pcppi0 - spkr0              || Press d to see what the kernel said about uhci0        |
 |    |-[+] pciide0 (4)                   || (1 line)                                               |

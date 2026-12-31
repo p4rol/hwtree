@@ -430,7 +430,7 @@ src_mounts(void)
 }
 
 static uint32_t
-pci_read(int fd, int bus, int dev, int func, int reg)
+pci_ioctl(int fd, unsigned long req, int bus, int dev, int func, int reg)
 {
 	struct pci_io io;
 
@@ -440,12 +440,136 @@ pci_read(int fd, int bus, int dev, int func, int reg)
 	io.pi_sel.pc_func = func;
 	io.pi_reg = reg;
 	io.pi_width = 4;
-	if (ioctl(fd, PCIOCREAD, &io) == -1)
+	if (ioctl(fd, req, &io) == -1)
 		return 0xffffffff;
 	return io.pi_data;
 }
 
-/* PCI configuration space, read-only, for each domain we may open. */
+#define pci_read(fd, b, d, f, r)	pci_ioctl(fd, PCIOCREAD, b, d, f, r)
+#define pci_mask(fd, b, d, f, r)	pci_ioctl(fd, PCIOCREADMASK, b, d, f, r)
+
+/*
+ * The base address registers: "bar 0x10 mem 0xa1200000 0x100000".  The
+ * kernel keeps the size masks, so nothing is written to the device.
+ */
+static void
+pci_bars(struct buf *b, int fd, int bus, int dev, int func, int last)
+{
+	int reg, at;
+
+	for (reg = 0x10; reg <= last; reg += 4) {
+		uint32_t v = pci_read(fd, bus, dev, func, reg);
+		uint32_t mk = pci_mask(fd, bus, dev, func, reg);
+		unsigned long long addr, size;
+		const char *type;
+
+		at = reg;
+		if (v == 0xffffffff || mk == 0xffffffff || mk == 0)
+			continue;
+		if (v & 1) {
+			addr = v & 0xfffffffc;
+			size = mk & 0xfffffffc;
+			type = "io";
+		} else {
+			addr = v & 0xfffffff0;
+			size = mk & 0xfffffff0;
+			type = (v & 0x8) ? "mem-pf" : "mem";
+			if (((v >> 1) & 3) == 2 && reg + 4 <= last) {
+				reg += 4;
+				addr |= (unsigned long long)
+				    pci_read(fd, bus, dev, func, reg) << 32;
+				size |= (unsigned long long)
+				    pci_mask(fd, bus, dev, func, reg) << 32;
+			}
+		}
+		size &= -size;
+		if (size == 0)
+			continue;
+		buf_printf(b, " bar 0x%02x %s 0x%llx 0x%llx", at, type, addr,
+		    size);
+	}
+}
+
+/*
+ * The capabilities: the PCI Express link and its power saving (ASPM),
+ * MSI, MSI-X, the power states, and the list of the IDs.  Only IDs leave
+ * the extended capabilities: the serial number there is private.
+ */
+static void
+pci_caps(struct buf *b, int fd, int bus, int dev, int func)
+{
+	struct buf ids = { 0 }, eids = { 0 };
+	uint32_t status, c, lc, ls;
+	int cap, n = 0, pcie = 0;
+
+	status = pci_read(fd, bus, dev, func, 0x04) >> 16;
+	cap = (status & 0x10) ?
+	    (int)(pci_read(fd, bus, dev, func, 0x34) & 0xfc) : 0;
+	while (cap != 0 && n++ < 48) {
+		unsigned ctl;
+
+		c = pci_read(fd, bus, dev, func, cap);
+		if (c == 0xffffffff)
+			break;
+		ctl = c >> 16;
+		buf_printf(&ids, "%s%02x", ids.len ? "," : "", c & 0xff);
+		switch (c & 0xff) {
+		case 0x01: {
+			unsigned st = pci_read(fd, bus, dev, func, cap + 4) & 3;
+
+			buf_printf(b, " power D%u can %s%sD3", st,
+			    (ctl & 0x200) ? "D1," : "", (ctl & 0x400) ? "D2," : "");
+			break;
+		}
+		case 0x05:
+			buf_printf(b, " msi %u %u %s", 1u << ((ctl >> 1) & 7),
+			    1u << ((ctl >> 4) & 7), (ctl & 1) ? "on" : "off");
+			break;
+		case 0x10:
+			pcie = 1;
+			lc = pci_read(fd, bus, dev, func, cap + 0x0c);
+			ls = pci_read(fd, bus, dev, func, cap + 0x10);
+			if (((lc >> 4) & 0x3f) != 0)
+				buf_printf(b, " link gen%u x%u max gen%u x%u "
+				    "aspm %u", (ls >> 16) & 0xf,
+				    (ls >> 20) & 0x3f, lc & 0xf, (lc >> 4) & 0x3f,
+				    ls & 3);
+			break;
+		case 0x11:
+			buf_printf(b, " msix %u %s bar %u pba %u",
+			    (ctl & 0x7ff) + 1, (ctl & 0x8000) ? "on" : "off",
+			    pci_read(fd, bus, dev, func, cap + 4) & 7,
+			    pci_read(fd, bus, dev, func, cap + 8) & 7);
+			break;
+		default:
+			break;
+		}
+		cap = (c >> 8) & 0xfc;
+	}
+	if (pcie) {
+		cap = 0x100;
+		n = 0;
+		while (cap >= 0x100 && n++ < 48) {
+			c = pci_read(fd, bus, dev, func, cap);
+			if (c == 0 || c == 0xffffffff)
+				break;
+			buf_printf(&eids, "%s%02x", eids.len ? "," : "",
+			    c & 0xffff);
+			cap = (c >> 20) & 0xffc;
+		}
+	}
+	if (ids.len)
+		buf_printf(b, " caps %s", ids.s);
+	if (eids.len)
+		buf_printf(b, " ecaps %s", eids.s);
+	free(ids.s);
+	free(eids.s);
+}
+
+/*
+ * PCI configuration space, read-only, for each domain we may open: one
+ * line for each function.
+ */
 static char *
 src_pci(void)
 {
@@ -462,8 +586,7 @@ src_pci(void)
 		for (dev = 0; dev < 32; dev++) {
 			nfunc = 1;
 			for (func = 0; func < nfunc; func++) {
-				uint32_t id, cl, hdr, status, c, lc, ls;
-				int cap, n = 0;
+				uint32_t id, cl, hdr, cmd, intr;
 
 				id = pci_read(fd, bus, dev, func, 0x00);
 				if ((id & 0xffff) == 0xffff || id == 0)
@@ -476,26 +599,23 @@ src_pci(void)
 				    "%04x class %02x subclass %02x rev %02x",
 				    dom, bus, dev, func, id & 0xffff, id >> 16,
 				    cl >> 24, (cl >> 16) & 0xff, cl & 0xff);
-				status = pci_read(fd, bus, dev, func, 0x04) >> 16;
-				cap = (status & 0x10) ?
-				    (int)(pci_read(fd, bus, dev, func, 0x34) & 0xfc) : 0;
-				while (cap != 0 && n++ < 48) {
-					c = pci_read(fd, bus, dev, func, cap);
-					if (c == 0xffffffff)
-						break;
-					if ((c & 0xff) == 0x10) {
-						lc = pci_read(fd, bus, dev, func,
-						    cap + 0x0c);
-						ls = pci_read(fd, bus, dev, func,
-						    cap + 0x10) >> 16;
-						if (((lc >> 4) & 0x3f) != 0)
-							buf_printf(&b, " link gen%u "
-							    "x%u max gen%u x%u",
-							    ls & 0xf, (ls >> 4) & 0x3f,
-							    lc & 0xf, (lc >> 4) & 0x3f);
-						break;
-					}
-					cap = (c >> 8) & 0xfc;
+				cmd = pci_read(fd, bus, dev, func, 0x04);
+				intr = pci_read(fd, bus, dev, func, 0x3c);
+				if (((intr >> 8) & 0xff) >= 1 &&
+				    ((intr >> 8) & 0xff) <= 4)
+					buf_printf(&b, " pin %c%s",
+					    'A' + (int)((intr >> 8) & 0xff) - 1,
+					    (cmd & 0x400) ? " off" : "");
+				pci_caps(&b, fd, bus, dev, func);
+				switch ((hdr >> 16) & 0x7f) {
+				case 0:
+					pci_bars(&b, fd, bus, dev, func, 0x24);
+					break;
+				case 1:
+					pci_bars(&b, fd, bus, dev, func, 0x14);
+					break;
+				default:
+					break;
 				}
 				buf_add(&b, "\n");
 			}

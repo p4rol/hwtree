@@ -133,7 +133,7 @@ keys / e m 0 Enter
 check find-name
 
 # 3. The laptop at 120x40: a disk that went away, devices attached after
-#    boot, USB details, and every row open.
+#    boot, USB details, every row open, and PCI details.
 start 120 40 en_US.UTF-8 -i -f laptop
 check laptop
 keys / s d 2 Enter
@@ -144,6 +144,11 @@ keys +
 check laptop-open
 keys n
 check laptop-next
+# The PCI detail of root: MSI-X and its memory; a line and I/O ports.
+keys / n v m e 0 Enter
+check laptop-nvme0
+keys / i c h i i c 0 Enter
+check laptop-ichiic0
 
 # 4. ASCII, in the C locale; a resize to a small window and back.
 start 80 24 C -i -f vm

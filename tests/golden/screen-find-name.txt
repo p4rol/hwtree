@@ -13,7 +13,7 @@
 │  │ ├─▸ ppb0 ─ pci1 (1)        ││ since boot  2 287 552                       │
 │  │ ├─▸ pcib0 ─ isa0 (6)       ││ now         12 a second                     │
 │  │ ├── azalia0 ─ audio0       ││                                             │
-│  │ ├─▸ ichiic0 ─ iic0 (2)     ││ PCI IDs, class and link: run as root        │
+│  │ ├─▸ ichiic0 ─ iic0 (2)     ││ PCI IDs, memory and power: run as root      │
 │  │ ├── em0  1000baseT full-du…││                                             │
 │  │ └─▸ ⚠ 2 not configured     ││ Press d to see what the kernel said about   │
 │  └── vmm0                     ││ em0 (1 line)                                │
