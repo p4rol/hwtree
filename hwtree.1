@@ -265,6 +265,15 @@ Show the blocks, or the tree again.
 .It d
 Show what the kernel said about the selected device, or its details
 again.
+.It e
+Explain each part of the boot messages of the selected device.
+.Ic PgUp
+and
+.Ic PgDn
+scroll the text of
+.Ic d
+and
+.Ic e .
 .It m
 Open the manual of the driver.
 In a manual, close every manual.
@@ -280,7 +289,7 @@ Go back to the manual before, or to the tab.
 Show the manual in
 .Xr man 1
 and its pager.
-Quit the pager to come back to the screen.
+Quit the pager to come back.
 .It / , n , N
 Find a device by its name or description, then find the next match, or
 the match before.
@@ -290,10 +299,8 @@ In a manual, find a word, with no regard to case.
 Show the private values, after a question, or hide them again.
 .It r
 Read all sources again.
-.It ?
-Show the keys.
-.It q
-Quit.
+.It ? , q
+Show the keys, or quit.
 .El
 .Sh ENVIRONMENT
 .Bl -tag -width Ds
@@ -345,10 +352,6 @@ Save a snapshot to show to other people, then show it as blocks:
 .Pp
 .Dl $ doas hwtree -S /tmp/pc
 .Dl $ hwtree -b -f /tmp/pc
-.Pp
-Find what each driver of the storage devices is:
-.Pp
-.Dl $ hwtree -d ahci0 sd0 sd1
 .Pp
 Show the blocks of another machine from its boot messages:
 .Bd -literal -offset indent

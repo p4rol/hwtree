@@ -10,7 +10,7 @@
 │  │ ├── pchb0                  ││                                             │
 │  │ ├─▸ inteldrm0 (2)          ││ Press d to see what the kernel said about   │
 │  │ ├─▸ xhci0 (7)              ││ sd0 (2 lines)                               │
-│  │ ├─▾ ahci0 ─ scsibus1       ││                                             │
+│  │ ├─▾ ahci0 ─ scsibus1       ││ Press e to see what the lines mean          │
 │  │ │ ├── sd0  port 0  447.1G …││                                             │
 │  │ │ └── sd1  port 4  223.6G …││                                             │
 │  │ ├─▾ ppb0 ─ pci1            ││                                             │

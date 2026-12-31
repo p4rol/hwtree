@@ -1,5 +1,19 @@
 # Changes
 
+## 1.6.0 (2026-12-31)
+
+- `e` explains the boot messages of the selected device in the tree. Each
+  line comes with what its parts mean: the name, the parent, the place on
+  the bus, the chip, its revision, its interrupts and the rest. hwtree
+  names the parts that it has no words for.
+- For a CPU, `e` puts the features of the cpuid and msr lines in groups,
+  such as Security, Virtual machines and Power and time. It also explains
+  the caches, MELTDOWN and the speeds of SpeedStep.
+- For `acpi0`, `e` says what each table and each sleep state is. For a
+  device with no driver, it says what its ACPI ID is, such as "a fan".
+- `PgUp` and `PgDn` scroll the text of `d` and `e`, and the last line says
+  how many lines are below. The help joins `?` and `q` on one line.
+
 ## 1.5.0 (2026-12-31)
 
 - `-f` reads a dmesg file, or the standard input with `-f -`, as well as a

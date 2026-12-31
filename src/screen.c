@@ -61,6 +61,7 @@ static const char *const help_text[] = {
 	"+, -: open all rows, close all rows",
 	"b: show the blocks, or the tree again",
 	"d: show what the kernel said about the device, or its details again",
+	"e: explain the boot messages of the device; PgUp, PgDn scroll them",
 	"m: read the manual of the driver",
 	"t: show the device in the tree (drivers and blocks)",
 	"Tab, Enter: select the next heading or link of a manual, go to it",
@@ -69,8 +70,7 @@ static const char *const help_text[] = {
 	"/, n, N: find a device, a driver or a word, the next one, the one before",
 	"p: show or hide private values",
 	"r: read all sources again",
-	"?: show this help",
-	"q: quit",
+	"?, q: show this help, quit",
 	NULL
 };
 
@@ -102,8 +102,9 @@ struct ui {
 	enum openmode	 mode;
 	size_t		 sel, top;
 	enum tab	 tab;
-	int		 msgs, priv, verbose, live, colour, reader;
+	int		 msgs, explain, priv, verbose, live, colour, reader;
 	int		 btop, dtop;
+	size_t		 dfor;		/* the row that dtop is for */
 	int		 dwidth;	/* of the details in the tree */
 	/* The drivers tab */
 	struct drvrow	*drv;
@@ -905,6 +906,56 @@ row_name(const struct row *r)
 	return xstrdup(r->label);
 }
 
+/*
+ * What the boot messages of a row mean: of each device of a device row,
+ * or of the first device with messages of a run or a group.
+ */
+static void
+row_explain(struct ui *u, const struct row *r, struct lines *l,
+    const char *name)
+{
+	struct lines items = { 0 };
+	const struct node *first = NULL;
+	size_t i, n = 0;
+	char *t;
+
+	for (i = 0; i < r->nnodes; i++) {
+		const struct node *d = r->nodes[i];
+
+		if (d->raw.n == 0)
+			continue;
+		if (r->kind != R_NODE) {
+			if (first == NULL)
+				first = d;
+			n++;
+			continue;
+		}
+		if (items.n > 0)
+			lines_add(&items, xstrdup(""));
+		explain_node(u->m, d, &items);
+	}
+	if (first != NULL)
+		explain_node(u->m, first, &items);
+	if (items.n == 0) {
+		t = xasprintf("The kernel said nothing about %s.", name);
+		add_wrapped(l, t, u->dwidth);
+		free(t);
+	} else
+		explain_layout(&items, u->dwidth, l);
+	lines_free(&items);
+	if (n > 1) {
+		lines_add(l, xstrdup(""));
+		t = xasprintf("These are the lines of %s. The lines of the other "
+		    "%zu are of the same kind.", node_label(first), n - 1);
+		add_wrapped(l, t, u->dwidth);
+		free(t);
+	}
+	lines_add(l, xstrdup(""));
+	t = xasprintf("Press e to go back to the details of %s", name);
+	add_wrapped(l, t, u->dwidth);
+	free(t);
+}
+
 static void
 row_details(struct ui *u, const struct row *r, struct lines *l)
 {
@@ -917,6 +968,11 @@ row_details(struct ui *u, const struct row *r, struct lines *l)
 
 	for (i = 0; i < r->nnodes; i++)
 		nraw += r->nodes[i]->raw.n;
+	if (u->explain) {
+		row_explain(u, r, l, name);
+		free(name);
+		return;
+	}
 	if (u->msgs) {
 		for (i = 0; i < r->nnodes; i++) {
 			size_t k;
@@ -933,6 +989,9 @@ row_details(struct ui *u, const struct row *r, struct lines *l)
 		t = xasprintf("Press d to go back to the details of %s", name);
 		add_wrapped(l, t, u->dwidth);
 		free(t);
+		if (nraw > 0)
+			add_wrapped(l, "Press e to see what the lines mean",
+			    u->dwidth);
 		free(name);
 		return;
 	}
@@ -986,6 +1045,7 @@ row_details(struct ui *u, const struct row *r, struct lines *l)
 		    "(%zu\tline%s)", name, nraw, nraw == 1 ? "" : "s");
 		add_wrapped(l, t, u->dwidth);
 		free(t);
+		add_wrapped(l, "Press e to see what the lines mean", u->dwidth);
 	}
 	free(name);
 }
@@ -1112,11 +1172,25 @@ draw_tree(struct ui *u, int y0, int h)
 	title = row_title(&u->rows.v[u->sel]);
 	box_at(y0, lw, h, rw, title);
 	free(title);
-	if (u->dtop > 0 && (size_t)u->dtop >= det.n)
-		u->dtop = det.n > 0 ? det.n - 1 : 0;
+	/* PgUp and PgDn scroll the lines of d and e; the last page is full. */
+	if (u->dfor != u->sel) {
+		u->dtop = 0;
+		u->dfor = u->sel;
+	}
+	if (det.n <= (size_t)(h - 2))
+		u->dtop = 0;
+	else if ((size_t)u->dtop > det.n - (h - 2))
+		u->dtop = det.n - (h - 2);
 	for (i = 0; i < h - 2; i++) {
 		size_t k = u->dtop + i;
 
+		if (i == h - 3 && det.n > k + 1 && (u->msgs || u->explain)) {
+			char *more = xasprintf("PgDn: %zu more lines", det.n - k);
+
+			put_at(y0 + 1 + i, lw + 2, more, rw - 4, A_REVERSE);
+			free(more);
+			break;
+		}
 		put_at(y0 + 1 + i, lw + 2, k < det.n ? det.v[k] : "", rw - 4, 0);
 	}
 	lines_free(&det);
@@ -2401,10 +2475,18 @@ tree_key(struct ui *u, int ch, int page)
 		u->dtop = 0;
 		break;
 	case KEY_PPAGE:
+		if (u->msgs || u->explain) {
+			u->dtop = u->dtop > page - 1 ? u->dtop - (page - 1) : 0;
+			break;
+		}
 		u->sel = u->sel > (size_t)page ? u->sel - page : 0;
 		u->dtop = 0;
 		break;
 	case KEY_NPAGE:
+		if (u->msgs || u->explain) {
+			u->dtop += page - 1;	/* the draw keeps it in the lines */
+			break;
+		}
 		u->sel = u->sel + page < u->rows.n ? u->sel + page :
 		    u->rows.n - 1;
 		u->dtop = 0;
@@ -2445,6 +2527,12 @@ tree_key(struct ui *u, int ch, int page)
 		break;
 	case 'd':
 		u->msgs = !u->msgs;
+		u->explain = 0;
+		u->dtop = 0;
+		break;
+	case 'e':
+		u->explain = !u->explain;
+		u->msgs = 0;
 		u->dtop = 0;
 		break;
 	case 'm':

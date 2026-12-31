@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.5.0"
+#define HWTREE_VERSION	"1.6.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -266,6 +266,11 @@ int	 node_freq(const struct node *, double *);
 int	 node_children(const struct node *);
 const char *speed_name(const char *);
 const struct mdrv *model_manual(const struct model *, const char *);
+
+/* explain.c */
+void	 explain_node(const struct model *, const struct node *,
+	    struct lines *);
+void	 explain_layout(const struct lines *, int, struct lines *);
 
 /* dmesg.c */
 void	 dmesg_parse(struct model *, const char *, const char *);

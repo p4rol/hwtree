@@ -6,7 +6,7 @@
 │  ├─▸ cpu0–3  57 °C  2.55–2.70…││                                             │
 │  ├── ioapic0                  ││ Press d to see what the kernel said about   │
 │  ├─▸ pci0 (36)                ││ mainbus0 (1 line)                           │
-│  └── vmm0                     ││                                             │
+│  └── vmm0                     ││ Press e to see what the lines mean          │
 │  mpath0 ─ scsibus0            ││                                             │
 │  vscsi0 ─ scsibus2            ││                                             │
 │  softraid0 ─ scsibus3         ││                                             │

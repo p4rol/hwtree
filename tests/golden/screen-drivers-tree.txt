@@ -7,7 +7,7 @@
 │  │   ├── acpitimer0                    ││                                                        │
 │  │   ├── acpimadt0                     ││ Press d to see what the kernel said about acpibtn0     │
 │  │   ├── acpimcfg0                     ││ (1 line)                                               │
-│  │   ├── acpihpet0                     ││                                                        │
+│  │   ├── acpihpet0                     ││ Press e to see what the lines mean                     │
 │  │   ├─▸ acpiprt0–23                   ││                                                        │
 │  │   ├── acpiec0                       ││                                                        │
 │  │   ├── acpipci0                      ││                                                        │

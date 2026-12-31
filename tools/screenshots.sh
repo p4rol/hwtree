@@ -103,3 +103,7 @@ start laptop
 keys / u r e 0 Enter
 shot usb
 keys q
+start desktop
+keys / a h c i 0 Enter e
+shot explain
+keys q

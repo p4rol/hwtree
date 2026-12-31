@@ -6,7 +6,7 @@
 │  vscsi0 ─ scsibus2            ││                                             │
 │  softraid0 ─ scsibus3         ││ Press d to see what the kernel said about   │
 │▾ not in the tree              ││ mainbus0 (1 line)                           │
-│  └── nmea0                    ││                                             │
+│  └── nmea0                    ││ Press e to see what the lines mean          │
 │                               ││                                             │
 │                               ││                                             │
 │                               ││                                             │

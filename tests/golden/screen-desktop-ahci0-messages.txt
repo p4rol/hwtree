@@ -12,7 +12,7 @@
 │  │ ├─▸ xhci0 (7)              ││                                             │
 │  │ ├─▸ ahci0 ─ scsibus1 (2)   ││ Press d to go back to the details of        │
 │  │ ├─▾ ppb0 ─ pci1            ││ ahci0 ─ scsibus1                            │
-│  │ │ └── igc0  1000baseT full…││                                             │
+│  │ │ └── igc0  1000baseT full…││ Press e to see what the lines mean          │
 │  │ ├─▾ pcib0 ─ isa0           ││                                             │
 │  │ │ ├── isadma0              ││                                             │
 │  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │

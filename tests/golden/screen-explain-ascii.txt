@@ -1,0 +1,24 @@
+ hwtree  QEMU Standard PC (i440FX + PIIX, 1996) - QEMU Virtual CPU version 2....
+ [1 Tree]  2 Blocks   3 Drivers
++ Devices ----------------------++ wd0 ----------------------------------------+
+|[-] mainbus0                   || wd0 at pciide0 channel 0 drive 0: <QEMU     |
+|  |-[-] bios0                  ||   HARDDISK>                                 |
+|  | `-[+] acpi0 (16)           ||   wd0       the device: driver wd, number 0 |
+|  |---- cpu0                   ||   at pciide0                                |
+|  |---- ioapic0                ||             its parent: pciide0, PCI IDE    |
+|  |---- pvbus0 - pvclock0      ||             controller driver               |
+|  `-[-] pci0                   ||   channel 0 drive 0                         |
+|    |---- pchb0                ||             its place on the IDE controller |
+|    |-[-] pcib0 - isa0         ||   <QEMU HARDDISK>                           |
+|    | |---- isadma0            ||             what the disk says it is        |
+|    | |---- fdc0 - fd0         ||                                             |
+|    | |-[+] pckbc0 (4)         || wd0: 16-sector PIO, LBA48, 30720MB,         |
+|    | `---- pcppi0 - spkr0     ||   62914560 sectors                          |
+|    |-[-] pciide0              ||   16-sector PIO                             |
+|    | |---- wd0  30G  root     ||             the disk moves this number of   |
+|    | `-[+] atapiscsi0 - scs...||             sectors in one command          |
+|    |-[+] uhci0 (5)            ||   LBA48     block addresses of 48 bits, for |
+|    |---- piixpm0 - iic0       ||             disks over 128 GB               |
+|    |-[+] vga1 (1)             || PgDn: 2 more lines                          |
++-------------------------------++---------------------------------------------+
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

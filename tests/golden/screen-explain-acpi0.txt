@@ -1,0 +1,40 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ───────────────────────────────┐┌ acpi0 ─────────────────────────────────────────────────┐
+│▾ mainbus0                              ││ acpi0 at bios0: ACPI 5.0                               │
+│  ├─▾ bios0                             ││   acpi0     the device: driver acpi, number 0          │
+│  │ └─▸ acpi0 (79)                      ││   at bios0  its parent: the firmware, BIOS or UEFI     │
+│  ├── cpu0  57 °C  2.70 GHz             ││   ACPI 5.0  the version of ACPI, the tables in which   │
+│  ├── cpu1  2.60 GHz                    ││             the firmware describes the machine         │
+│  ├── cpu2  2.55 GHz                    ││                                                        │
+│  ├── cpu3  2.70 GHz                    ││ acpi0: sleep states S0 S3 S4 S5                        │
+│  ├── ioapic0                           ││   S0        working                                    │
+│  ├─▾ pci0                              ││   S3        suspend to memory: zzz(8)                  │
+│  │ ├── pchb0                           ││   S4        hibernate to disk: ZZZ(8)                  │
+│  │ ├─▸ inteldrm0 (2)                   ││   S5        off, by software                           │
+│  │ ├─▸ xhci0 (7)                       ││                                                        │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)            ││ acpi0: tables DSDT FACP APIC FPDT FIDT MCFG HPET SSDT  │
+│  │ ├─▾ ppb0 ─ pci1                     ││   LPIT SSDT SSDT SSDT DBGP DBG2 SSDT TCPA SSDT UEFI    │
+│  │ │ └── igc0  1000baseT full-duplex  …││   SSDT DMAR BGRT                                       │
+│  │ ├─▾ pcib0 ─ isa0                    ││ The tables in which the firmware describes the         │
+│  │ │ ├── isadma0                       ││ machine:                                               │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ wskbd0      ││   DSDT      the main table: the devices of the         │
+│  │ │ └── pcppi0 ─ spkr0                ││             machine, and the code (AML) that runs them │
+│  │ ├── azalia0 ─ audio0                ││   FACP      the fixed hardware: power button, sleep,   │
+│  │ ├─▾ ichiic0 ─ iic0                  ││             reset                                      │
+│  │ │ ├── spdmem0                       ││   APIC      the CPUs and the interrupt controllers     │
+│  │ │ └── spdmem1                       ││   FPDT      the times of the steps of the firmware at  │
+│  │ ├── em0  1000baseT full-duplex  act…││             boot                                       │
+│  │ └─▸ ⚠ 2 not configured              ││   FIDT      the identity of the build of the firmware  │
+│  └── vmm0                              ││   MCFG      where the configuration space of PCI       │
+│  mpath0 ─ scsibus0                     ││             Express is in memory                       │
+│  vscsi0 ─ scsibus2                     ││   HPET      the event timer, acpihpet0                 │
+│  softraid0 ─ scsibus3                  ││   SSDT (7)  more AML code, which adds to the DSDT      │
+│▾ not in the tree                       ││   LPIT      the low-power idle states of the machine   │
+│  └── nmea0                             ││   DBGP      a debug port                               │
+│                                        ││   DBG2      the debug ports                            │
+│                                        ││   TCPA      the log of the TPM 1.2 at boot             │
+│                                        ││   UEFI      data for UEFI                              │
+│                                        ││ PgDn: 13 more lines                                    │
+└────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ ahci0 ─ scsibus1 ───────────────────────────┐
+│▾ mainbus0                     ││ ahci0 at pci0 dev 23 function 0 "Intel 100  │
+│  ├─▾ bios0                    ││   Series AHCI" rev 0x31: msi, AHCI 1.3.1    │
+│  │ └─▸ acpi0 (79)             ││   ahci0     the device: driver ahci, number │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70…││             0                               │
+│  ├── ioapic0                  ││   at pci0   its parent: PCI bus 0           │
+│  ├─▾ pci0                     ││   dev 23 function 0                         │
+│  │ ├── pchb0                  ││             its address on the PCI bus:     │
+│  │ ├─▸ inteldrm0 (2)          ││             device 23, function 0 of that   │
+│  │ ├─▸ xhci0 (7)              ││             device                          │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││   "Intel 100 Series AHCI"                   │
+│  │ ├─▾ ppb0 ─ pci1            ││             the name of the chip, from the  │
+│  │ │ └── igc0  1000baseT full…││             list of PCI devices in the      │
+│  │ ├─▾ pcib0 ─ isa0           ││             kernel                          │
+│  │ │ ├── isadma0              ││   rev 0x31  the revision of the chip        │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││   msi       it signals interrupts with      │
+│  │ │ └── pcppi0 ─ spkr0       ││             messages (MSI), not on a wire   │
+│  │ ├── azalia0 ─ audio0       ││             that other devices share        │
+│  │ ├─▾ ichiic0 ─ iic0         ││   AHCI 1.3.1                                │
+│  │ │ ├── spdmem0              ││ PgDn: 34 more lines                         │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

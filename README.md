@@ -88,6 +88,15 @@ changing sources again every 2 seconds: new devices are green.
 
 ![The drivers tab](docs/screenshots/drivers.svg)
 
+`e` explains the boot messages of the selected device, part by part. It
+says what "dev 23 function 0", "msi" and "rev 0x31" mean, and what each
+line after the attach line says. For a CPU, it puts the features of the
+cpuid lines in groups, such as AES under Security. For `acpi0`, it says
+what each table and each sleep state is. A part that hwtree has no words
+for is named at the end. Use it to learn what `dmesg` says.
+
+![The boot messages of ahci0, explained](docs/screenshots/explain.svg)
+
 | Key | What it does |
 |-----|--------------|
 | `1`, `2`, `3` | Shows the Tree, Blocks or Drivers tab. |
@@ -99,6 +108,7 @@ changing sources again every 2 seconds: new devices are green.
 | `+`, `-` | Opens all rows, or closes all rows. |
 | `b` | Shows the blocks, or the tree again. |
 | `d` | Shows what the kernel said about the device, or its details again. |
+| `e` | Explains the boot messages of the device. `PgUp` and `PgDn` scroll the text of `d` and `e`. |
 | `m` | Opens the manual of the driver. In a manual, closes every manual. |
 | `t` | Shows the device in the tree. |
 | `Tab`, `Enter` | In a manual, selects the next heading or link, or goes to it. |
@@ -107,8 +117,7 @@ changing sources again every 2 seconds: new devices are green.
 | `/`, `n`, `N` | Finds a device, a driver or a word in a manual, then the next match, or the match before. |
 | `p` | Shows the private values, after a question, or hides them again. |
 | `r` | Reads all sources again. |
-| `?` | Shows the keys. |
-| `q` | Quits. |
+| `?`, `q` | Shows the keys, or quits. |
 
 ## Private values
 

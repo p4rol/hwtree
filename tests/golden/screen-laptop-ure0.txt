@@ -13,7 +13,7 @@
 │  │ ├─▾ xhci0                                   ││ serial (hidden)                                                    │
 │  │ │ └─▾ usb0                                  ││                                                                    │
 │  │ │   └─▾ uhub0                               ││ Press d to see what the kernel said about ure0 (2 lines)           │
-│  │ │     ├─▸ uvideo0 (1)  port 6               ││                                                                    │
+│  │ │     ├─▸ uvideo0 (1)  port 6               ││ Press e to see what the lines mean                                 │
 │  │ │     ├── ugen0  port 10                    ││                                                                    │
 │  │ │     ├─▾ umass0  port 1  detached          ││                                                                    │
 │  │ │     │ └─▾ scsibus4                        ││                                                                    │

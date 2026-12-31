@@ -10,7 +10,7 @@
 │  ├── cpu3  2.70 GHz           ││                                             │
 │  ├── ioapic0                  ││ Press d to see what the kernel said about   │
 │  ├─▾ pci0                     ││ cpu0 (17 lines)                             │
-│  │ ├── pchb0                  ││                                             │
+│  │ ├── pchb0                  ││ Press e to see what the lines mean          │
 │  │ ├─▸ inteldrm0 (2)          ││                                             │
 │  │ ├─▸ xhci0 (7)              ││                                             │
 │  │ ├─▸ ahci0 ─ scsibus1 (2)   ││                                             │

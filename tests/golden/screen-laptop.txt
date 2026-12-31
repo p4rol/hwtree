@@ -5,7 +5,7 @@
 │  ├─▾ bios0                                     ││ The root of the tree                                               │
 │  │ ├── efi0                                    ││                                                                    │
 │  │ └─▸ acpi0 (23)                              ││ Press d to see what the kernel said about mainbus0 (1 line)        │
-│  ├─▸ cpu0–3  52 °C  0.80–2.10 GHz              ││                                                                    │
+│  ├─▸ cpu0–3  52 °C  0.80–2.10 GHz              ││ Press e to see what the lines mean                                 │
 │  ├── ioapic0                                   ││                                                                    │
 │  ├─▾ pci0                                      ││                                                                    │
 │  │ ├── pchb0                                   ││                                                                    │

@@ -6,7 +6,7 @@
 |  | `-[+] acpi0 (16)                    ||                                                        |
 |  |---- cpu0                            || Press d to see what the kernel said about mainbus0     |
 |  |---- ioapic0                         || (1 line)                                               |
-|  |---- pvbus0 - pvclock0               ||                                                        |
+|  |---- pvbus0 - pvclock0               || Press e to see what the lines mean                     |
 |  `-[-] pci0                            ||                                                        |
 |    |---- pchb0                         ||                                                        |
 |    |-[-] pcib0 - isa0                  ||                                                        |

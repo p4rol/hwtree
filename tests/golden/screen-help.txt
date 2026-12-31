@@ -8,6 +8,7 @@
 │ │ +, -: open all rows, close all rows                                      │ │
 │ │ b: show the blocks, or the tree again                                    │ │
 │ │ d: show what the kernel said about the device, or its details again      │ │
+│ │ e: explain the boot messages of the device; PgUp, PgDn scroll them       │ │
 │ │ m: read the manual of the driver                                         │ │
 │ │ t: show the device in the tree (drivers and blocks)                      │ │
 │ │ Tab, Enter: select the next heading or link of a manual, go to it        │ │
@@ -16,8 +17,7 @@
 │ │ /, n, N: find a device, a driver or a word, the next one, the one before │ │
 │ │ p: show or hide private values                                           │ │
 │ │ r: read all sources again                                                │ │
-│ │ ?: show this help                                                        │ │
-│ │ q: quit                                                                  │ │
+│ │ ?, q: show this help, quit                                               │ │
 │ │                                                                          │ │
 │ │ Any key closes this help.                                                │ │
 └─└──────────────────────────────────────────────────────────────────────────┘─┘

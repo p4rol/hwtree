@@ -244,6 +244,35 @@ start 100 30 en_US.UTF-8 -i -f - \< ../dmesg/pi4.txt
 check dmesg-stdin
 keys q
 
+# 12. e explains the boot messages: each part of an attach line, the
+#     lines after it, PgDn and PgUp, and e or d to go back. Then the
+#     features of a CPU, the tables of ACPI, and a device with no driver.
+start 80 24 en_US.UTF-8 -i -f desktop
+keys / a h c i 0 Enter e
+check explain-ahci0
+keys NPage
+check explain-ahci0-pgdn
+keys NPage NPage NPage
+check explain-ahci0-end
+keys PPage d
+check explain-ahci0-messages
+keys e e
+check explain-ahci0-back
+keys q
+start 100 40 en_US.UTF-8 -i -f desktop
+keys / c p u 0 Enter e NPage NPage
+check explain-cpu0-features
+# e stays on when the selection moves, as d does.
+keys / a c p i 0 Enter
+check explain-acpi0
+keys / P N P 0 C 1 4 Enter
+check explain-nodriver
+keys q
+# 13. The explanation in the C locale is ASCII.
+start 80 24 C -i -f vm
+keys / w d 0 Enter e
+check explain-ascii
+keys q
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then
 	echo "test_screen: wrote $n golden screens"

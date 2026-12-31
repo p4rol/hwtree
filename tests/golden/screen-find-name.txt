@@ -13,7 +13,7 @@
 │  │ ├─▸ ppb0 ─ pci1 (1)        ││                                             │
 │  │ ├─▸ pcib0 ─ isa0 (6)       ││ Press d to see what the kernel said about   │
 │  │ ├── azalia0 ─ audio0       ││ em0 (1 line)                                │
-│  │ ├─▸ ichiic0 ─ iic0 (2)     ││                                             │
+│  │ ├─▸ ichiic0 ─ iic0 (2)     ││ Press e to see what the lines mean          │
 │  │ ├── em0  1000baseT full-du…││                                             │
 │  │ └─▸ ⚠ 2 not configured     ││                                             │
 │  └── vmm0                     ││                                             │

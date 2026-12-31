@@ -13,7 +13,7 @@
 │  │   ├── acpitz0  45 °C                        ││ serial (hidden)                                                    │
 │  │   └─▾ acpivideo0                            ││                                                                    │
 │  │     └── acpivout0                           ││ Press d to see what the kernel said about ure0 (2 lines)           │
-│  ├── cpu0  52 °C  2.10 GHz                     ││                                                                    │
+│  ├── cpu0  52 °C  2.10 GHz                     ││ Press e to see what the lines mean                                 │
 │  ├── cpu1  1.90 GHz                            ││                                                                    │
 │  ├── cpu2  800 MHz                             ││                                                                    │
 │  ├── cpu3  2.10 GHz                            ││                                                                    │

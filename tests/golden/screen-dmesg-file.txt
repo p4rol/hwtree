@@ -6,7 +6,7 @@
 │  │ ├── efi0                            ││                                                        │
 │  │ └─▸ acpi0 (23)                      ││ Press d to see what the kernel said about mainbus0     │
 │  ├─▸ cpu0–3                            ││ (1 line)                                               │
-│  ├── ioapic0                           ││                                                        │
+│  ├── ioapic0                           ││ Press e to see what the lines mean                     │
 │  ├─▾ pci0                              ││                                                        │
 │  │ ├── pchb0                           ││                                                        │
 │  │ ├─▸ inteldrm0 (2)                   ││                                                        │

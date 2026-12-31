@@ -737,6 +737,157 @@ test_dmesg_file(void)
 	free(s.text[SRC_HW]);
 }
 
+/* The item of l that starts with want, or NULL. */
+static const char *
+item(const struct lines *l, const char *want)
+{
+	size_t i;
+
+	for (i = 0; i < l->n; i++)
+		if (strncmp(l->v[i], want, strlen(want)) == 0)
+			return l->v[i];
+	return NULL;
+}
+
+/* The explanation of n, as items. */
+static void
+explain_of(const struct model *m, const struct node *n, struct lines *l)
+{
+	lines_free(l);
+	CHECK(n != NULL);
+	if (n != NULL)
+		explain_node(m, n, l);
+}
+
+static void
+test_explain(void)
+{
+	struct lines l = { 0 }, out = { 0 };
+	struct model *m;
+	struct node *n;
+	size_t i;
+	int wide;
+
+	m = build(
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec  7 14:23:53 MST 2026\n"
+	    "mainbus0 at root\n"
+	    "bios0 at mainbus0: SMBIOS rev. 3.0 @ 0x8f000000 (80 entries)\n"
+	    "acpi0 at bios0: ACPI 5.0\n"
+	    "acpi0: sleep states S0 S3 S4 S5\n"
+	    "acpi0: tables DSDT FACP SSDT SSDT XYZW\n"
+	    "\"PNP0C0B\" at acpi0 not configured\n"
+	    "acpipci0 at acpi0 PCI0: 0x00000000 0x00000011 0x00000001\n"
+	    "acpipwrres0 at acpi0: resource for PEG0\n"
+	    "cpu0 at mainbus0: apid 0 (boot processor)\n"
+	    "cpu0: cpuid 1 edx=bfebfbff<FPU,TSC,HTT> ecx=77fafbff<AES,VMX,QQQ>\n"
+	    "cpu0: cpuid 7.0 ebx=29c6fbf<SMEP,AES>\n"
+	    "cpu0: MELTDOWN\n"
+	    "cpu0: 32KB 64b/line 8-way D-cache, 6MB 64b/line 12-way L3 cache\n"
+	    "pci0 at mainbus0 bus 0\n"
+	    "ahci0 at pci0 dev 23 function 0 \"Intel 100 Series AHCI\" rev 0x31: msi, AHCI 1.3.1\n"
+	    "ahci0: port 0: 6.0Gb/s\n"
+	    "ahci0: PHY offline on port 1\n"
+	    "scsibus1 at ahci0: 1 targets\n"
+	    "sd0 at scsibus1 targ 0 lun 0: <ATA, EXAMPLE SSD 480G, EX01> naa.(hidden)\n"
+	    "sd0: 457862MB, 512 bytes/sector, 937703088 sectors, thin\n"
+	    "isa0 at mainbus0\n"
+	    "com0 at isa0 port 0x3f8/8 irq 4: ns8250, no fifo, zork\n", NULL);
+
+	/* An attach line, in its parts, and the lines after it. */
+	explain_of(m, model_find(m, "ahci0"), &l);
+	EQ(l.v[0], "Kahci0 at pci0 dev 23 function 0 \"Intel 100 Series AHCI\" "
+	    "rev 0x31: msi, AHCI 1.3.1");
+	EQ(item(&l, "Tahci0\t"), "Tahci0\tthe device: driver ahci, number 0");
+	EQ(item(&l, "Tat pci0\t"), "Tat pci0\tits parent: PCI bus 0");
+	CHECK(item(&l, "Tdev 23 function 0\t") != NULL);
+	CHECK(item(&l, "Trev 0x31\t") != NULL);
+	CHECK(item(&l, "Tmsi\t") != NULL);
+	CHECK(item(&l, "TAHCI 1.3.1\t") != NULL);
+	EQ(item(&l, "Tport 0\t"), "Tport 0\ta disk on port 0, at the speed of "
+	    "SATA 3 (6.0 Gb/s)");
+	EQ(item(&l, "Tport 1\t"), "Tport 1\tnothing is connected to port 1");
+	CHECK(item(&l, "P") == NULL);	/* every part has words */
+
+	/* A bus with room for one device says "device". */
+	explain_of(m, model_find(m, "scsibus1"), &l);
+	EQ(item(&l, "T1 targets\t"), "T1 targets\tthe bus has room for 1 device");
+
+	explain_of(m, model_find(m, "sd0"), &l);
+	EQ(item(&l, "T457862MB\t"), "T457862MB\tthe size of the disk: 447.1G");
+	CHECK(item(&l, "T<ATA, EXAMPLE SSD 480G, EX01>\t") != NULL);
+	CHECK(item(&l, "Tnaa.(hidden)\t") != NULL);
+	CHECK(item(&l, "Tthin\t") != NULL);
+
+	/* The parts without words are said once, after the line. */
+	explain_of(m, model_find(m, "com0"), &l);
+	EQ(item(&l, "Tport 0x3f8/8\t"), "Tport 0x3f8/8\tits I/O ports: 8 from 0x3f8");
+	CHECK(item(&l, "Tns8250\t") != NULL && item(&l, "Tno fifo\t") != NULL);
+	EQ(item(&l, "P"), "Phwtree has no words for: zork");
+
+	/* A device without a driver: the ACPI ID. */
+	n = model_find(m, "acpi0")->child;
+	while (n != NULL && n->name != NULL)
+		n = n->next;
+	explain_of(m, n, &l);
+	EQ(item(&l, "T\"PNP0C0B\"\t"), "T\"PNP0C0B\"\tan ACPI ID: a fan");
+	CHECK(item(&l, "Tnot configured\t") != NULL);
+
+	/* The sleep states and the tables of ACPI, with counts. */
+	explain_of(m, model_find(m, "acpi0"), &l);
+	EQ(item(&l, "TS3\t"), "TS3\tsuspend to memory: zzz(8)");
+	EQ(item(&l, "TS4\t"), "TS4\thibernate to disk: ZZZ(8)");
+	CHECK(item(&l, "TSSDT (2)\t") != NULL && item(&l, "TSSDT\t") == NULL);
+	CHECK(item(&l, "TDSDT\t") != NULL && item(&l, "TFACP\t") != NULL);
+	EQ(item(&l, "Phwtree"), "Phwtree has no words for: XYZW");
+
+	/* The CPU: the whole kernel line, and its features in groups. */
+	explain_of(m, model_find(m, "cpu0"), &l);
+	CHECK(item(&l, "Kcpu0: MELTDOWN") != NULL);
+	CHECK(item(&l, "KMELTDOWN") == NULL);
+	CHECK(item(&l, "T(boot processor)\t") != NULL);
+	CHECK(item(&l, "T64b/line\t") != NULL);
+	CHECK(item(&l, "T8-way\t") != NULL);
+	EQ(item(&l, "PThe cpuid"), "PThe cpuid and msr lines give 7 features "
+	    "of the CPU:");
+	CHECK(item(&l, "HSecurity") != NULL);
+	CHECK(item(&l, "TAES\t") != NULL && item(&l, "TSMEP\t") != NULL);
+	CHECK(item(&l, "HVirtual machines") != NULL && item(&l, "TVMX\t") != NULL);
+	CHECK(item(&l, "TTSC\t") != NULL && item(&l, "THTT\t") != NULL);
+	/* Each flag once: AES is in two lists. */
+	EQ(item(&l, "P1 more"), "P1 more, which hwtree has no words for: QQQ");
+
+	/* ACPI names in the place, and power resources: from a real machine. */
+	explain_of(m, model_find(m, "acpipci0"), &l);
+	EQ(item(&l, "TPCI0\t"), "TPCI0\tits name in the ACPI tables");
+	explain_of(m, model_find(m, "acpipwrres0"), &l);
+	EQ(item(&l, "Tresource for PEG0\t"), "Tresource for PEG0\ta power "
+	    "resource of ACPI: it turns the power of PEG0 on and off");
+
+	/* bios0 */
+	explain_of(m, model_find(m, "bios0"), &l);
+	CHECK(item(&l, "TSMBIOS rev. 3.0 @ 0x8f000000 (80 entries)\t") != NULL);
+
+	/* The layout: terms in a column, the text wrapped beside them. */
+	explain_of(m, model_find(m, "ahci0"), &l);
+	explain_layout(&l, 40, &out);
+	wide = 0;
+	for (i = 0; i < out.n; i++)
+		if (u8width(out.v[i]) > 40)
+			wide = 1;
+	CHECK(!wide);
+	EQ(out.v[0], "ahci0 at pci0 dev 23 function 0 \"Intel");
+	EQ(out.v[1], "  100 Series AHCI\" rev 0x31: msi, AHCI");
+	EQ(out.v[2], "  1.3.1");
+	EQ(out.v[3], "  ahci0     the device: driver ahci,");
+	EQ(out.v[4], "            number 0");
+	/* A long term has a line of its own. */
+	EQ(out.v[6], "  dev 23 function 0");
+	EQ(out.v[7], "            its address on the PCI bus:");
+	lines_free(&out);
+	lines_free(&l);
+	model_free(m);
+}
+
 int
 main(void)
 {
@@ -749,6 +900,7 @@ main(void)
 	test_sources();
 	test_manual();
 	test_dmesg_file();
+	test_explain();
 	if (failures) {
 		fprintf(stderr, "unit tests: %d of %d checks failed\n", failures,
 		    checks);

@@ -6,7 +6,7 @@
 │  ├── efi0                     ││                                             │
 │  ├── apm0                     ││ Press d to see what the kernel said about   │
 │  ├── psci0                    ││ mainbus0 (1 line)                           │
-│  ├── agtimer0                 ││                                             │
+│  ├── agtimer0                 ││ Press e to see what the lines mean          │
 │  ├─▾ simplebus0               ││                                             │
 │  │ ├── bcmintc0               ││                                             │
 │  │ ├── bcmdog0                ││                                             │

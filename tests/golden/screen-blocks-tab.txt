@@ -10,7 +10,7 @@
 │  │ ├── pchb0                                   ││ serial (hidden)                                                    │
 │  │ ├─▸ inteldrm0 (2)                           ││                                                                    │
 │  │ ├─▾ xhci0                                   ││ Press d to see what the kernel said about uftdi0 (5 lines)         │
-│  │ │ └─▾ usb0                                  ││                                                                    │
+│  │ │ └─▾ usb0                                  ││ Press e to see what the lines mean                                 │
 │  │ │   └─▾ uhub0                               ││                                                                    │
 │  │ │     ├─▸ uftdi0 (1)  port 4                ││                                                                    │
 │  │ │     └─▸ umass0 (2)  port 2  attached afte…││                                                                    │

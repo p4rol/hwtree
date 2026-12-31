@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers
+┌ Devices ──────────────────────┐┌ ahci0 ─ scsibus1 ───────────────────────────┐
+│▾ mainbus0                     ││ ahci0 at pci0 dev 23 function 0 "Intel 100… │
+│  ├─▾ bios0                    ││ ahci0: port 0: 6.0Gb/s                      │
+│  │ └─▸ acpi0 (79)             ││ ahci0: PHY offline on port 1                │
+│  ├─▸ cpu0–3  57 °C  2.55–2.70…││ ahci0: PHY offline on port 2                │
+│  ├── ioapic0                  ││ ahci0: PHY offline on port 3                │
+│  ├─▾ pci0                     ││ ahci0: port 4: 6.0Gb/s                      │
+│  │ ├── pchb0                  ││ ahci0: PHY offline on port 5                │
+│  │ ├─▸ inteldrm0 (2)          ││ scsibus1 at ahci0: 32 targets               │
+│  │ ├─▸ xhci0 (7)              ││                                             │
+│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││ Press d to go back to the details of        │
+│  │ ├─▾ ppb0 ─ pci1            ││ ahci0 ─ scsibus1                            │
+│  │ │ └── igc0  1000baseT full…││ Press e to see what the lines mean          │
+│  │ ├─▾ pcib0 ─ isa0           ││                                             │
+│  │ │ ├── isadma0              ││                                             │
+│  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │
+│  │ │ └── pcppi0 ─ spkr0       ││                                             │
+│  │ ├── azalia0 ─ audio0       ││                                             │
+│  │ ├─▾ ichiic0 ─ iic0         ││                                             │
+│  │ │ ├── spdmem0              ││                                             │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

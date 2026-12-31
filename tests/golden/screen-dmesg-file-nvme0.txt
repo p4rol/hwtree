@@ -16,7 +16,7 @@
 │  │ │ └─▸ nvme0 ─ scsibus1 (1)          ││                                                        │
 │  │ ├─▾ pcib0 ─ isa0                    ││ Press d to see what the kernel said about              │
 │  │ │ ├── isadma0                       ││ nvme0 ─ scsibus1 (3 lines)                             │
-│  │ │ ├─▸ pckbc0 (4)                    ││                                                        │
+│  │ │ ├─▸ pckbc0 (4)                    ││ Press e to see what the lines mean                     │
 │  │ │ └── pcppi0 ─ spkr0                ││                                                        │
 │  │ ├── azalia0 ─ audio0                ││                                                        │
 │  │ ├── ichiic0 ─ iic0                  ││                                                        │

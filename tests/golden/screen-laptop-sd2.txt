@@ -8,7 +8,7 @@
 │  ├─▸ cpu0–3  52 °C  0.80–2.10 GHz              ││ size 28.7G                                                         │
 │  ├── ioapic0                                   ││                                                                    │
 │  ├─▾ pci0                                      ││ Press d to see what the kernel said about sd2 (3 lines)            │
-│  │ ├── pchb0                                   ││                                                                    │
+│  │ ├── pchb0                                   ││ Press e to see what the lines mean                                 │
 │  │ ├─▸ inteldrm0 (2)                           ││                                                                    │
 │  │ ├─▾ xhci0                                   ││                                                                    │
 │  │ │ └─▾ usb0                                  ││                                                                    │
