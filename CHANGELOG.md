@@ -1,5 +1,18 @@
 # Changes
 
+## 1.8.0 (2026-12-31)
+
+- A guide, hwtree-dmesg(7), reads the boot messages of one machine: the
+  first lines, the root, a device line part by part, the firmware, the
+  CPUs, the buses, the disks, the devices with no driver and the lines
+  after the boot. Each part ends with a command or a key of hwtree.
+- `?` in the keys of the screen opens the guide in the manual reader.
+- The manual reader lists the subsections of a page under their
+  sections, and Tab goes to them too.
+- The documentation check makes sure that each subsection heading of
+  the manual and the guide shows as written.
+- `make install` installs the guide in man7.
+
 ## 1.7.0 (2026-12-31)
 
 - `-I` prints the interrupt counts of the devices, the counters that

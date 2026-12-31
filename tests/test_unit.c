@@ -577,7 +577,7 @@ test_manual(void)
 		lines_split(&page, "NAME\n     the audio(4) layer, see "
 		    "usb(4)/pci(4).\n     not x(0), f (1), -y(1), z(4a), "
 		    "w(12345678)\nSEE ALSO\n     sd(4)");
-		n = man_stops(&page, &st);
+		n = man_stops(&page, NULL, &st);
 		CHECK(n == 7);
 		CHECK(n == 7 && st[0].heading && st[0].line == 0 &&
 		    st[0].len == 4);
@@ -590,6 +590,29 @@ test_manual(void)
 		CHECK(n == 7 && st[5].heading && st[5].line == 3 &&
 		    st[6].line == 4 && st[6].off == 5 && st[6].len == 5);
 		free(st);
+
+		/* A subheading: 3 blanks and bold words, from the looks. */
+		{
+			struct lines sub = { 0 }, looks = { 0 };
+
+			lines_split(&sub, "DESCRIPTION\n   The buses\n     A bus "
+			    "is a device.\n   not bold");
+			lines_split(&looks, "bbbbbbbbbbb\n   bbbbbbbbb\n     "
+			    "                \n   bbb  bbb");
+			CHECK(man_subheading(sub.v[1], looks.v[1]));
+			CHECK(!man_subheading(sub.v[2], looks.v[2]));
+			CHECK(!man_subheading(sub.v[3], looks.v[3]));
+			CHECK(!man_subheading(sub.v[1], NULL));
+			n = man_stops(&sub, &looks, &st);
+			CHECK(n == 2 && st[1].heading && st[1].line == 1 &&
+			    st[1].off == 3 && st[1].len == 9);
+			free(st);
+			n = man_stops(&sub, NULL, &st);
+			CHECK(n == 1);
+			free(st);
+			lines_free(&sub);
+			lines_free(&looks);
+		}
 
 		/* The search: no regard to case, matches do not overlap. */
 		n = man_matches(&page, "USB", &st);

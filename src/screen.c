@@ -534,7 +534,7 @@ manual(struct ui *u, int width, const char *sec, const char *page)
 	}
 	lines_free(&all);
 	lines_free(&attr);
-	c->nstops = man_stops(&c->text, &c->stops);
+	c->nstops = man_stops(&c->text, &c->attr, &c->stops);
 	c->ok = c->text.n > 0;
 	return c;
 }
@@ -1505,19 +1505,28 @@ driver_page(struct ui *u, const char *driver)
 	return d != NULL ? d->page : driver;
 }
 
-/* The sections of a manual and the line where each starts. */
+/*
+ * The sections of a manual and the line where each starts.  With attr, the
+ * subsections too, after 2 blanks: "  The buses".
+ */
 static void
-man_sections(const struct lines *t, struct lines *sections, size_t **at)
+man_sections(const struct lines *t, const struct lines *attr,
+    struct lines *sections, size_t **at)
 {
 	size_t i;
+	int sub;
 
 	*at = NULL;
-	for (i = 0; i < t->n; i++)
-		if (man_heading(t->v[i])) {
-			*at = xreallocarray(*at, sections->n + 1, sizeof(**at));
-			(*at)[sections->n] = i;
-			lines_add(sections, xstrdup(t->v[i]));
-		}
+	for (i = 0; i < t->n; i++) {
+		sub = attr != NULL && i < attr->n &&
+		    man_subheading(t->v[i], attr->v[i]);
+		if (!sub && !man_heading(t->v[i]))
+			continue;
+		*at = xreallocarray(*at, sections->n + 1, sizeof(**at));
+		(*at)[sections->n] = i;
+		lines_add(sections, sub ? xasprintf("  %s", t->v[i] + 3) :
+		    xstrdup(t->v[i]));
+	}
 }
 
 #define MAN_LW	22	/* the left side of a manual */
@@ -1661,7 +1670,7 @@ driver_details(struct ui *u, struct drvrow *r, int width, struct lines *det)
 		lines_add(det, xstrdup("DESCRIPTION"));
 		for (k = 0; k < desc.n; k++)
 			lines_add(det, xstrdup(desc.v[k]));
-		man_sections(&c->text, &sec, &at);
+		man_sections(&c->text, NULL, &sec, &at);
 		free(at);
 		for (k = 0; k < sec.n; k++)
 			if (strcmp(sec.v[k], "NAME") != 0 &&
@@ -1821,7 +1830,7 @@ draw_manual(struct ui *u, int y0, int h)
 	int rw = COLS - MAN_LW, y, seelink = 0;
 	char *t, *sel = NULL;
 
-	man_sections(text, &sec, &at);
+	man_sections(text, c != NULL ? &c->attr : NULL, &sec, &at);
 	man_links(text, &links);
 	if (c != NULL && p->sel >= c->nstops)
 		p->sel = c->nstops > 0 ? c->nstops - 1 : 0;
@@ -2489,7 +2498,8 @@ draw_help(void)
 	box_at(y, x, h, w, "Keys");
 	for (i = 0; i < n && i < h - 4; i++)
 		put_at(y + 1 + i, x + 2, help_text[i], w - 4, 0);
-	put_at(y + h - 2, x + 2, "Any key closes this help.", w - 4, 0);
+	put_at(y + h - 2, x + 2, "? opens the guide to the boot messages; any other "
+	    "key closes this help.", w - 4, 0);
 }
 
 static void
@@ -2698,6 +2708,9 @@ run(struct ui *u)
 		}
 		if (help) {
 			help = 0;
+			/* ? in the help: the guide, hwtree-dmesg(7). */
+			if (ch == '?')
+				man_open(u, "hwtree-dmesg", "7");
 			continue;
 		}
 		u->msg[0] = '\0';

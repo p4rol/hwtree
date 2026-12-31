@@ -36,6 +36,8 @@ sock=hwtree-screen-$$
 trap 'tmux -L "$sock" kill-server 2>/dev/null; rm -rf "$tmp"' 0
 trap 'exit 1' 1 2 15
 unset TMUX
+# The guide, as man(1) finds it once it is installed.
+mkdir -p "$tmp/man/man7" && cp hwtree-dmesg.7 "$tmp/man/man7/" || exit 1
 fail=0
 n=0
 
@@ -63,7 +65,7 @@ start() {
 	tmux -L "$sock" kill-server 2>/dev/null
 	tmux -L "$sock" -f /dev/null new-session -d -s hw -x "$w" -y "$h" \
 	    "cd $top/tests/cases && env -i HOME=$tmp PATH=/bin:/usr/bin \
-	    MANPATH=$top/tests/man TERM=screen-256color LC_CTYPE=$l TZ=UTC $top/hwtree $*;
+	    MANPATH=$top/tests/man:$tmp/man TERM=screen-256color LC_CTYPE=$l TZ=UTC $top/hwtree $*;
 	    echo exit \$?; sleep 600"
 	tmux -L "$sock" set-option -t hw status off >/dev/null
 	settle
@@ -282,6 +284,13 @@ keys q
 start 100 30 C -i -f vm
 keys / u h c i 0 Enter
 check interrupts-average
+keys q
+# 15. ? in the help opens the guide, hwtree-dmesg(7); Esc goes back.
+start 80 24 en_US.UTF-8 -i -f desktop
+keys '?' '?'
+check guide
+keys Escape
+check guide-back
 keys q
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then

@@ -19,6 +19,6 @@
 │ │ r: read all sources again                                                │ │
 │ │ ?, q: show this help, quit                                               │ │
 │ │                                                                          │ │
-│ │ Any key closes this help.                                                │ │
+│ │ ? opens the guide to the boot messages; any other key closes this help.  │ │
 └─└──────────────────────────────────────────────────────────────────────────┘─┘
  j k move  h l close, open  m manual  / find  1 2 3 tabs  ? help  q quit

@@ -337,6 +337,24 @@ man_heading(const char *s)
 	return 1;
 }
 
+/*
+ * A subsection heading, as mandoc(1) prints .Ss: 3 blanks, then words that
+ * are all bold.  The text of a section starts further in.
+ */
+int
+man_subheading(const char *text, const char *attr)
+{
+	size_t i, n = strlen(text);
+
+	if (attr == NULL || strlen(attr) != n || n < 5 ||
+	    strncmp(text, "   ", 3) != 0 || text[3] == ' ')
+		return 0;
+	for (i = 3; i < n; i++)
+		if (text[i] != ' ' && attr[i] != 'b' && attr[i] != 'B')
+			return 0;
+	return 1;
+}
+
 /* The lines of section name of a manual, without the heading. */
 void
 man_section(const struct lines *t, const char *name, struct lines *out)
@@ -501,10 +519,11 @@ ref_len(const char *s)
 
 /*
  * The places that Tab goes to in a manual, in the order of the text: the
- * headings, and the names of other manuals, as "audio(4)".
+ * headings and subheadings, and the names of other manuals, as "audio(4)".
+ * attr gives the looks of the lines, for the subheadings; it can be NULL.
  */
 size_t
-man_stops(const struct lines *t, struct mstop **out)
+man_stops(const struct lines *t, const struct lines *attr, struct mstop **out)
 {
 	size_t i, n = 0;
 
@@ -515,6 +534,10 @@ man_stops(const struct lines *t, struct mstop **out)
 
 		if (man_heading(s)) {
 			add_stop(out, &n, i, 0, strlen(s), 1);
+			continue;
+		}
+		if (attr != NULL && i < attr->n && man_subheading(s, attr->v[i])) {
+			add_stop(out, &n, i, 3, strlen(s) - 3, 1);
 			continue;
 		}
 		while (s[k] != '\0') {

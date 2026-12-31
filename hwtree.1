@@ -69,8 +69,7 @@ A device that detached is not in them.
 Print the drivers, one driver on each line.
 Each line gives the devices, the driver, and the line of its section 4
 manual that says what it is.
-If the driver has no manual of its own, an arrow gives the manual that
-describes it.
+An arrow gives the manual of a driver that has none of its own.
 A device that detached is not in the list.
 .It Fl f Ar path
 Read a snapshot or a dmesg file, not the machine.
@@ -96,8 +95,7 @@ A tab separates the fields.
 Show the private values, which are described below.
 .It Fl S Ar dir
 Save a snapshot in
-.Ar dir ,
-and print nothing.
+.Ar dir .
 .Nm
 makes
 .Ar dir ,
@@ -306,6 +304,10 @@ Show the private values, after a question, or hide them again.
 Read all sources again.
 .It ? , q
 Show the keys, or quit.
+In the keys,
+.Ic \&?
+opens the guide,
+.Xr hwtree-dmesg 7 .
 .El
 .Sh ENVIRONMENT
 .Bl -tag -width Ds
@@ -371,6 +373,7 @@ $ doas hwtree -l | awk -F '\et' '$3 == "network"'
 .Xr apropos 1 ,
 .Xr less 1 ,
 .Xr man 1 ,
+.Xr hwtree-dmesg 7 ,
 .Xr dmesg 8 ,
 .Xr ifconfig 8 ,
 .Xr pcidump 8 ,

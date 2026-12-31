@@ -134,7 +134,7 @@ for is named at the end. Use it to learn what `dmesg` says.
 | `/`, `n`, `N` | Finds a device, a driver or a word in a manual, then the next match, or the match before. |
 | `p` | Shows the private values, after a question, or hides them again. |
 | `r` | Reads all sources again. |
-| `?`, `q` | Shows the keys, or quits. |
+| `?`, `q` | Shows the keys, or quits. In the keys, `?` opens the guide to the boot messages. |
 
 ## Private values
 
@@ -180,6 +180,9 @@ no sensors, interfaces, mounts, or PCI and USB IDs: the details say so.
 ## Documents
 
 - The manual, `hwtree(1)`, gives each option, key and source.
+- The guide, `hwtree-dmesg(7)`, reads the boot messages of one machine,
+  from the first line to the last, and shows each part in hwtree. Read it
+  with `man hwtree-dmesg`, or press `?` twice on the screen.
 - [development.md](docs/development.md) tells how the code works and how
   to test it.
 - [writing.md](docs/writing.md) gives the rules for the text people read.

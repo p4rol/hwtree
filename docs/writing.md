@@ -18,7 +18,10 @@ text to the rules, as [Checks](#checks) says.
 
 The descriptions in `hwtree.fish`, which fish shows beside each
 completion, count as help. The manual has no numbered steps, and it has
-at most 1500 words of prose. It says what hwtree does and how to use it; how
+at most 1500 words of prose. The guide, `hwtree-dmesg.7`, has the rules of
+the manual and at most 2000 words of prose. Its examples are lines of the
+boot messages of `tests/cases/desktop`, and its hwtree commands run on
+that case. It says what hwtree does and how to use it; how
 the code works is in [development.md](development.md). The rules do not
 apply to the documents in `docs/`, code comments, identifiers or test
 names, where precision comes first.
@@ -68,9 +71,9 @@ names, where precision comes first.
 
 ## Retired words
 
-Matched without regard to case, in the README, the manual, the code's
-string literals and the descriptions in `hwtree.fish`. Comments,
-identifiers and the documents in `docs/` may keep them.
+Matched without regard to case, in the README, the manual, the guide,
+the code's string literals and the descriptions in `hwtree.fish`.
+Comments, identifiers and the documents in `docs/` may keep them.
 
 | Retired          | Use             | Why                                            |
 |------------------|-----------------|------------------------------------------------|
@@ -89,9 +92,13 @@ identifiers and the documents in `docs/` may keep them.
 - the manual's sentences have at most 25 words, and its prose has
   at most 1500 words (`tests/sentence_check.awk`, given the prose of the manual as
   `mandoc` shows it by `tests/man_prose.awk`);
+- the guide's sentences have at most 25 words, and its prose has at most
+  2000 words; each line of its examples is a line of
+  `tests/cases/desktop/dmesg.boot`, and each of its hwtree commands runs on
+  that case;
 - the help of the screen has sentences of at most 25 words;
-- the retired words above stay out of the README, the manual, the code's
-  string literals and the descriptions in `hwtree.fish`;
+- the retired words above stay out of the README, the manual, the guide,
+  the code's string literals and the descriptions in `hwtree.fish`;
 - every option of the program is in the manual and in the README, and every
   key of the screen's help is in the manual and in the README;
 - the files the README and these documents name exist, and their links work;

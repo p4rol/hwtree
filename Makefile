@@ -70,9 +70,10 @@ screenshots: $(PROG)
 
 install: $(PROG)
 	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)/man1 \
-	    $(DESTDIR)$(FISHDIR)
+	    $(DESTDIR)$(MANDIR)/man7 $(DESTDIR)$(FISHDIR)
 	install -m 555 $(PROG) $(DESTDIR)$(BINDIR)/$(PROG)
 	install -m 444 hwtree.1 $(DESTDIR)$(MANDIR)/man1/hwtree.1
+	install -m 444 hwtree-dmesg.7 $(DESTDIR)$(MANDIR)/man7/hwtree-dmesg.7
 	install -m 444 hwtree.fish $(DESTDIR)$(FISHDIR)/hwtree.fish
 
 clean:
