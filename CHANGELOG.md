@@ -1,5 +1,17 @@
 # Changes
 
+## 1.13.0 (2027-01-02)
+
+- Each module of a QR code is now two coloured spaces, in every locale.
+  Before, a UTF-8 locale drew the codes with half blocks, and tmux showed
+  them as `_` to a terminal that it took to have no UTF-8. Now the codes
+  need no UTF-8 and no special character of the font.
+- A code has error correction level M at least, and is version 10 at
+  most, so that a phone can come closer. This needs more codes: the
+  boot messages of the desktop test snapshot need 55 codes at 120x40.
+- When no code fits, the screen gives the size of window that the codes
+  need.
+
 ## 1.12.0 (2027-01-01)
 
 - A fifth tab, QR, shows the boot messages of the last boot as QR codes,

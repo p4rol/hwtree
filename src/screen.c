@@ -52,6 +52,7 @@
 #define MCACHE		16	/* manuals kept */
 #define QR_MS		200	/* a QR code stays this long */
 #define QR_INFO		30	/* the width of the facts beside a QR code */
+#define QR_MAXVER	10	/* the largest QR code: a phone reads it close */
 
 /* The keys of the screen, as "?" shows them; the manual lists each one. */
 static const char *const help_text[] = {
@@ -3219,26 +3220,44 @@ blocks_key(struct ui *u, int ch, int page)
 
 /*
  * The QR tab: the boot messages, packed, as QR codes one after the other.
- * With UTF-8, a character holds two modules, one over the other, as the
- * half blocks; else two characters side by side hold one module.  The
- * codes are dark on light, and have a quiet zone of two modules.
+ * Each module is two spaces side by side, light or dark by their colours
+ * or by reverse video: no glyph of the font or of UTF-8, so that every
+ * terminal, tmux and a serial line show the codes the same.  The codes
+ * are dark on light, and have a quiet zone of two modules.
  */
 static long	now_ms(void);
 
-/* The highest version that fits in rows x cols, or 0. */
+/* The lines and the columns of a code of version ver, with its quiet zone. */
+#define QR_SIDE(ver)	(17 + 4 * (ver) + 4)
+
+/* The highest version up to QR_MAXVER that fits in rows x cols, or 0. */
 static int
 qr_fit(int rows, int cols)
 {
 	int side;
 
-	if (glyphs_utf8())
-		rows *= 2;
-	else
-		cols /= 2;
+	cols /= 2;
 	side = (rows < cols ? rows : cols) - 4;
 	if (side < 21)
 		return 0;
-	return (side - 17) / 4 > 40 ? 40 : (side - 17) / 4;
+	return (side - 17) / 4 > QR_MAXVER ? QR_MAXVER : (side - 17) / 4;
+}
+
+/* The smallest version that holds the stream in 255 codes, or 0. */
+static int
+qr_need(const struct ui *u)
+{
+	struct qrstream st;
+	int ver;
+
+	if (u->qst.data == NULL)
+		return 0;
+	for (ver = 1; ver <= QR_MAXVER; ver++) {
+		st = u->qst;
+		if (qr_plan(&st, ver) == 0)
+			return ver;
+	}
+	return 0;
 }
 
 /* Makes the stream of the text, as hidden or not, for codes of maxver. */
@@ -3288,25 +3307,8 @@ module(const struct qrcode *q, int x, int y)
 static void
 draw_code(const struct qrcode *q, int y0, int x0, int base)
 {
-	int side = q->size + 4, r, c, top, bot;
-	struct buf b = { 0 };
+	int side = q->size + 4, r, c;
 
-	if (glyphs_utf8()) {
-		for (r = 0; r < (side + 1) / 2; r++) {
-			b.len = 0;
-			for (c = 0; c < side; c++) {
-				top = module(q, c - 2, 2 * r - 2);
-				bot = module(q, c - 2, 2 * r - 1);
-				buf_add(&b, top && bot ? "\u2588" : top ? "\u2580" :
-				    bot ? "\u2584" : " ");
-			}
-			attron(base);
-			mvaddstr(y0 + r, x0, b.s);
-			attroff(base);
-		}
-		free(b.s);
-		return;
-	}
 	for (r = 0; r < side; r++) {
 		move(y0 + r, x0);
 		for (c = 0; c < side; c++) {
@@ -3324,22 +3326,27 @@ draw_qr(struct ui *u, int y0, int h)
 {
 	struct qrcode q;
 	int va = qr_fit(h, COLS - QR_INFO - 3), vb = qr_fit(h - 3, COLS);
-	int right = va >= vb, utf8 = glyphs_utf8(), side, w, rows, y, x, i, n;
+	int right = va >= vb, side, w, rows, y, x, i, n;
 	char *full, *packed, *l[7];
 
-	if ((right ? va : vb) < 1 || qr_sync(u, right ? va : vb) == -1) {
+	if (qr_sync(u, right ? va : vb) == -1) {
 		put_at(y0 + 1, 2, "The window is too small for a QR code of the "
 		    "boot messages.", COLS - 4, 0);
-		if (!utf8)
-			put_at(y0 + 2, 2, "A UTF-8 terminal puts two rows of a "
-			    "code in one line.", COLS - 4, 0);
+		if ((n = qr_need(u)) > 0) {
+			side = QR_SIDE(n);
+			l[0] = xasprintf("The codes need a window of at least %d "
+			    "columns and %d lines.", 2 * side + QR_INFO + 3,
+			    side + (LINES - h));
+			put_at(y0 + 2, 2, l[0], COLS - 4, 0);
+			free(l[0]);
+		}
 		return;
 	}
 	if (qr_frame(&u->qst, u->qframe, &q) == -1)
 		return;
 	side = q.size + 4;
-	w = utf8 ? side : side * 2;
-	rows = utf8 ? (side + 1) / 2 : side;
+	w = side * 2;
+	rows = side;
 	full = fmt_size(u->qst.textlen);
 	packed = fmt_size(u->qst.len);
 	n = u->qst.nframes;

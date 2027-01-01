@@ -25,6 +25,6 @@
 │em0             em                │┃      facts of its own shares a row with the child, as in     ┃
 │ichiic0         ichiic            │┃      ‘ppb0 — pci1’.  Devices with no driver share one row    ┃
 │igc0            igc               │┃      under their parent, with a warning sign.  The devices   ┃
-│iic0            iic               │┃ PgDn: 294 more lines                                         ┃
+│iic0            iic               │┃ PgDn: 293 more lines                                         ┃
 └──────────────────────────────────┘┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
  j k scroll  Tab next  Enter go  / find  m reader  Esc list  ? help  q quit

@@ -101,7 +101,9 @@ as a member of the group wheel.
   `ipi` are counters of the kernel, not devices.
 - **QR** shows the boot messages of the last boot as QR codes, for a phone
   camera. Each code holds a piece of the text, packed with zlib, and the
-  codes follow each other, five each second. No program reads them yet:
+  codes follow each other, five each second. Each module of a code is two
+  coloured spaces, so every terminal shows the codes the same, also in
+  tmux and on a serial line. No program reads them yet:
   [qr.md](docs/qr.md) gives the format.
 
 `m` opens the manual of the driver, with the bold and underlined words of

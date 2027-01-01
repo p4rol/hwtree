@@ -517,9 +517,11 @@ qr_pack(const char *text, struct qrstream *st)
 }
 
 /*
- * The pieces for codes of at most version maxver: as few as can be, of
- * one size, in the smallest version that holds them, at the highest level
- * of error correction that the version allows.  -1: more than 255 pieces.
+ * The pieces for codes of at most version maxver: as few as can be at
+ * level M, of one size, in the smallest version that holds them, at the
+ * highest level of error correction that the version allows (M at least:
+ * a screen has glare, and a camera can see a code half drawn).  -1: more
+ * than 255 pieces.
  */
 int
 qr_plan(struct qrstream *st, int maxver)
@@ -529,14 +531,14 @@ qr_plan(struct qrstream *st, int maxver)
 
 	if (maxver > 40)
 		maxver = 40;
-	if (maxver < 1 || qr_capacity(maxver, QR_L) <= QR_HEAD)
+	if (maxver < 1 || qr_capacity(maxver, QR_M) <= QR_HEAD)
 		return -1;
-	per = qr_capacity(maxver, QR_L) - QR_HEAD;
+	per = qr_capacity(maxver, QR_M) - QR_HEAD;
 	st->nframes = st->len == 0 ? 1 : (st->len + per - 1) / per;
 	if (st->nframes > 255)
 		return -1;
 	st->chunk = (st->len + st->nframes - 1) / st->nframes;
-	for (ver = 1; qr_capacity(ver, QR_L) < st->chunk + QR_HEAD; ver++)
+	for (ver = 1; qr_capacity(ver, QR_M) < st->chunk + QR_HEAD; ver++)
 		;
 	for (level = QR_H; qr_capacity(ver, level) < st->chunk + QR_HEAD;
 	    level--)

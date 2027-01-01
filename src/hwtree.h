@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.12.0"
+#define HWTREE_VERSION	"1.13.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {

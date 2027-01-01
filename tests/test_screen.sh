@@ -362,31 +362,52 @@ keys q
 # 18. The QR tab: the boot messages as QR codes. 5 and Space stop the
 #     codes at the first; Right and Left step, round to the last; p shows
 #     the private values after a question (the snapshot has none, so the
-#     codes stay; test_unit.c checks the change). In a tall window, the
-#     facts go over the code. In the C locale at 80x24, no code fits, and
-#     the keys line has no keys for codes. A dmesg file has no tab 4, but
-#     it has tab 5.
-start 80 24 en_US.UTF-8 -i -f desktop
+#     codes stay; test_unit.c checks the change). The captures have the
+#     colours: a module is two spaces, light or dark by its colours only.
+#     Under the title, a UTF-8 screen has no byte above ASCII (1.13.0:
+#     tmux showed the half blocks as "_" to a client with no UTF-8), and
+#     the C locale shows the same codes. In a tall window, the facts go
+#     over the code. At 80x24, no code fits: the screen gives the size of
+#     window that the codes need, and the keys line has no keys for codes.
+#     A dmesg file has no tab 4, but it has tab 5.
+start 120 40 en_US.UTF-8 -i -f desktop
 keys 5 Space
-check qr
+check qr -e
+n=$((n + 1))
+high=$(printf '[\200-\377]')
+if sed 1d "$tmp/screen-qr.txt" | LC_ALL=C grep -q "$high"; then
+	echo "FAIL screen-qr: a byte above ASCII under the title" >&2
+	fail=$((fail + 1))
+fi
 keys Right
-check qr-next
+check qr-next -e
 keys Left Left
-check qr-last
+check qr-last -e
 keys p y
-check qr-private
+check qr-private -e
+keys q
+start 120 40 C -i -f desktop
+keys 5 Space
+check qr-ascii -e
+n=$((n + 1))
+sed 1d "$tmp/screen-qr.txt" >"$tmp/qr-u.txt"
+sed 1d "$tmp/screen-qr-ascii.txt" >"$tmp/qr-c.txt"
+if ! cmp -s "$tmp/qr-u.txt" "$tmp/qr-c.txt"; then
+	echo "FAIL screen-qr-ascii: the C locale shows other codes" >&2
+	fail=$((fail + 1))
+fi
 keys q
 start 80 60 en_US.UTF-8 -i -f laptop
 keys 5 Space
-check qr-tall
+check qr-tall -e
 keys q
-start 80 24 C -i -f laptop
+start 80 24 en_US.UTF-8 -i -f laptop
 keys 5
-check qr-ascii
+check qr-small
 keys q
-start 100 30 en_US.UTF-8 -i -f ../dmesg/mail.txt
+start 100 40 en_US.UTF-8 -i -f ../dmesg/mail.txt
 keys 5 Space
-check qr-dmesg
+check qr-dmesg -e
 keys q
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then

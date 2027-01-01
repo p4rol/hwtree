@@ -1327,7 +1327,9 @@ test_qr(void)
 	CHECK((size_t)st.nframes * st.chunk >= st.len &&
 	    (size_t)(st.nframes - 1) * st.chunk < st.len);
 	CHECK(qr_capacity(st.ver, st.level) >= st.chunk + QR_HEAD);
-	CHECK(st.ver == 1 || qr_capacity(st.ver - 1, QR_L) <
+	/* Level M at least: a screen has glare (1.13.0). */
+	CHECK(st.level >= QR_M);
+	CHECK(st.ver == 1 || qr_capacity(st.ver - 1, QR_M) <
 	    st.chunk + QR_HEAD);
 	b = xmalloc(QR_HEAD + st.chunk);
 	for (i = 0; i < st.nframes; i++) {
@@ -1352,7 +1354,7 @@ test_qr(void)
 	CHECK(qr_plan(&st, 1) == -1 || st.nframes <= 255);
 	CHECK(qr_plan(&st, 0) == -1);
 	/* One piece: the highest level that the version holds. */
-	CHECK(qr_plan(&st, 40) == 0 && st.nframes == 1 &&
+	CHECK(qr_plan(&st, 40) == 0 && st.nframes == 1 && st.level >= QR_M &&
 	    qr_capacity(st.ver, st.level) >= st.len + QR_HEAD &&
 	    (st.level == QR_H || qr_capacity(st.ver, st.level + 1) <
 	    st.len + QR_HEAD));

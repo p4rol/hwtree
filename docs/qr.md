@@ -32,16 +32,29 @@ unpacks the text.
 
 ## The size of the codes
 
-hwtree uses the highest QR version that fits the window, to need as few
-pieces as it can. Then it uses the smallest version that holds a piece of
-that size, and the highest level of error correction that this version
-allows. One code that holds all the text does not move.
+hwtree uses the highest QR version that fits the window, up to version
+10, at error correction level M, to need as few pieces as it can. Then it
+uses the smallest version that holds a piece of that size, and the
+highest level of error correction that this version allows, M at least.
+One code that holds all the text does not move.
 
-With UTF-8, each character holds two modules, one over the other, as the
-half blocks `▀`, `▄` and `█`. In ASCII, two characters side by side hold
-one module. The codes are dark on light, with a quiet zone of two modules.
-With colours, they are black on white. With no colours, they are in
-reverse video, which is dark on light on a dark terminal.
+Version 10 is the largest because a smaller code lets the phone come
+closer, so that each module is larger in the camera. Level M is the
+lowest because a screen has glare, and a camera can see a code that is
+half drawn.
+
+Each module is two spaces side by side in one line, which is almost
+square in most terminal fonts. Only the colours of the spaces make a
+module light or dark. The codes need no UTF-8 and no special character
+of the font, so every terminal shows them the same, also in tmux and on a
+serial line. The codes are dark on light, with a quiet zone of two
+modules. With colours, they are black on white. With no colours, they are
+in reverse video, which is dark on light on a dark terminal.
+
+The smallest code, version 1, needs a window of 83 columns and 28 lines.
+A large text needs a larger code, because a stream has 255 pieces at
+most. When no code fits, the screen gives the size of window that the
+codes need.
 
 ## The order of the codes
 
