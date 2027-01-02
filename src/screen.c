@@ -100,7 +100,7 @@ struct mcache {
 };
 
 /* The interrupts of a device on the live screen: its last rates. */
-#define NRATE	8
+#define NRATE	RATE_READS
 struct ihist {
 	char	*name;
 	unsigned long long last;	/* the count at the last read */
@@ -885,7 +885,7 @@ detail_intr(struct ui *u, struct lines *l, const struct node *n)
 		lines_add(l, xasprintf("now         %s a second", r));
 		free(r);
 		lines_add(l, xstrdup(""));
-		rate_chart(h->rate, h->nrate, NRATE,
+		rate_chart(h->rate, h->nrate,
 		    u->dwidth > 0 ? (size_t)u->dwidth : 0, l);
 	} else if (ni.hasnow) {
 		r = fmt_rate(ni.now);
@@ -2739,7 +2739,7 @@ irow_details(struct ui *u, const struct irow *r, struct lines *l, int width)
 	}
 	if (h != NULL && h->nrate > 0) {
 		lines_add(l, xstrdup(""));
-		rate_chart(h->rate, h->nrate, NRATE, width, l);
+		rate_chart(h->rate, h->nrate, width > 0 ? (size_t)width : 0, l);
 	} else if (!r->hasnow && r->avg > 0) {
 		t = fmt_rate(r->avg);
 		lines_add(l, xasprintf("average    %s a second since boot", t));

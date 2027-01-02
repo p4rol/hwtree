@@ -99,8 +99,8 @@ as a member of the group wheel.
   first. On the machine, a bar shows the rate of each device: it gets 2
   cells longer each time the rate grows 10 times. The right side shows
   each counter of the selected device, such as the queues of a network
-  card, and what the numbers say. Under them, a chart shows the last 16
-  seconds. `clock` and `ipi` are counters of the kernel, not devices. The
+  card, and what the numbers say. Under them, a chart shows the last
+  rates: 16 seconds in a narrow window, up to 5 minutes in a wide one. `clock` and `ipi` are counters of the kernel, not devices. The
   bars are spaces in reverse video, so every terminal shows them.
 - **QR** shows the boot messages of the last boot as QR codes, for a phone
   camera. Each code holds a piece of the text, packed with zlib, and the
@@ -115,7 +115,7 @@ it names. `Tab` selects the next heading or link, such as `audio(4)` in
 the text, and `Enter` opens the link. `/` finds a word, and `M` shows the
 manual in `man` and its pager. On the machine, the screen reads the
 changing sources again every 2 seconds: new devices are green. The details
-of a device give its interrupts, with a chart of the last 16 seconds.
+of a device give its interrupts, with a chart of the last rates.
 
 ![The drivers tab](docs/screenshots/drivers.svg)
 

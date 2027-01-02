@@ -356,7 +356,8 @@ char	*fmt_rate(double);
 /* One cell of a bar in a line of the screen: a space in reverse video. */
 #define BAR_CELL	"\002"
 char	*rate_bar(double, size_t);
-void	 rate_chart(const double *, int, int, size_t, struct lines *);
+#define RATE_READS	150	/* the reads of a chart: 5 minutes */
+void	 rate_chart(const double *, int, size_t, struct lines *);
 int	 view_interrupts(FILE *, struct model *, const char *, char **, int,
 	    int);
 

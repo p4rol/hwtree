@@ -254,41 +254,62 @@ rate_bar(double r, size_t width)
 
 #define CHART_ROWS	5	/* the heights of a bar in the chart */
 
+/* The reads that a chart shows: 16 s, 30 s, 1, 2, 3 or 5 minutes. */
+static const int chart_reads[] = { 8, 15, 30, 60, 90, RATE_READS };
+
+/* The length of n reads, one each 2 s: "16 s" or "2 min". */
+static void
+chart_span(int n, char *s, size_t len)
+{
+	if (n * 2 < 60)
+		snprintf(s, len, "%d s", n * 2);
+	else
+		snprintf(s, len, "%d min", n * 2 / 60);
+}
+
 /*
- * A chart of the last rates, the newest last: a bar for each of slots
- * reads, one each 2 s (REFRESH_MS of the screen), CHART_ROWS lines high,
- * with the highest rate and 0 on the axis.  A rate above 0 gets 1 cell at
- * least, so a low rate is not 0.  The bars are 2 cells wide if width lets
- * them, else 1.
+ * A chart of the last rates, the newest last, one read each 2 s
+ * (REFRESH_MS of the screen): a bar of 1 cell for each read, with a space
+ * between the bars, CHART_ROWS lines high, with the highest rate and 0 on
+ * the axis.  The chart shows the most reads of chart_reads that fit in
+ * width.  A rate above 0 gets 1 cell at least, so a low rate is not 0.
  */
 void
-rate_chart(const double *v, int n, int slots, size_t width, struct lines *l)
+rate_chart(const double *v, int n, size_t width, struct lines *l)
 {
 	struct buf b;
 	double max = 0;
-	char *top, *ax, when[16];
+	char *top, *ax, span[16];
 	size_t lw, end;
-	int i, row, cw, h[64];
+	int i, k, row, slots, h[RATE_READS];
 
-	if (slots > 64)
-		slots = 64;
+	/* The widest label of the history decides how many bars fit. */
+	for (i = 0; i < n; i++)
+		if (v[i] > max)
+			max = v[i];
+	top = fmt_rate(max);
+	lw = strlen(top);
+	free(top);
+	slots = chart_reads[0];
+	for (k = 0; k < (int)(sizeof(chart_reads) / sizeof(chart_reads[0]));
+	    k++)
+		if (lw + 2 + (size_t)chart_reads[k] * 2 <= width)
+			slots = chart_reads[k];
 	if (n > slots) {
 		v += n - slots;
 		n = slots;
 	}
-	for (i = 0; i < n; i++)
+	chart_span(slots, span, sizeof(span));
+	for (max = 0, i = 0; i < n; i++)
 		if (v[i] > max)
 			max = v[i];
 	if (max <= 0) {
-		lines_add(l, xasprintf("No interrupts in the last %d s.",
-		    slots * 2));
+		lines_add(l, xasprintf("No interrupts in the last %s.", span));
 		return;
 	}
-	lines_add(l, xasprintf("Interrupts a second, the last %d s:",
-	    slots * 2));
+	lines_add(l, xasprintf("Interrupts a second, the last %s:", span));
 	top = fmt_rate(max);
 	lw = strlen(top);
-	cw = width >= lw + 2 + (size_t)slots * 3 ? 2 : 1;
 	for (i = 0; i < slots; i++) {
 		double x = i < slots - n ? 0 : v[i - (slots - n)];
 
@@ -303,24 +324,23 @@ rate_chart(const double *v, int n, int slots, size_t width, struct lines *l)
 		for (i = 0; i < slots; i++) {
 			buf_add(&b, " ");
 			buf_add(&b, h[i] >= row ? BAR_CELL : " ");
-			if (cw == 2)
-				buf_add(&b, h[i] >= row ? BAR_CELL : " ");
 		}
 		lines_add(l, buf_take(&b));
 	}
 	memset(&b, 0, sizeof(b));
 	buf_printf(&b, "%*s %s", (int)lw, "0", G->bl);
-	for (i = 0; i < slots * (cw + 1) + 1; i++)
+	for (i = 0; i < slots * 2 + 1; i++)
 		buf_add(&b, G->h);
 	lines_add(l, buf_take(&b));
 	/* The times under the axis: the first bar, and the last one. */
-	snprintf(when, sizeof(when), "-%d s", slots * 2);
-	end = lw + 2 + (size_t)slots * (cw + 1);
+	end = lw + 2 + (size_t)slots * 2;
 	ax = xmalloc(end + 1);
 	memset(ax, ' ', end);
 	ax[end] = '\0';
-	if (lw + 3 + strlen(when) + 1 <= end - 3)
-		memcpy(ax + lw + 3, when, strlen(when));
+	if (lw + 3 + 1 + strlen(span) + 1 <= end - 3) {
+		ax[lw + 3] = '-';
+		memcpy(ax + lw + 4, span, strlen(span));
+	}
 	memcpy(ax + end - 3, "now", 3);
 	lines_add(l, ax);
 	free(top);

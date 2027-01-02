@@ -9,10 +9,12 @@
   device. The bar gets 2 cells longer each time the rate grows 10 times,
   so a slow device still has a bar next to a fast one.
 - The details of a device, in the Interrupts and the Tree tabs, show a
-  chart of the last 16 seconds: a bar for each read, 5 lines high, with
-  the highest rate and 0 on the axis. A low rate has 1 cell, so it is
-  not the same as 0. Before, each graph had its own scale and no
-  numbers, so a steady rate looked the same as a busy one.
+  chart of the last rates: a bar for each read, 5 lines high, with the
+  highest rate and 0 on the axis. A low rate has 1 cell, so it is not
+  the same as 0. Before, each graph had its own scale and no numbers,
+  so a steady rate looked the same as a busy one.
+- The chart shows as much time as fits in the window: 16 s, 30 s, 1, 2,
+  3 or 5 minutes. Before, the graph always showed 16 s.
 
 ## 1.14.0 (2027-01-02)
 
