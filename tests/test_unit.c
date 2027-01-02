@@ -949,7 +949,8 @@ chart_text(const double *v, int n, size_t width)
 	size_t i;
 	char *p;
 
-	rate_chart(v, n, width, &l);
+	rate_chart(v, n, width, "Interrupts a second", "No interrupts",
+	    fmt_rate, &l);
 	buf_add(&b, "");
 	for (i = 0; i < l.n; i++) {
 		buf_add(&b, l.v[i]);
@@ -1684,6 +1685,181 @@ test_net(void)
 		free(s.text[i]);
 }
 
+/* The Network tab: rows, groups, the link, bits, bars and the words. */
+static void
+test_net_tab(void)
+{
+	struct snap s;
+	struct model *m;
+	struct nrow *r;
+	struct lines w = { 0 };
+	struct netif *f;
+	char *t, pg[32];
+	size_t n, i;
+
+	CHECK(media_speed("1000baseT full-duplex") == 1000);
+	CHECK(media_speed("2500baseT") == 2500);
+	CHECK(media_speed("10GbaseT") == 10000);
+	CHECK(media_speed("100baseTX") == 100);
+	CHECK(media_speed("HE-MCS9") == 0 && media_speed("autoselect") == 0);
+	CHECK(media_speed(NULL) == 0);
+	t = fmt_bits(11900000, 0);
+	EQ(t, "12M");
+	free(t);
+	t = fmt_bits(1020000, 1);
+	EQ(t, "1.0 Mb/s");
+	free(t);
+	t = fmt_bits(512000, 0);
+	EQ(t, "512k");
+	free(t);
+	t = fmt_bits(640, 1);
+	EQ(t, "640 b/s");
+	free(t);
+	t = fmt_bits(2.5e9, 0);
+	EQ(t, "2.5G");
+	free(t);
+	/* 1 cell from 1 kb/s, 1 more for 10 times: 1 Gb/s is 7 cells. */
+	t = bits_bar(500, 8);
+	EQ(t, BAR_CELL);
+	free(t);
+	t = bits_bar(1e9, 8);
+	CHECK(strlen(t) == 7);
+	free(t);
+	t = bits_bar(1e12, 8);
+	CHECK(strlen(t) == 8);
+	free(t);
+	t = bits_bar(0, 8);
+	EQ(t, "");
+	free(t);
+	net_page("veb0", pg, sizeof(pg));
+	EQ(pg, "veb");
+
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG_BOOT] = xstrdup(
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec  7 14:23:53 MST 2026\n"
+	    "mainbus0 at root\n"
+	    "pci0 at mainbus0 bus 0\n"
+	    "em0 at pci0 dev 31 function 6 \"Intel I219-V\" rev 0x31: msi, address (hidden)\n"
+	    "igc0 at pci0 dev 0 function 0 \"Intel I225-V\" rev 0x03, msix, 4 queues, address (hidden)\n"
+	    "re0 at pci0 dev 1 function 0 \"Realtek 8168\" rev 0x15: msi, address (hidden)\n"
+	    "rgephy0 at re0 phy 7: RTL8169S/8110S/8211 PHY, rev. 5\n"
+	    "iwx0 at pci0 dev 20 function 3 \"Intel Wi-Fi 6 AX201\" rev 0x01, msix\n");
+	/*
+	 * igc0 links at 1000baseT and can do 2500baseT; re0 is half duplex;
+	 * em0 has errors; veb0 moves traffic, pflog0 none; lo0 is down.
+	 */
+	s.text[SRC_NET] = xstrdup(
+	    "uptime 10.000\n"
+	    "em0\t1000baseT full-duplex\tactive\tup\tin 1000 10 2 0\t"
+	    "out 1000 10 0 0\tcoll 0\n"
+	    "igc0\t1000baseT full-duplex\tactive\tup\tin 0 0 0 0\t"
+	    "out 0 0 0 0\tcoll 0\tcan 1000baseT full-duplex,2500baseT full-duplex\n"
+	    "re0\t100baseTX half-duplex\tactive\tup\tin 50 1 0 0\t"
+	    "out 50 1 0 0\tcoll 9\n"
+	    "iwx0\tnone\tno carrier\tup\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "lo0\t\t\tdown\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "pflog0\t\t\tup\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "veb0\t\t\tup\tin 100 1 0 0\tout 100 1 0 0\tcoll 0\n"
+	    "uptime 11.000\n"
+	    "em0\t1000baseT full-duplex\tactive\tup\tin 2000 20 2 0\t"
+	    "out 1100 11 0 0\tcoll 0\n"
+	    "igc0\t1000baseT full-duplex\tactive\tup\tin 125000 100 0 0\t"
+	    "out 0 0 0 0\tcoll 0\tcan 1000baseT full-duplex,2500baseT full-duplex\n"
+	    "re0\t100baseTX half-duplex\tactive\tup\tin 50 1 0 0\t"
+	    "out 50 1 0 0\tcoll 9\n"
+	    "iwx0\tnone\tno carrier\tup\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "lo0\t\t\tdown\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "pflog0\t\t\tup\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "veb0\t\t\tup\tin 300 3 0 0\tout 100 1 0 0\tcoll 0\n");
+	m = model_build(&s);
+	n = net_rows(m, &r);
+	CHECK(n == 7);
+	/* The cards, the busiest now first; then veb0; then the idle ones. */
+	net_sort(r, n, 0);
+	if (n == 7) {
+		EQ(r[0].name, "igc0");
+		EQ(r[1].name, "em0");
+		CHECK(!r[0].virt && !r[3].virt && r[4].virt && !r[4].idle);
+		EQ(r[4].name, "veb0");
+		CHECK(r[5].idle && r[6].idle);
+		CHECK(r[0].hasnow && r[0].now[NET_IN].bits == 1000000);
+	}
+	/* By the bytes since boot: igc0 has the most, then em0. */
+	net_sort(r, n, 1);
+	if (n == 7) {
+		EQ(r[0].name, "igc0");
+		EQ(r[1].name, "em0");
+	}
+	free(r);
+	f = model_netif(m, "igc0");
+	t = net_link(f);
+	EQ(t, "1G full");
+	free(t);
+	net_words(m, f, NULL, 0, &w);
+	CHECK(w.n == 2);
+	if (w.n == 2) {
+		EQ(w.v[0], "The link is at 1000baseT, and the card can do "
+		    "2500baseT. The cable, or the port at the other end, sets the "
+		    "speed.");
+		EQ(w.v[1], "No errors or drops since boot.");
+	}
+	lines_free(&w);
+	f = model_netif(m, "re0");
+	t = net_link(f);
+	EQ(t, "100M half");
+	free(t);
+	net_words(m, f, NULL, 0, &w);
+	CHECK(w.n >= 1 && strcmp(w.v[0], "Half duplex: the other end may not "
+	    "negotiate. Collisions since boot: 9.") == 0);
+	lines_free(&w);
+	f = model_netif(m, "iwx0");
+	t = net_link(f);
+	EQ(t, "no carrier");
+	free(t);
+	net_words(m, f, NULL, 0, &w);
+	CHECK(w.n >= 1 && strcmp(w.v[0], "No carrier: no cable, or the other "
+	    "end is off.") == 0);
+	lines_free(&w);
+	f = model_netif(m, "em0");
+	{
+		struct ifrate now[2];
+
+		memset(now, 0, sizeof(now));
+		net_words(m, f, now, 1, &w);
+		CHECK(w.n == 1);
+		if (w.n == 1)
+			EQ(w.v[0], "Since boot: 2 input errors.");
+		lines_free(&w);
+	}
+	f = model_netif(m, "lo0");
+	t = net_link(f);
+	EQ(t, "down");
+	free(t);
+	net_words(m, f, NULL, 0, &w);
+	CHECK(w.n >= 2);
+	if (w.n >= 2) {
+		EQ(w.v[0], "The loopback interface: the traffic of the machine to "
+		    "itself.");
+		EQ(w.v[1], "The interface is down.");
+	}
+	lines_free(&w);
+	model_free(m);
+	free(s.text[SRC_NET]);
+
+	/* A dmesg file: the cards by their address, and iwx0; not the PHY. */
+	s.text[SRC_NET] = NULL;
+	m = model_build(&s);
+	n = net_rows(m, &r);
+	CHECK(n == 4);
+	for (i = 0; i < n; i++) {
+		CHECK(r[i].f == NULL && strcmp(r[i].name, "rgephy0") != 0);
+	}
+	free(r);
+	model_free(m);
+	for (i = 0; i < NSRC; i++)
+		free(s.text[i]);
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -1701,6 +1877,7 @@ main(int argc, char *argv[])
 	test_explain();
 	test_interrupts();
 	test_net();
+	test_net_tab();
 	test_pci();
 	test_qr();
 	if (failures) {

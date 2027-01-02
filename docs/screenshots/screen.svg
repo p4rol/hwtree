@@ -36,7 +36,9 @@
 <text x="301.6" y="83" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">4</text>
 <text x="318.4" y="83" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">Interrupts</text>
 <text x="427.6" y="83" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
-<text x="444.4" y="83" fill="#d4d4d4" textLength="16.8" lengthAdjust="spacingAndGlyphs">QR</text>
+<text x="444.4" y="83" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">Network</text>
+<text x="528.4" y="83" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">6</text>
+<text x="545.2" y="83" fill="#d4d4d4" textLength="16.8" lengthAdjust="spacingAndGlyphs">QR</text>
 <text x="32.8" y="103" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">Devices</text>
 <text x="385.6" y="103" fill="#d4d4d4" textLength="42.0" lengthAdjust="spacingAndGlyphs">ahci0</text>
 <text x="452.8" y="103" fill="#d4d4d4" textLength="67.2" lengthAdjust="spacingAndGlyphs">scsibus1</text>
@@ -188,7 +190,7 @@
 <text x="268.0" y="643" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">manual</text>
 <text x="335.2" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</text>
 <text x="352.0" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">find</text>
-<text x="402.4" y="643" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">1-5</text>
+<text x="402.4" y="643" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">1-6</text>
 <text x="436.0" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tabs</text>
 <text x="486.4" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
 <text x="503.2" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">help</text>

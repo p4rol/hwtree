@@ -1,0 +1,24 @@
+ hwtree  QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPUs · 3.9G ·...
+  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [5 Network]  6 QR
+┌ Network · 4 interfaces ───────────────────┐┌ vio0 ───────────────────────────────────────────────┐
+│  IFACE    LINK        IN, BOOT OUT, BOOT  ││ vio(4): VirtIO network device                       │
+│> vio0     autoselect         -         -  ││ Attached to virtio1                                 │
+│  Virtual                                  ││ media autoselect, status active                     │
+│  lo0                         -         -  ││                                                     │
+│  enc0                        -         -  ││ The counters are not in this snapshot.              │
+│  pflog0                      -         -  ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││ Enter: the tree   m: vio(4)                         │
+└───────────────────────────────────────────┘└─────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit

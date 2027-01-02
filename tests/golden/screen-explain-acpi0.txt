@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 Network   6 QR
 ┌ Devices ───────────────────────────────┐┌ acpi0 ─────────────────────────────────────────────────┐
 │ ┌ mainbus0                             ││ acpi0 at bios0: ACPI 5.0                               │
 │ ├─┐ bios0                              ││   acpi0     the device: driver acpi, number 0          │
@@ -37,4 +37,4 @@
 │                                        ││   UEFI      data for UEFI                              │
 │                                        ││ PgDn: 13 more lines                                    │
 └────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

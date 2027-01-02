@@ -1,5 +1,5 @@
  hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 Network   6 QR
 ┌ Devices ───────────────────────────────────────┐┌ ichiic0 ─ iic0 ────────────────────────────────────────────────────┐
 │ ├── cpu0  52 degC  2.10 GHz                    ││ ichiic0                                                            │
 │ ├── cpu1  1.90 GHz                             ││ ichiic(4): Intel ICH SMBus controller                              │
@@ -37,4 +37,4 @@
 │ │ ├── azalia0 ─ audio0                         ││                                                                    │
 │ │ ├── ichiic0 ─ iic0                           ││                                                                    │
 └────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

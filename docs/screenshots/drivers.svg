@@ -35,7 +35,9 @@
 <text x="301.6" y="83" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">4</text>
 <text x="318.4" y="83" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">Interrupts</text>
 <text x="427.6" y="83" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">5</text>
-<text x="444.4" y="83" fill="#d4d4d4" textLength="16.8" lengthAdjust="spacingAndGlyphs">QR</text>
+<text x="444.4" y="83" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">Network</text>
+<text x="528.4" y="83" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">6</text>
+<text x="545.2" y="83" fill="#d4d4d4" textLength="16.8" lengthAdjust="spacingAndGlyphs">QR</text>
 <text x="32.8" y="103" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">Drivers</text>
 <text x="100.0" y="103" fill="#d4d4d4" textLength="16.8" lengthAdjust="spacingAndGlyphs">55</text>
 <text x="335.2" y="103" fill="#d4d4d4" textLength="75.6" lengthAdjust="spacingAndGlyphs">azalia(4)</text>
@@ -183,7 +185,7 @@
 <text x="335.2" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tree</text>
 <text x="385.6" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">/</text>
 <text x="402.4" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">find</text>
-<text x="452.8" y="643" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">1-5</text>
+<text x="452.8" y="643" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">1-6</text>
 <text x="486.4" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">tabs</text>
 <text x="536.8" y="643" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">?</text>
 <text x="553.6" y="643" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">help</text>

@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 Network   6 QR
 ┌ Devices ──────────────────────┐┌ cpu0 ───────────────────────────────────────┐
 │ ┌ mainbus0                    ││ cpu(4): Central Processing Unit             │
 │ ├─┐ bios0                     ││ Intel Core i5-7500T @ 2.70GHz               │
@@ -21,4 +21,4 @@
 │ │ │ ├── pckbc0 ─ pckbd0 ─ w...││                                             │
 │ │ │ └── pcppi0 ─ spkr0        ││                                             │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

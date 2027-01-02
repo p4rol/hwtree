@@ -1,5 +1,5 @@
  hwtree  OpenBSD VMM · i5-7500T · 1 CPU · 1008M · OpenBSD 8.0 amd64
- [1 Tree]  2 Blocks   3 Drivers   5 QR
+ [1 Tree]  2 Blocks   3 Drivers   5 Network   6 QR
 ┌ Devices ──────────────────────┐┌ Line ───────────────────────────────────────┐
 │ │ ├─┐ virtio1                 ││ random: good seed from bootblocks           │
 │ │ │ └── vio0  autoselect  a...││                                             │
@@ -21,4 +21,4 @@
 │ ├── avail mem = 1004658688 ...││                                             │
 │ └── random: good seed from ...││                                             │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
- j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

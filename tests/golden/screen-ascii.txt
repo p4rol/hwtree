@@ -1,5 +1,5 @@
  hwtree  QEMU Standard PC (i440FX + PIIX, 1996) - QEMU Virtual CPU version 2....
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 Network   6 QR
 + Devices ----------------------++ mainbus0 -----------------------------------+
 | [-] mainbus0                  || mainbus(4): device tree root                |
 | |-[-] bios0                   || The root of the tree                        |
@@ -21,4 +21,4 @@
 |   |---- virtio0 - viomb0      ||                                             |
 |   |---- ppb0 - pci1           ||                                             |
 +-------------------------------++---------------------------------------------+
- j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

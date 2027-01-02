@@ -1,0 +1,40 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [5 Network]  6 QR
+┌ Network · in 12 Mb/s · out 1.1 Mb/s ───────────────┐┌ pflog0 ────────────────────────────────────────────────────────┐
+│  IFACE    LINK         IN/s          OUT/s         ││                        IN           OUT                        │
+│  em0      1G full       12M           1.0M         ││ now                 0 b/s         0 b/s                        │
+│  igc0     1G full      512k            96k         ││ packets/s               0             0                        │
+│  Virtual                                           ││ since boot             0B            0B                        │
+│  vlan10   up           480k            88k         ││ packets                 0             0                        │
+│  lo0      up            16k            16k         ││ errors                  0             0                        │
+│  None since boot                                   ││ drops                   0             0                        │
+│  enc0     down            0              0         ││                                                                │
+│> pflog0   up              0              0         ││ pf writes the packets that it logs here, for pflogd and        │
+│                                                    ││ tcpdump.                                                       │
+│                                                    ││ No errors or drops since boot.                                 │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││ m: pflog(4)                                                    │
+└────────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit

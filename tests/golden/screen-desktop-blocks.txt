@@ -21,4 +21,4 @@
 │   port 2  EXAMPLE Stick  -> sd2     │ │ Sensors   acpitz0 28 degC, acpit... │
 │                                     │ │ ! 10 devices with no driver         │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘
- arrows move  Enter tree  m manual  1-5 tabs  ? help  q quit
+ arrows move  Enter tree  m manual  1-6 tabs  ? help  q quit

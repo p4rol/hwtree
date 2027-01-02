@@ -1,5 +1,5 @@
 [7m hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64 · dmesg only
-[0m  1 Tree   2 Blocks   3 Drivers  [7m[5 QR][0m
+[0m  1 Tree   2 Blocks   3 Drivers   5 Network  [7m[6 QR][0m
 
 
   [30m[47m                                                                  [39m[49m
@@ -37,4 +37,4 @@
   [30m[47m                                                                  [39m[49m
 
 
- Space start  Left Right step  p private  1-5 tabs  ? help  q quit
+ Space start  Left Right step  p private  1-6 tabs  ? help  q quit

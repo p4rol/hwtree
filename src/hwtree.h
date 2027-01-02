@@ -385,7 +385,8 @@ char	*fmt_rate(double);
 #define BAR_CELL	"\002"
 char	*rate_bar(double, size_t);
 #define RATE_READS	150	/* the reads of a chart: 5 minutes */
-void	 rate_chart(const double *, int, size_t, struct lines *);
+void	 rate_chart(const double *, int, size_t, const char *, const char *,
+	    char *(*)(double), struct lines *);
 int	 view_interrupts(FILE *, struct model *, const char *, char **, int,
 	    int);
 
@@ -417,6 +418,26 @@ const struct ifcount *netif_total(const struct model *, const struct netif *,
 	    int);
 int	 netif_rate(const struct model *, const struct netif *, int,
 	    struct ifrate *);
+/* A row of the Network tab. */
+struct nrow {
+	const char *name;
+	struct node *node;	/* the card; NULL: virtual */
+	struct netif *f;	/* NULL: a card of a dmesg file, no counters */
+	int	 virt;		/* no device in the tree */
+	int	 idle;		/* virtual, no traffic since boot */
+	struct ifrate now[2];	/* NET_IN, NET_OUT */
+	int	 hasnow;
+	size_t	 order;		/* of the tree, or of the source */
+};
+size_t	 net_rows(const struct model *, struct nrow **);
+void	 net_sort(struct nrow *, size_t, int);
+int	 media_speed(const char *);
+char	*net_link(const struct netif *);
+char	*fmt_bits(double, int);
+char	*bits_bar(double, size_t);
+void	 net_page(const char *, char *, size_t);
+void	 net_words(const struct model *, const struct netif *,
+	    const struct ifrate *, int, struct lines *);
 
 /* explain.c */
 void	 explain_node(const struct model *, const struct node *,

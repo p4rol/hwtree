@@ -271,11 +271,14 @@ chart_span(int n, char *s, size_t len)
  * A chart of the last rates, the newest last, one read each 2 s
  * (REFRESH_MS of the screen): a bar of 1 cell for each read, with a space
  * between the bars, CHART_ROWS lines high, with the highest rate and 0 on
- * the axis.  The chart shows the most reads of chart_reads that fit in
- * width.  A rate above 0 gets 1 cell at least, so a low rate is not 0.
+ * the axis, in the form of fmt.  The chart shows the most reads of
+ * chart_reads that fit in width.  A rate above 0 gets 1 cell at least, so
+ * a low rate is not 0.  The first line is "title, the last 1 min:", or
+ * "none in the last 1 min." if every rate is 0.
  */
 void
-rate_chart(const double *v, int n, size_t width, struct lines *l)
+rate_chart(const double *v, int n, size_t width, const char *title,
+    const char *none, char *(*fmt)(double), struct lines *l)
 {
 	struct buf b;
 	double max = 0;
@@ -287,7 +290,7 @@ rate_chart(const double *v, int n, size_t width, struct lines *l)
 	for (i = 0; i < n; i++)
 		if (v[i] > max)
 			max = v[i];
-	top = fmt_rate(max);
+	top = fmt(max);
 	lw = strlen(top);
 	free(top);
 	slots = chart_reads[0];
@@ -304,11 +307,11 @@ rate_chart(const double *v, int n, size_t width, struct lines *l)
 		if (v[i] > max)
 			max = v[i];
 	if (max <= 0) {
-		lines_add(l, xasprintf("No interrupts in the last %s.", span));
+		lines_add(l, xasprintf("%s in the last %s.", none, span));
 		return;
 	}
-	lines_add(l, xasprintf("Interrupts a second, the last %s:", span));
-	top = fmt_rate(max);
+	lines_add(l, xasprintf("%s, the last %s:", title, span));
+	top = fmt(max);
 	lw = strlen(top);
 	for (i = 0; i < slots; i++) {
 		double x = i < slots - n ? 0 : v[i - (slots - n)];

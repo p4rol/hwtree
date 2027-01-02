@@ -1,0 +1,40 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 Network   6 QR
+┌ Devices ───────────────────────────────────────┐┌ em0 ───────────────────────────────────────────────────────────────┐
+│ ┌ mainbus0                                     ││ em(4): Intel PRO/1000 10/100/1Gb Ethernet device                   │
+│ ├─┐ bios0                                      ││ Intel I219-V                                                       │
+│ │ └─+ acpi0 (79)                               ││ Attached to pci0: device 31, function 6                            │
+│ ├─+ cpu0-3  57 degC  2.55-2.70 GHz             ││ rev 0x31                                                           │
+│ ├── ioapic0                                    ││ msi, address (hidden)                                              │
+│ ├─┐ pci0                                       ││ media 1000baseT full-duplex                                        │
+│ │ ├── pchb0                                    ││ status active                                                      │
+│ │ ├─+ inteldrm0 (2)                            ││                                                                    │
+│ │ ├─+ xhci0 (7)                                ││ interrupts  irq 69, MSI                                            │
+│ │ ├─+ ahci0 ─ scsibus1 (2)                     ││ since boot  2 287 552                                              │
+│ │ ├─┐ ppb0 ─ pci1                              ││ now         12 a second                                            │
+│ │ │ └── igc0  1000baseT full-duplex  active    ││                                                                    │
+│ │ ├─┐ pcib0 ─ isa0                             ││ PCI IDs, memory and power: run as root                             │
+│ │ │ ├── isadma0                                ││                                                                    │
+│ │ │ ├── pckbc0 ─ pckbd0 ─ wskbd0               ││ Press d to see what the kernel said about em0 (1 line)             │
+│ │ │ └── pcppi0 ─ spkr0                         ││ Press e to see what the lines mean                                 │
+│ │ ├── azalia0 ─ audio0                         ││                                                                    │
+│ │ ├─┐ ichiic0 ─ iic0                           ││                                                                    │
+│ │ │ ├── spdmem0                                ││                                                                    │
+│ │ │ └── spdmem1                                ││                                                                    │
+│ │ ├── em0  1000baseT full-duplex  active       ││                                                                    │
+│ │ └─+ ! 2 not configured                       ││                                                                    │
+│ └── vmm0                                       ││                                                                    │
+│   mpath0 ─ scsibus0                            ││                                                                    │
+│   vscsi0 ─ scsibus2                            ││                                                                    │
+│   softraid0 ─ scsibus3                         ││                                                                    │
+│ ┌ not in the tree                              ││                                                                    │
+│ └── nmea0                                      ││                                                                    │
+│                                                ││                                                                    │
+│                                                ││                                                                    │
+│                                                ││                                                                    │
+│                                                ││                                                                    │
+│                                                ││                                                                    │
+│                                                ││                                                                    │
+│                                                ││                                                                    │
+└────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

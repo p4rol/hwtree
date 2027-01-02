@@ -1,5 +1,5 @@
  hwtree  QEMU Standard PC (i440FX + PIIX, 1996) - QEMU Virtual CPU version 2.5+ - 2 CPUs - 3.9G -...
- [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
+ [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 Network   6 QR
 + Devices -------------------------------++ uhci0 -------------------------------------------------+
 | [-] mainbus0                           || uhci(4): USB Universal Host Controller Interface       |
 | |-[-] bios0                            || Intel 82371SB USB                                      |
@@ -27,4 +27,4 @@
 |   `---- ppb3 - pci4                    ||                                                        |
 |     mpath0 - scsibus0                  ||                                                        |
 +----------------------------------------++--------------------------------------------------------+
- j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
+ j k move  h l close, open  m manual  / find  1-6 tabs  ? help  q quit

@@ -1,0 +1,40 @@
+[7m hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+[0m  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [7m[5 Network][0m  6 QR
+┌ Network · in 12 Mb/s · out 1.1 Mb/s ───────────────┐┌ em0 ───────────────────────────────────────────────────────────┐
+│  IFACE    LINK         IN/s          OUT/s         ││ em(4): Intel PRO/1000 10/100/1Gb Ethernet device               │
+│[7m> em0      1G full       12M [0m     [7m     1.0M [0m    [7m    [0m││ Attached to pci0: device 31, function 6                        │
+│  igc0     1G full      512k [7m   [0m        96k [7m  [0m      ││ media 1000baseT full-duplex, status active                     │
+│[2m  Virtual                                           [0m││ interrupts irq 69, MSI                                         │
+│[2m  vlan10   up           480k [7m   [0;2m        88k [7m  [0;2m      [0m││                                                                │
+│[2m  lo0      up            16k [7m  [0;2m         16k [7m  [0;2m      [0m││                        IN           OUT                        │
+│[2m  None since boot                                   [0m││ now               12 Mb/s      1.0 Mb/s                        │
+│[2m  enc0     down            0              0         [0m││ packets/s           1 020           310                        │
+│[2m  pflog0   up              0              0         [0m││ since boot         856.8G         56.8G                        │
+│                                                    ││ packets       700 001 020   240 000 310                        │
+│                                                    ││ errors                  3             0                        │
+│                                                    ││ drops                   0             0                        │
+│                                                    ││                                                                │
+│                                                    ││ Since boot: 3 input errors.                                    │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││ [2mEnter: the tree   m: em(4)                                    [0m │
+└────────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit

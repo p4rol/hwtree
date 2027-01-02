@@ -1,0 +1,24 @@
+ hwtree  Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · OpenBSD 8.0 arm64...
+  1 Tree   2 Blocks   3 Drivers  [5 Network]  6 QR
+┌ Network · 2 interfaces ───────────────────┐┌ bse0 ───────────────────────────────────────────────┐
+│  IFACE    LINK        IN, BOOT OUT, BOOT  ││ bse(4): Broadcom GENET 10/100/1Gb Ethernet device   │
+│> bse0                        -         -  ││ Attached to simplebus0                              │
+│  ure0                        -         -  ││                                                     │
+│                                           ││ The counters are not in a dmesg file.               │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││                                                     │
+│                                           ││ Enter: the tree   m: bse(4)                         │
+└───────────────────────────────────────────┘└─────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit

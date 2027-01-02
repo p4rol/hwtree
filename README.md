@@ -130,7 +130,7 @@ for is named at the end. Use it to learn what `dmesg` says.
 
 | Key | What it does |
 |-----|--------------|
-| `1-5` | Shows the Tree, Blocks, Drivers, Interrupts or QR tab. |
+| `1-6` | Shows the Tree, Blocks, Drivers, Interrupts, Network or QR tab. |
 | `Up`, `Down`, `k`, `j` | Moves one row. In a manual, scrolls one line. |
 | `PgUp`, `PgDn`, `Home`, `End` | Moves one page, or to the first or last row. In the Drivers tab, `PgUp` and `PgDn` scroll the manual. |
 | `Right`, `l` | Opens the row, or moves to its first child. |

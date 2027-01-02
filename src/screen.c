@@ -56,7 +56,7 @@
 
 /* The keys of the screen, as "?" shows them; the manual lists each one. */
 static const char *const help_text[] = {
-	"1-5: show the tree, the blocks, the drivers, the interrupts, the QR codes",
+	"1-6: the tree, blocks, drivers, interrupts, network, QR codes",
 	"Up, Down, k, j: move",
 	"PgUp, PgDn, Home, End: move a page, to the top, to the end",
 	"Right, l: open the row; on an open row, go to its first child",
@@ -66,13 +66,13 @@ static const char *const help_text[] = {
 	"d: show what the kernel said about the device, or its details again",
 	"e: explain the boot messages of the device; PgUp, PgDn scroll them",
 	"m: read the manual of the driver",
-	"t: show the device in the tree (drivers, blocks, interrupts)",
+	"t: show the device in the tree (drivers, blocks, interrupts, network)",
 	"Tab: in the drivers, go to the manual, and back to the list",
 	"Tab, Enter: select the next heading or link of a manual, go to it",
 	"Esc: go back to the manual or the tab before",
 	"M: read the manual with man(1) and its pager; quit it to come back",
 	"/, n, N: find a device, a driver or a word, the next one, the one before",
-	"s: sort the interrupts by the rate now, or by the count since boot",
+	"s: sort the interrupts or the network by the rate now, or since boot",
 	"Space, Left, Right: stop or start the QR codes; go back or on",
 	"p, r: show or hide private values; read all sources again",
 	"?, q: show this help, quit",
@@ -80,7 +80,7 @@ static const char *const help_text[] = {
 };
 
 enum openmode { OPEN_DEFAULT, OPEN_ALL, CLOSE_ALL };
-enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS, TAB_INTR, TAB_QR };
+enum tab { TAB_TREE, TAB_BLOCKS, TAB_DRIVERS, TAB_INTR, TAB_NET, TAB_QR };
 
 /* A manual on the screen: its text, and the place in it. */
 struct mpage {
@@ -136,6 +136,10 @@ struct ui {
 	char		*iname;
 	size_t		 itop;
 	int		 isort;		/* by the count since boot */
+	/* The network tab: the selected row, which follows its name */
+	char		*nname;
+	size_t		 ntop;
+	int		 nsort;		/* by the bytes since boot */
 	/* The QR tab: the stream of the text, and the code on the screen */
 	char		*qtext;
 	struct qrstream	 qst;
@@ -745,6 +749,35 @@ intr_sample(struct ui *u)
 	}
 }
 
+/* The counters of the interfaces, of the last read: in the rates as bits. */
+static void
+net_sample(struct ui *u)
+{
+	static const char fld[] = "bped";
+	struct model *m = u->m;
+	char key[64];
+	size_t i;
+	int d, k, r = m->nnetread - 1;
+
+	for (i = 0; r >= 0 && i < m->nnetif; i++) {
+		const struct netif *f = &m->netif[i];
+
+		if (!(f->in & (1 << r)))
+			continue;
+		for (d = NET_IN; d <= NET_OUT; d++) {
+			const struct ifcount *c = &f->c[r][d];
+			unsigned long long v[4] = { c->bytes * 8, c->packets,
+			    c->errors, c->drops };
+
+			for (k = 0; k < 4; k++) {
+				snprintf(key, sizeof(key), "%c%c/%s",
+				    d == NET_IN ? 'i' : 'o', fld[k], f->name);
+				ihist_add(u, key, v[k], m->netup[r]);
+			}
+		}
+	}
+}
+
 static void
 rebuild_model(struct ui *u)
 {
@@ -768,8 +801,10 @@ rebuild_model(struct ui *u)
 			if (n->name != NULL && !in_lines(&u->first, n->name))
 				n->isnew = 1;
 		}
-	if (u->live)
+	if (u->live) {
 		intr_sample(u);
+		net_sample(u);
+	}
 	rebuild_rows(u);
 	rebuild_drivers(u);
 	model_free(old);
@@ -886,7 +921,8 @@ detail_intr(struct ui *u, struct lines *l, const struct node *n)
 		free(r);
 		lines_add(l, xstrdup(""));
 		rate_chart(h->rate, h->nrate,
-		    u->dwidth > 0 ? (size_t)u->dwidth : 0, l);
+		    u->dwidth > 0 ? (size_t)u->dwidth : 0,
+		    "Interrupts a second", "No interrupts", fmt_rate, l);
 	} else if (ni.hasnow) {
 		r = fmt_rate(ni.now);
 		lines_add(l, xasprintf("now         %s a second", r));
@@ -1660,18 +1696,31 @@ man_of_node(struct ui *u, const struct node *n)
 	man_open(u, driver_page(u, n->driver), "4");
 }
 
+/* The network tab shows if there is an interface or a network card. */
+static int
+has_net(struct ui *u)
+{
+	struct nrow *r;
+	size_t n = net_rows(u->m, &r);
+
+	free(r);
+	return n > 0;
+}
+
 static void
 draw_tabs(struct ui *u, int y)
 {
 	static const char *const names[] = { "1 Tree", "2 Blocks", "3 Drivers",
-	    "4 Interrupts", "5 QR" };
-	int x = 1, i, on;
+	    "4 Interrupts", "5 Network", "6 QR" };
+	int x = 1, i, on, net = has_net(u);
 
 	put_at(y, 0, "", COLS, 0);
-	for (i = 0; i < 5; i++) {
+	for (i = 0; i < 6; i++) {
 		char *t;
 
 		if (i == TAB_INTR && u->m->nintr == 0)
+			continue;
+		if (i == TAB_NET && !net)
 			continue;
 		on = (int)u->tab == i && u->mdepth == 0;
 		t = xasprintf(on ? "[%s]" : " %s ", names[i]);
@@ -2739,7 +2788,8 @@ irow_details(struct ui *u, const struct irow *r, struct lines *l, int width)
 	}
 	if (h != NULL && h->nrate > 0) {
 		lines_add(l, xstrdup(""));
-		rate_chart(h->rate, h->nrate, width > 0 ? (size_t)width : 0, l);
+		rate_chart(h->rate, h->nrate, width > 0 ? (size_t)width : 0,
+		    "Interrupts a second", "No interrupts", fmt_rate, l);
 	} else if (!r->hasnow && r->avg > 0) {
 		t = fmt_rate(r->avg);
 		lines_add(l, xasprintf("average    %s a second since boot", t));
@@ -2993,6 +3043,426 @@ intr_key(struct ui *u, int ch, int page)
 	if (to != sel) {
 		free(u->iname);
 		u->iname = xstrdup(r[to].name);
+	}
+	free(r);
+}
+
+/* The network tab */
+
+/* The rows of the tab, in order, with the rates of the live screen. */
+static size_t
+nrows(struct ui *u, struct nrow **r)
+{
+	static const char fld[] = "bped";
+	size_t n = net_rows(u->m, r), i;
+	char key[64];
+	int d, k, ok;
+
+	for (i = 0; u->live && i < n; i++) {
+		struct ifrate now[2];
+
+		for (ok = 1, d = NET_IN; ok && d <= NET_OUT; d++) {
+			double *v[4] = { &now[d].bits, &now[d].packets,
+			    &now[d].errors, &now[d].drops };
+
+			for (k = 0; ok && k < 4; k++) {
+				struct ihist *h;
+
+				snprintf(key, sizeof(key), "%c%c/%s",
+				    d == NET_IN ? 'i' : 'o', fld[k], (*r)[i].name);
+				if ((h = ihist_find(u, key)) == NULL ||
+				    h->nrate == 0)
+					ok = 0;
+				else
+					*v[k] = h->rate[h->nrate - 1];
+			}
+		}
+		if (ok) {
+			memcpy((*r)[i].now, now, sizeof(now));
+			(*r)[i].hasnow = 1;
+		}
+	}
+	net_sort(*r, n, u->nsort);
+	return n;
+}
+
+/* The selected row: the one of u->nname, which the selection follows. */
+static size_t
+nrow_sel(struct ui *u, const struct nrow *r, size_t n)
+{
+	size_t i;
+
+	for (i = 0; u->nname != NULL && i < n; i++)
+		if (strcmp(r[i].name, u->nname) == 0)
+			return i;
+	free(u->nname);
+	u->nname = n > 0 ? xstrdup(r[0].name) : NULL;
+	return 0;
+}
+
+static char *
+fmt_bits0(double v)
+{
+	return fmt_bits(v, 0);
+}
+
+/*
+ * A line of two counts in columns of cw, with a space before each: 700
+ * 001 020, or 700M in both columns if either is too wide.
+ */
+static void
+net_counts(struct lines *l, int cw, const char *what, unsigned long long a,
+    unsigned long long b)
+{
+	char *x = fmt_count(a), *y = fmt_count(b);
+
+	if ((int)strlen(x) >= cw || (int)strlen(y) >= cw) {
+		free(x);
+		free(y);
+		x = fmt_bits(a, 0);
+		y = fmt_bits(b, 0);
+	}
+	lines_add(l, xasprintf("%-11s%*s%*s", what, cw, x, cw, y));
+	free(x);
+	free(y);
+}
+
+/* A line of the table of the counters, columns of cw; frees a and b. */
+static void
+net_line(struct lines *l, int cw, const char *what, char *a, char *b)
+{
+	lines_add(l, xasprintf("%-11s%*s%*s", what, cw, a, cw, b));
+	free(a);
+	free(b);
+}
+
+/* The facts of a row, for the right side. */
+static void
+net_details(struct ui *u, const struct nrow *r, struct lines *l, int width)
+{
+	struct model *m = u->m;
+	struct node *n = r->node;
+	const struct netif *f = r->f;
+	const struct mdrv *man = n != NULL ? model_manual(m, n->driver) : NULL;
+	const struct ifcount *ci = f ? netif_total(m, f, NET_IN) : NULL;
+	const struct ifcount *co = f ? netif_total(m, f, NET_OUT) : NULL;
+	struct lines w = { 0 };
+	struct nintr ni;
+	struct ihist *h;
+	char *c, key[64];
+	size_t i;
+	int d, cw;
+
+	if (n != NULL) {
+		if (man != NULL)
+			lines_add(l, xasprintf("%s(4): %s", man->page, man->desc));
+		if ((c = node_place(n)) != NULL)
+			lines_add(l, c);
+		if (f != NULL && f->media != NULL) {
+			c = xasprintf("media %s%s%s", f->media, f->status ?
+			    ", status " : "", f->status ? f->status : "");
+			add_wrapped(l, c, width);
+			free(c);
+		}
+		if (node_intr(m, n, &ni) > 0) {
+			lines_add(l, xasprintf("interrupts %s", ni.irqs ?
+			    ni.irqs : ""));
+			free(ni.irqs);
+		}
+		lines_add(l, xstrdup(""));
+	}
+	if (ci == NULL || co == NULL)
+		add_wrapped(l, model_bootonly(m) ? "The counters are not in a "
+		    "dmesg file." : "The counters are not in this snapshot.",
+		    width);
+	else {
+		/* The columns fit the side: 11 for "700 001 020" at least. */
+		cw = (width - 11) / 2;
+		cw = cw > 14 ? 14 : cw < 8 ? 8 : cw;
+		net_line(l, cw, "", xstrdup("IN"), xstrdup("OUT"));
+		if (r->hasnow) {
+			net_line(l, cw, "now", fmt_bits(r->now[NET_IN].bits, 1),
+			    fmt_bits(r->now[NET_OUT].bits, 1));
+			net_line(l, cw, "packets/s",
+			    fmt_rate(r->now[NET_IN].packets),
+			    fmt_rate(r->now[NET_OUT].packets));
+		}
+		net_line(l, cw, "since boot", fmt_size(ci->bytes),
+		    fmt_size(co->bytes));
+		net_counts(l, cw, "packets", ci->packets, co->packets);
+		net_counts(l, cw, "errors", ci->errors, co->errors);
+		net_counts(l, cw, "drops", ci->drops, co->drops);
+	}
+	if (f != NULL) {
+		net_words(m, f, r->now, r->hasnow, &w);
+		if (w.n > 0)
+			lines_add(l, xstrdup(""));
+		for (i = 0; i < w.n; i++)
+			add_wrapped(l, w.v[i], width);
+		lines_free(&w);
+	}
+	/* The charts of the live screen: the words come first. */
+	for (d = NET_IN; u->live && d <= NET_OUT; d++) {
+		snprintf(key, sizeof(key), "%cb/%s", d == NET_IN ? 'i' : 'o',
+		    r->name);
+		if ((h = ihist_find(u, key)) == NULL || h->nrate == 0)
+			continue;
+		lines_add(l, xstrdup(""));
+		rate_chart(h->rate, h->nrate, width > 0 ? (size_t)width : 0,
+		    d == NET_IN ? "In, bits a second" : "Out, bits a second",
+		    "No traffic", fmt_bits0, l);
+	}
+}
+
+/* A line of the list: a row, or a heading of a group. */
+struct nline {
+	int	 head;		/* 0: row k; 1: "Virtual"; 2: "None since boot" */
+	size_t	 k;
+};
+
+static void
+draw_net(struct ui *u, int y0, int h)
+{
+	struct nrow *r;
+	struct nline *dl;
+	struct lines det = { 0 };
+	size_t n = nrows(u, &r), sel = nrow_sel(u, r, n), i, nd = 0, ds = 0;
+	size_t rows = h > 3 ? h - 3 : 0;
+	int lw = COLS * 45 / 100, rw, y, anynow = 0, bytotal, bw, hint;
+	double in = 0, out = 0;
+	char *t, *a, *b;
+
+	if (lw < 44)
+		lw = 44;
+	if (lw > 56)
+		lw = 56;
+	rw = COLS - lw;
+	for (i = 0; i < n; i++)
+		if (r[i].hasnow) {
+			anynow = 1;
+			if (!r[i].virt) {
+				in += r[i].now[NET_IN].bits;
+				out += r[i].now[NET_OUT].bits;
+			}
+		}
+	if (anynow) {
+		a = fmt_bits(in, 1);
+		b = fmt_bits(out, 1);
+		t = xasprintf("Network %s in %s %s out %s", G->dot, a, G->dot, b);
+		free(a);
+		free(b);
+	} else
+		t = xasprintf("Network %s %zu interface%s", G->dot, n,
+		    n == 1 ? "" : "s");
+	box_at(y0, 0, h, lw, t);
+	free(t);
+	/* Bars after the rates; the bytes since boot with s, or no rates. */
+	bytotal = u->nsort || !anynow;
+	bw = (lw - 2 - 37) / 2;
+	if (bw > 8)
+		bw = 8;
+	if (bw < 0)
+		bw = 0;
+	if (bytotal)
+		t = xasprintf("  %-8s %-10s %9s %9s", "IFACE", "LINK", "IN, BOOT",
+		    "OUT, BOOT");
+	else
+		t = xasprintf("  %-8s %-10s %6s %*s%6s", "IFACE", "LINK", "IN/s",
+		    bw + 1, "", "OUT/s");
+	put_at(y0 + 1, 1, t, lw - 2, 0);
+	free(t);
+	/* The lines: the rows, with a heading before each group. */
+	dl = xreallocarray(NULL, n + 2, sizeof(*dl));
+	for (i = 0; i < n; i++) {
+		if (r[i].virt && (i == 0 || !r[i - 1].virt)) {
+			dl[nd].head = 1;
+			dl[nd++].k = i;
+		}
+		if (r[i].idle && (i == 0 || !r[i - 1].idle)) {
+			dl[nd].head = 2;
+			dl[nd++].k = i;
+		}
+		if (i == sel)
+			ds = nd;
+		dl[nd].head = 0;
+		dl[nd++].k = i;
+	}
+	if (ds < u->ntop)
+		u->ntop = ds;
+	if (rows > 0 && ds >= u->ntop + rows)
+		u->ntop = ds - rows + 1;
+	for (y = 0; (size_t)y < rows; y++) {
+		size_t d = u->ntop + y, k;
+		struct buf bl = { 0 };
+		char *name, *link;
+
+		if (d >= nd) {
+			put_at(y0 + 2 + y, 1, "", lw - 2, 0);
+			continue;
+		}
+		if (dl[d].head) {
+			put_at(y0 + 2 + y, 1, dl[d].head == 1 ? "  Virtual" :
+			    "  None since boot", lw - 2, A_DIM);
+			continue;
+		}
+		k = dl[d].k;
+		name = u8cut(r[k].name, 8, G->more);
+		t = net_link(r[k].f);
+		link = u8cut(t, 10, G->more);
+		free(t);
+		buf_printf(&bl, "%s ", k == sel ? G->sel : " ");
+		put_padded(&bl, name, 8);
+		buf_add(&bl, " ");
+		put_padded(&bl, link, 10);
+		if (r[k].f == NULL || netif_total(u->m, r[k].f, NET_IN) == NULL)
+			buf_printf(&bl, " %9s %9s", "-", "-");
+		else if (bytotal) {
+			a = fmt_size(netif_total(u->m, r[k].f, NET_IN)->bytes);
+			b = fmt_size(netif_total(u->m, r[k].f, NET_OUT)->bytes);
+			buf_printf(&bl, " %9s %9s", a, b);
+			free(a);
+			free(b);
+		} else if (!r[k].hasnow)
+			buf_printf(&bl, " %6s %*s%6s", "-", bw + 1, "", "-");
+		else {
+			a = fmt_bits(r[k].now[NET_IN].bits, 0);
+			b = bits_bar(r[k].now[NET_IN].bits, bw);
+			buf_printf(&bl, " %6s ", a);
+			put_padded(&bl, b, bw);
+			free(a);
+			free(b);
+			a = fmt_bits(r[k].now[NET_OUT].bits, 0);
+			b = bits_bar(r[k].now[NET_OUT].bits, bw);
+			buf_printf(&bl, " %6s ", a);
+			put_padded(&bl, b, bw);
+			free(a);
+			free(b);
+		}
+		put_at(y0 + 2 + y, 1, bl.s, lw - 2, k == sel ? A_REVERSE :
+		    r[k].virt ? A_DIM : 0);
+		free(bl.s);
+		free(name);
+		free(link);
+	}
+	free(dl);
+	if (n == 0) {
+		box_at(y0, lw, h, rw, "");
+		free(r);
+		return;
+	}
+	box_at(y0, lw, h, rw, r[sel].name);
+	net_details(u, &r[sel], &det, rw - 4);
+	hint = h >= 10 ? h - 3 : h;
+	for (y = 0; y < h - 2 && y < hint; y++)
+		put_at(y0 + 1 + y, lw + 2, (size_t)y < det.n ? det.v[y] : "",
+		    rw - 4, 0);
+	if (hint < h) {
+		char page[32];
+
+		if (r[sel].node != NULL) {
+			const struct mdrv *man = model_manual(u->m,
+			    r[sel].node->driver);
+
+			t = man != NULL ? xasprintf("Enter: the tree   m: %s(4)",
+			    man->page) : xstrdup("Enter: the tree");
+		} else {
+			net_page(r[sel].name, page, sizeof(page));
+			t = xasprintf("m: %s(4)", page);
+		}
+		put_at(y0 + 1 + hint, lw + 2, t, rw - 4, A_DIM);
+		free(t);
+	}
+	lines_free(&det);
+	free(r);
+}
+
+static void
+net_key(struct ui *u, int ch, int page)
+{
+	struct nrow *r;
+	size_t n = nrows(u, &r), sel = nrow_sel(u, r, n), to = sel, i;
+	char pg[32];
+
+	if (n == 0) {
+		free(r);
+		return;
+	}
+	switch (ch) {
+	case KEY_UP: case 'k':
+		if (to > 0)
+			to--;
+		break;
+	case KEY_DOWN: case 'j':
+		if (to + 1 < n)
+			to++;
+		break;
+	case KEY_PPAGE:
+		to = to > (size_t)page ? to - page : 0;
+		break;
+	case KEY_NPAGE: case ' ':
+		to = to + page < n ? to + page : n - 1;
+		break;
+	case KEY_HOME: case 'g':
+		to = 0;
+		break;
+	case KEY_END: case 'G':
+		to = n - 1;
+		break;
+	case '\n': case '\r': case KEY_ENTER: case 't':
+		if (r[sel].node == NULL)
+			snprintf(u->msg, sizeof(u->msg), " %s is not a device, so "
+			    "it is not in the tree", r[sel].name);
+		else if (select_node(u, r[sel].node)) {
+			u->tab = TAB_TREE;
+			u->dtop = 0;
+		}
+		break;
+	case 'm':
+		if (r[sel].node != NULL)
+			man_of_node(u, r[sel].node);
+		else {
+			net_page(r[sel].name, pg, sizeof(pg));
+			man_open(u, pg, "4");
+		}
+		break;
+	case 's':
+		u->nsort = !u->nsort;
+		snprintf(u->msg, sizeof(u->msg), u->nsort ?
+		    " Sorted by the bytes since boot" : " Sorted by the rate now");
+		break;
+	case '/': {
+		char *f = prompt("Find an interface: ");
+
+		if (f != NULL) {
+			free(u->find);
+			u->find = f;
+		}
+	}
+		/* FALLTHROUGH */
+	case 'n': case 'N':
+		if (u->find == NULL || *u->find == '\0') {
+			snprintf(u->msg, sizeof(u->msg), " Nothing to find: press "
+			    "/ first");
+			break;
+		}
+		for (i = ch == '/' ? 0 : 1; i <= n; i++) {
+			size_t k = ch == 'N' ? (sel + n - i) % n : (sel + i) % n;
+
+			if (strcasestr(r[k].name, u->find) != NULL) {
+				to = k;
+				break;
+			}
+		}
+		if (i > n)
+			snprintf(u->msg, sizeof(u->msg), " Nothing matches \"%s\"",
+			    u->find);
+		break;
+	default:
+		break;
+	}
+	if (to != sel) {
+		free(u->nname);
+		u->nname = xstrdup(r[to].name);
 	}
 	free(r);
 }
@@ -3463,7 +3933,7 @@ static void
 draw(struct ui *u, int help)
 {
 	char *h, *t, *keys;
-	const char *tabs = "1-5 tabs";
+	const char *tabs = "1-6 tabs";
 
 	erase();
 	if (COLS < 60 || LINES < 12) {
@@ -3488,6 +3958,10 @@ draw(struct ui *u, int help)
 			    "%s  ? help  q quit", u->qpause ? "start" : "stop", tabs);
 		else
 			keys = xasprintf(" p private  %s  ? help  q quit", tabs);
+	} else if (u->tab == TAB_NET) {
+		draw_net(u, 2, LINES - 3);
+		keys = xasprintf(" j k move  Enter tree  m manual  s sort  / find  "
+		    "%s  ? help  q quit", tabs);
 	} else if (u->tab == TAB_INTR) {
 		draw_intr(u, 2, LINES - 3);
 		keys = xasprintf(" j k move  Enter tree  m manual  s sort  / find  "
@@ -3710,6 +4184,16 @@ run(struct ui *u)
 			u->tab = TAB_INTR;
 			continue;
 		case '5':
+			if (!has_net(u)) {
+				snprintf(u->msg, sizeof(u->msg),
+				    " No network interfaces");
+				continue;
+			}
+			while (u->mdepth > 0)
+				man_back(u);
+			u->tab = TAB_NET;
+			continue;
+		case '6':
 			while (u->mdepth > 0)
 				man_back(u);
 			u->tab = TAB_QR;
@@ -3742,6 +4226,8 @@ run(struct ui *u)
 			drivers_key(u, ch, page);
 		else if (u->tab == TAB_INTR)
 			intr_key(u, ch, page);
+		else if (u->tab == TAB_NET)
+			net_key(u, ch, page);
 		else if (u->tab == TAB_QR)
 			qr_key(u, ch);
 		else if (u->tab == TAB_BLOCKS)
@@ -3844,6 +4330,7 @@ screen_run(struct snap *snap, int live, int private, int verbose,
 	dpage_clear(&u);
 	free(u.dname);
 	free(u.iname);
+	free(u.nname);
 	for (i = 0; i < MCACHE; i++) {
 		free(u.cache[i].key);
 		lines_free(&u.cache[i].text);

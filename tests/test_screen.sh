@@ -361,7 +361,7 @@ start 100 30 en_US.UTF-8 -i -f ../dmesg/mail.txt
 keys 4
 check intr-dmesg
 keys q
-# 18. The QR tab: the boot messages as QR codes. 5 and Space stop the
+# 18. The QR tab: the boot messages as QR codes. 6 and Space stop the
 #     codes at the first; Right and Left step, round to the last; p shows
 #     the private values after a question (the snapshot has none, so the
 #     codes stay; test_unit.c checks the change). The captures have the
@@ -371,9 +371,9 @@ keys q
 #     the C locale shows the same codes. In a tall window, the facts go
 #     over the code. At 80x24, no code fits: the screen gives the size of
 #     window that the codes need, and the keys line has no keys for codes.
-#     A dmesg file has no tab 4, but it has tab 5.
+#     A dmesg file has no tab 4, but it has tab 6.
 start 120 40 en_US.UTF-8 -i -f desktop
-keys 5 Space
+keys 6 Space
 check qr -e
 n=$((n + 1))
 high=$(printf '[\200-\377]')
@@ -389,7 +389,7 @@ keys p y
 check qr-private -e
 keys q
 start 120 40 C -i -f desktop
-keys 5 Space
+keys 6 Space
 check qr-ascii -e
 n=$((n + 1))
 sed 1d "$tmp/screen-qr.txt" >"$tmp/qr-u.txt"
@@ -400,16 +400,53 @@ if ! cmp -s "$tmp/qr-u.txt" "$tmp/qr-c.txt"; then
 fi
 keys q
 start 80 60 en_US.UTF-8 -i -f laptop
-keys 5 Space
+keys 6 Space
 check qr-tall -e
 keys q
 start 80 24 en_US.UTF-8 -i -f laptop
-keys 5
+keys 6
 check qr-small
 keys q
 start 100 40 en_US.UTF-8 -i -f ../dmesg/mail.txt
-keys 5 Space
+keys 6 Space
 check qr-dmesg -e
+keys q
+# 20. The network tab (1.16.0): the cards, the busiest first, with bars
+#     in reverse video (captured with -e); the virtual interfaces dimmed
+#     under "Virtual", the idle ones under "None since boot". igc0 links
+#     at 1000baseT and can do 2500baseT; s sorts by the bytes since boot;
+#     Enter shows the card in the tree. At 80x24 in the C locale the
+#     counts get short. The laptop has a wireless link; an older snapshot
+#     has no counters; a dmesg file lists its cards by their address.
+start 120 40 en_US.UTF-8 -i -f desktop
+keys 5
+check net -e
+keys j
+check net-igc0
+keys End
+check net-idle
+keys k k
+check net-virtual
+keys s
+check net-sort
+keys Home Enter
+check net-tree
+keys q
+start 80 24 C -i -f desktop
+keys 5 j
+check net-ascii
+keys q
+start 120 40 en_US.UTF-8 -i -f laptop
+keys 5
+check net-laptop
+keys q
+start 100 24 en_US.UTF-8 -i -f vm
+keys 5
+check net-old
+keys q
+start 100 24 en_US.UTF-8 -i -f ../dmesg/pi4.txt
+keys 5
+check net-dmesg
 keys q
 # 19. Every screen has only ASCII, the lines of boxes and the middle dot
 #     (1.14.0): tmux shows every other character as "_" to a terminal that

@@ -1,5 +1,5 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
-  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]  5 QR
+  1 Tree   2 Blocks   3 Drivers  [4 Interrupts]  5 Network   6 QR
 ┌ Interrupts · 269 a second ───────────┐┌ ppb0 ────────────────────────────────────────────────────┐
 │  DEVICE      NOW/s   SINCE BOOT      ││ ppb(4): PCI-PCI bridge                                   │
 │  igc0          148    1 370 672      ││ Attached to pci0: device 28, function 0                  │
@@ -27,4 +27,4 @@
 │                                      ││                                                          │
 │                                      ││ Enter: the tree   m: ppb(4)                              │
 └──────────────────────────────────────┘└──────────────────────────────────────────────────────────┘
- j k move  Enter tree  m manual  s sort  / find  1-5 tabs  ? help  q quit
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit

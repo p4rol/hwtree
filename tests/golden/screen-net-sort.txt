@@ -1,0 +1,40 @@
+ hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [5 Network]  6 QR
+┌ Network · in 12 Mb/s · out 1.1 Mb/s ───────────────┐┌ lo0 ───────────────────────────────────────────────────────────┐
+│  IFACE    LINK        IN, BOOT OUT, BOOT           ││                        IN           OUT                        │
+│  em0      1G full       856.8G     56.8G           ││ now               16 kb/s       16 kb/s                        │
+│  igc0     1G full        44.7G      3.1G           ││ packets/s              16            16                        │
+│  Virtual                                           ││ since boot           4.9M          4.9M                        │
+│  vlan10   up             38.2G      2.7G           ││ packets            40 016        40 016                        │
+│> lo0      up              4.9M      4.9M           ││ errors                  0             0                        │
+│  None since boot                                   ││ drops                   0             0                        │
+│  enc0     down              0B        0B           ││                                                                │
+│  pflog0   up                0B        0B           ││ The loopback interface: the traffic of the machine to itself.  │
+│                                                    ││ No errors or drops since boot.                                 │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││ m: lo(4)                                                       │
+└────────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────┘
+ Sorted by the bytes since boot

@@ -1,0 +1,40 @@
+ hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [5 Network]  6 QR
+┌ Network · in 2.0 Mb/s · out 240 kb/s ──────────────┐┌ iwx0 ──────────────────────────────────────────────────────────┐
+│  IFACE    LINK         IN/s          OUT/s         ││ iwx(4): Intel AX200/AX201/AX210/AX211 IEEE 802.11a/ac/ax/b/... │
+│> iwx0     HE-MCS9      2.0M           240k         ││ Attached to pci0: device 20, function 3                        │
+│  ure0     2.5G full       0              0         ││ media HE-MCS9, status active                                   │
+│  Virtual                                           ││ interrupts irq 117, MSI-X                                      │
+│  lo0      up              0              0         ││                                                                │
+│  None since boot                                   ││                        IN           OUT                        │
+│  enc0     down            0              0         ││ now              2.0 Mb/s      240 kb/s                        │
+│  pflog0   up              0              0         ││ packets/s             190            60                        │
+│                                                    ││ since boot           2.4G        295.7M                        │
+│                                                    ││ packets         2 100 190       900 060                        │
+│                                                    ││ errors                  0             2                        │
+│                                                    ││ drops                  41             0                        │
+│                                                    ││                                                                │
+│                                                    ││ Since boot: 41 input drops, 2 output errors.                   │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││                                                                │
+│                                                    ││ Enter: the tree   m: iwx(4)                                    │
+└────────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────┘
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit

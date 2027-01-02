@@ -1,0 +1,24 @@
+ hwtree  EXAMPLE SFF-1 - i5-7500T - 4 CPUs - 16G - OpenBSD 8.0 amd64
+  1 Tree   2 Blocks   3 Drivers   4 Interrupts  [5 Network]  6 QR
++ Network - in 12 Mb/s - out 1.1 Mb/s -----++ igc0 ----------------------------+
+|  IFACE    LINK         IN/s     OUT/s    || igc(4): Intel I225/I226 1Gb/2... |
+|  em0      1G full       12M      1.0M    || Attached to pci1: device 0, f... |
+|> igc0     1G full      512k       96k    || media 1000baseT full-duplex,     |
+|  Virtual                                 || status active                    |
+|  vlan10   up           480k       88k    || interrupts irq 64-68, MSI-X      |
+|  lo0      up            16k       16k    ||                                  |
+|  None since boot                         ||                    IN       OUT  |
+|  enc0     down            0         0    || now          512 kb/s   96 kb/s  |
+|  pflog0   up              0         0    || packets/s          80        40  |
+|                                          || since boot      44.7G      3.1G  |
+|                                          || packets           36M      9.0M  |
+|                                          || errors              0         0  |
+|                                          || drops              12         0  |
+|                                          ||                                  |
+|                                          || The link is at 1000baseT, and    |
+|                                          || the card can do 2500baseT. The   |
+|                                          || cable, or the port at the other  |
+|                                          || end, sets the speed.             |
+|                                          || Enter: the tree   m: igc(4)      |
++------------------------------------------++----------------------------------+
+ j k move  Enter tree  m manual  s sort  / find  1-6 tabs  ? help  q quit
