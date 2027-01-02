@@ -15,9 +15,9 @@
  */
 
 /*
- * The screen: five tabs (the tree, the blocks, the drivers, the
- * interrupts, the QR codes of the boot messages) and the manuals of the
- * drivers.
+ * The screen: six tabs (the tree, the blocks, the drivers, the
+ * interrupts, the network interfaces, the QR codes of the boot messages)
+ * and the manuals of the drivers.
  *
  * pledge(2) kills the sysctl(2) calls that read the message buffer and
  * the hw values, so a live screen reads them in a child process that

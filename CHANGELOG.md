@@ -1,5 +1,28 @@
 # Changes
 
+## 1.16.0 (2027-01-02)
+
+- A new Network tab, key `5`, lists the network interfaces. The QR tab
+  is now key `6`.
+- The cards come first, the busiest at the top. Then, dimmed, come the
+  virtual interfaces, and last the interfaces with no traffic since
+  boot. Each row gives the link, such as `1G full` or `no carrier`, and
+  the bits a second in and out, with a bar. The bar gets 1 cell longer
+  each time the rate grows 10 times, from 1 kb/s.
+- The right side shows the card, its media and interrupts, and a table
+  of the rates now and the counts since boot: bytes, packets, errors
+  and drops. On the machine, a chart shows the last rates in and out.
+- Sentences tell what the counters say: a link that is slower than the
+  card can do, half duplex, no carrier, errors and drops. For a virtual
+  interface, a sentence tells what its kind is, and `m` opens its
+  manual, such as `pflog(4)`.
+- `s` sorts the Network tab by the bytes since boot, and `Enter` shows
+  the card in the tree.
+- `-S` writes the counters of each interface twice, 1 second apart, and
+  the media that each card can do. A snapshot of an older hwtree lists
+  its interfaces with no counters. A dmesg file lists its cards by the
+  address in their boot messages.
+
 ## 1.15.0 (2027-01-02)
 
 - The interrupts graph is now bars of spaces in reverse video, which

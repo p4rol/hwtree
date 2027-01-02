@@ -203,12 +203,11 @@ and USB IDs, so the header says
 .Ss The screen
 With
 .Fl i ,
-the screen has five tabs: Tree, Blocks, Drivers, Interrupts and QR.
+the screen has six tabs: Tree, Blocks, Drivers, Interrupts, Network and QR.
 .Pp
 The Tree tab shows the tree on the left.
-A closed device gives the number of devices under it in brackets.
-The right side shows the selected device.
-It gives the line of its manual, its boot messages and the facts of the
+A closed device gives the number of devices under it.
+The right side shows the selected device: the line of its manual, its boot messages and the facts of the
 other sources.
 For a SATA controller, it shows a table of its ports and their disks.
 .Pp
@@ -225,19 +224,16 @@ goes into the manual, and
 .Ic Esc
 goes back to the list.
 .Pp
-The Interrupts tab lists the devices by their interrupts now, the busiest
-first.
-The right side shows the counters and a chart of the last rates.
+The Interrupts and Network tabs list the devices and the network
+interfaces, the busiest first.
+The right side of each shows the counters and a chart of the last rates.
+For a card, it also says what the counters show, such as a slow link.
 .Pp
 The QR tab shows the boot messages of the last boot as QR codes, for a
 phone camera.
 Each code holds a piece of the text, packed with zlib.
-Five codes show each second.
 .Pp
-The
-.Ic m
-key opens the manual of the driver of the selected device.
-The left side lists its sections, its devices and the manuals that its
+On the left, a manual lists its sections, its devices and the manuals that its
 SEE ALSO section names.
 .Pp
 On the machine, the screen reads the changing sources again every 2
@@ -303,7 +299,8 @@ before.
 In the Drivers tab, find a driver.
 In a manual, find a word, with no regard to case.
 .It s
-In the Interrupts tab, sort by the rate now, or by the count since boot.
+In the Interrupts and Network tabs, sort by the rate now, or by the count
+since boot.
 .It p
 Show the private values, after a question, or hide them again.
 .It r

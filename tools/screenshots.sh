@@ -99,6 +99,14 @@ keys m
 shot manual
 keys q
 
+# The bars of the network tab need a wider window.
+w=120
+start desktop
+keys 5 j
+shot network
+keys q
+w=100
+
 start laptop
 keys / u r e 0 Enter
 shot usb

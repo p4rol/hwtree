@@ -87,7 +87,7 @@ as a member of the group wheel.
 
 ## The screen
 
-`hwtree -i` opens the screen. It has five tabs:
+`hwtree -i` opens the screen. It has six tabs:
 
 - **Tree** shows the tree on the left and the selected device on the right.
   A closed device gives the number of devices under it, as `acpi0 (79)`.
@@ -102,6 +102,14 @@ as a member of the group wheel.
   card, and what the numbers say. Under them, a chart shows the last
   rates: 16 seconds in a narrow window, up to 5 minutes in a wide one. `clock` and `ipi` are counters of the kernel, not devices. The
   bars are spaces in reverse video, so every terminal shows them.
+- **Network** lists the network interfaces: the cards first, the busiest
+  at the top, then the virtual interfaces, dimmed. Each row gives the
+  link and the bits a second in and out, with a bar. The bar gets 1 cell
+  longer each time the rate grows 10 times. The right side shows the
+  card, its media, the rates and the counts since boot. Under them, it
+  says what the counts show, such as a link that is slower than the card
+  can do, no carrier, errors or drops. On the machine, charts show the
+  last rates in and out. `s` sorts by the bytes since boot.
 - **QR** shows the boot messages of the last boot as QR codes, for a phone
   camera. Each code holds a piece of the text, packed with zlib, and the
   codes follow each other, five each second. Each module of a code is two
@@ -118,6 +126,8 @@ changing sources again every 2 seconds: new devices are green. The details
 of a device give its interrupts, with a chart of the last rates.
 
 ![The drivers tab](docs/screenshots/drivers.svg)
+
+![The network tab, with igc0 at 1000baseT](docs/screenshots/network.svg)
 
 `e` explains the boot messages of the selected device, part by part. It
 says what "dev 23 function 0", "msi" and "rev 0x31" mean, and what each
@@ -147,7 +157,7 @@ for is named at the end. Use it to learn what `dmesg` says.
 | `Esc` | Goes back to the manual before, to the list of drivers, or to the tab. |
 | `M` | Shows the manual in `man` and its pager. Quit the pager to come back. |
 | `/`, `n`, `N` | Finds a device, a driver or a word in a manual, then the next match, or the match before. |
-| `s` | In the Interrupts tab, sorts by the rate now, or by the count since boot. |
+| `s` | In the Interrupts and Network tabs, sorts by the rate now, or by the count since boot. |
 | `p` | Shows the private values, after a question, or hides them again. |
 | `r` | Reads all sources again. |
 | `?`, `q` | Shows the keys, or quits. In the keys, `?` opens the guide to the boot messages. |
