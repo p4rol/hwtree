@@ -1,6 +1,6 @@
-Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · AR…
+Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ...
 mainbus0
-├─ cpu0–3             ARM Cortex-A72 r0p3              47 °C
+├─ cpu0-3             ARM Cortex-A72 r0p3            47 degC
 ├─ efi0               UEFI 2.7
 ├─ apm0
 ├─ psci0              PSCI 1.1, SMCCC 1.2
@@ -11,23 +11,23 @@ mainbus0
 │  ├─ pluart0         rev 0, 16 byte fifo
 │  ├─ bcmmbox0
 │  ├─ bcmgpio0
-│  │  └─ gpio0–1
+│  │  └─ gpio0-1
 │  ├─ bcmaux0
-│  ├─ bcmdmac0        DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 DM…
+│  ├─ bcmdmac0        DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 ...
 │  ├─ bse0                     1000baseT full-duplex  active
 │  │  └─ brgphy0      BCM5481 10/100/1000baseT PHY, rev. 2
 │  ├─ sdhc0
-│  │  └─ sdmmc0 ─ scsibus0  4-bit, sd high-speed, mmc high-…
+│  │  └─ sdmmc0 ─ scsibus0  4-bit, sd high-speed, mmc hig...
 │  │     └─ sd0       SD/MMC SC32G               29.7G  root
-│  ├─ bcmtmon0                                         47 °C
+│  ├─ bcmtmon0                                       47 degC
 │  ├─ bcmpcie0 ─ pci0 ─ ppb0 ─ pci1  Broadcom BCM2711
 │  │  └─ xhci0        VIA VL805 xHCI
 │  │     └─ usb0      USB revision 3.0
 │  │        └─ uhub0  VIA xHCI root hub
 │  │           └─ uhub1  VIA Labs USB2.0 Hub          port 1
-│  │              └─ ure0  Realtek USB …  port 3  no carrier
+│  │              └─ ure0  Realtek US...  port 3  no carrier
 │  │                 └─ rgephy0  RTL8251 PHY, rev. 0
-│  └─ ⚠ 3 not configured  firmware, power, mailbox
+│  └─ ! 3 not configured  firmware, power, mailbox
 └─ simplefb0          1920x1080, 32bpp
    └─ wsdisplay0      console (std, vt100 emulation)
 vscsi0 ─ scsibus1

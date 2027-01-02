@@ -18,13 +18,13 @@ mainbus0
 │     ├─ acpiac0                AC unit online
 │     ├─ acpibtn0               LID0
 │     ├─ acpibtn1               PWRB
-│     ├─ ⚠ "INTC1055"
-│     ├─ ⚠ "ACPI0010"
+│     ├─ ! "INTC1055"
+│     ├─ ! "ACPI0010"
 │     ├─ tpm0                   TPM 2.0, INTC
-│     ├─ acpicpu0               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwai…
-│     ├─ acpicpu1               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwai…
-│     ├─ acpicpu2               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwai…
-│     ├─ acpicpu3               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwai…
+│     ├─ acpicpu0               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mw...
+│     ├─ acpicpu1               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mw...
+│     ├─ acpicpu2               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mw...
+│     ├─ acpicpu3               C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mw...
 │     ├─ acpitz0
 │     └─ acpivideo0             GFX0
 │        └─ acpivout0           DD1F
@@ -56,7 +56,7 @@ mainbus0
 │  │  └─ pcppi0 ─ spkr0
 │  ├─ azalia0 ─ audio0          Intel 600 Series HD Audio, Realtek ALC257
 │  ├─ ichiic0 ─ iic0            Intel 600 Series SMBus
-│  └─ ⚠ "Intel 600 Series SPI"  dev 31 function 5
+│  └─ ! "Intel 600 Series SPI"  dev 31 function 5
 └─ vmm0                         VMX/EPT
 mpath0 ─ scsibus0
 vscsi0 ─ scsibus2

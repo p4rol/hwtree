@@ -1,4 +1,4 @@
-Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · OpenBSD 8.0 arm64 · dmesg on…
+Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · OpenBSD 8.0 arm64 · dmesg ...
 mainbus0
 ├─ cpu0                              ARM Cortex-A72 r0p3
 ├─ cpu1                              ARM Cortex-A72 r0p3
@@ -18,9 +18,9 @@ mainbus0
 │  │  └─ gpio1
 │  ├─ bcmaux0
 │  ├─ bcmdmac0                       DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 DMA9
-│  ├─ ⚠ "firmware"
-│  ├─ ⚠ "power"
-│  ├─ ⚠ "mailbox"
+│  ├─ ! "firmware"
+│  ├─ ! "power"
+│  ├─ ! "mailbox"
 │  ├─ bse0 ─ brgphy0                 BCM5481 10/100/1000baseT PHY, rev. 2
 │  ├─ sdhc0
 │  │  └─ sdmmc0 ─ scsibus0           4-bit, sd high-speed, mmc high-speed, dma

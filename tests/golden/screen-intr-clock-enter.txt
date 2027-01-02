@@ -2,7 +2,7 @@
   1 Tree   2 Blocks   3 Drivers  [4 Interrupts]  5 QR
 ┌ Interrupts · 269 a second ───────────┐┌ clock ───────────────────────────────────────────────────┐
 │  DEVICE      NOW/s   SINCE BOOT      ││ Not a device: the clock interrupt of the kernel. The     │
-│▶ clock         100   86 400 311      ││ kernel keeps the time with it, and runs the scheduler    │
+│> clock         100   86 400 311      ││ kernel keeps the time with it, and runs the scheduler    │
 │  ipi           5.0    3 122 050      ││ and the timeouts of the drivers. Its rate stays the same │
 │  em0            12    2 287 552      ││ when the machine is idle.                                │
 │  igc0          148    1 370 672      ││                                                          │

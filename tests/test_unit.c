@@ -378,8 +378,9 @@ test_formats(void)
 	s = u8cut("short", 10, "…");
 	EQ(s, "short");
 	free(s);
+	/* The UTF-8 glyphs are ASCII but for lines and the dot (1.14.0). */
 	s = fmt_temp(27.8);
-	EQ(s, "28 °C");
+	EQ(s, "28 degC");
 	free(s);
 	s = fmt_ghz(2.8e9);
 	EQ(s, "2.80 GHz");
@@ -455,8 +456,9 @@ test_manual(void)
 	char *desc, *t;
 	int units[] = { 3, 0, 1, 2, 5 };
 
-	t = man_text("PC\\-ISA bridge \\(em \\fBbold\\fR\\&.");
-	CHECK(strcmp(t, "PC-ISA bridge \xe2\x80\x94 bold.") == 0);
+	/* ASCII in every locale (1.14.0): tmux shows a dash as "_". */
+	t = man_text("PC\\-ISA bridge \\(em \\fBbold\\fR\\&. 2\\(en4 \\(mu2");
+	CHECK(strcmp(t, "PC-ISA bridge -- bold. 2-4 x2") == 0);
 	free(t);
 	CHECK(man_header(".Dd x\n.Dt USB 4\n.Os\n.Sh NAME\n.Nm usb ,\n"
 	    ".Nm uhub\n.Nd introduction to Universal Serial Bus support\n"
@@ -635,7 +637,7 @@ test_manual(void)
 
 	glyphs_init(1);
 	t = unit_ranges("sd", units, 5);
-	CHECK(strcmp(t, "sd0\xe2\x80\x93" "3,sd5") == 0);
+	CHECK(strcmp(t, "sd0-3,sd5") == 0);
 	free(t);
 	t = unit_ranges("em", units + 1, 1);
 	CHECK(strcmp(t, "em0") == 0);
@@ -971,10 +973,10 @@ test_interrupts(void)
 	free(t);
 	t = spark_line(up, 4);
 	/* 1, 2, 8 and 4 of 8, in 8 steps: steps 2, 3, 8 and 5. */
-	EQ(t, "\xe2\x96\x82\xe2\x96\x83\xe2\x96\x88\xe2\x96\x85");
+	EQ(t, ".-#=");
 	free(t);
 	t = spark_line(flat, 2);
-	EQ(t, "\xe2\x96\x81\xe2\x96\x81");
+	EQ(t, "__");
 	free(t);
 
 	memset(&s, 0, sizeof(s));

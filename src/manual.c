@@ -46,13 +46,13 @@ static struct entry *idx;
 static size_t nidx;
 static char *idx_machine;
 
-/* The mdoc escapes that a .Nd line uses, as plain text. */
+/* The mdoc escapes that a .Nd line uses, as ASCII text, as mandoc -T ascii. */
 char *
 man_text(const char *s)
 {
 	static const struct { const char *esc, *text; } map[] = {
-		{ "\\(em", "\xe2\x80\x94" }, { "\\(en", "\xe2\x80\x93" },
-		{ "\\(aq", "'" }, { "\\(dq", "\"" }, { "\\(mu", "\xc3\x97" },
+		{ "\\(em", "--" }, { "\\(en", "-" },
+		{ "\\(aq", "'" }, { "\\(dq", "\"" }, { "\\(mu", "x" },
 		{ "\\(Lq", "\"" }, { "\\(Rq", "\"" }, { "\\(lq", "\"" },
 		{ "\\(rq", "\"" }, { "\\-", "-" }, { "\\&", "" }, { "\\e", "\\" },
 		{ "\\~", " " }, { "\\ ", " " }, { "\\|", "" }, { "\\^", "" },

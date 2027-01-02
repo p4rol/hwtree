@@ -1,6 +1,6 @@
-Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · Open…
+Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · Op...
 mainbus0
-├─ cpu0                              ARM Cortex-A72 r0p3                                       47 °C
+├─ cpu0                              ARM Cortex-A72 r0p3                                     47 degC
 ├─ cpu1                              ARM Cortex-A72 r0p3
 ├─ cpu2                              ARM Cortex-A72 r0p3
 ├─ cpu3                              ARM Cortex-A72 r0p3
@@ -18,15 +18,15 @@ mainbus0
 │  │  └─ gpio1
 │  ├─ bcmaux0
 │  ├─ bcmdmac0                       DMA0 DMA2 DMA4 DMA5 DMA6 DMA7 DMA8 DMA9
-│  ├─ ⚠ "firmware"
-│  ├─ ⚠ "power"
-│  ├─ ⚠ "mailbox"
+│  ├─ ! "firmware"
+│  ├─ ! "power"
+│  ├─ ! "mailbox"
 │  ├─ bse0                                                             1000baseT full-duplex  active
 │  │  └─ brgphy0                     BCM5481 10/100/1000baseT PHY, rev. 2
 │  ├─ sdhc0
 │  │  └─ sdmmc0 ─ scsibus0           4-bit, sd high-speed, mmc high-speed, dma
 │  │     └─ sd0                      SD/MMC SC32G                                        29.7G  root
-│  ├─ bcmtmon0                                                                                 47 °C
+│  ├─ bcmtmon0                                                                               47 degC
 │  └─ bcmpcie0 ─ pci0 ─ ppb0 ─ pci1  Broadcom BCM2711
 │     └─ xhci0                       VIA VL805 xHCI
 │        └─ usb0                     USB revision 3.0

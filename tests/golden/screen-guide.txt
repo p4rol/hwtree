@@ -1,10 +1,10 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
   1 Tree   2 Blocks   3 Drivers   4 Interrupts   5 QR   [hwtree-dmesg(7)]
 ┌ hwtree-dmesg(7) ───┐┌ manual ────────────────────────────────────────────────┐
-│▶ NAME              ││NAME                                                    │
-│  DESCRIPTION       ││     hwtree-dmesg – how to read the boot messages of    │
+│> NAME              ││NAME                                                    │
+│  DESCRIPTION       ││     hwtree-dmesg - how to read the boot messages of    │
 │    The first lines ││     OpenBSD                                            │
-│    The root of the…││                                                        │
+│    The root of t...││                                                        │
 │    A device line   ││DESCRIPTION                                             │
 │    The firmware    ││     When OpenBSD starts, the kernel looks for the      │
 │    The CPUs        ││     hardware of the machine.  It prints a line for     │
@@ -19,6 +19,6 @@
 │See also            ││     with a command or a key that shows the same        │
 │  hwtree(1)         ││     devices in hwtree(1).  The examples come from a    │
 │  intro(4)          ││     desktop machine.  Its private values, such as its  │
-│  dmesg(8)          ││     MAC addresses, show as “(hidden)”.                 │
+│  dmesg(8)          ││     MAC addresses, show as "(hidden)".                 │
 └────────────────────┘└────────────────────────────────────────────────────────┘
  j k scroll  Tab next  Enter go  / find  M man  Esc back  ? help  q quit

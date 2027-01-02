@@ -1,40 +1,40 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
  [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 ┌ Devices ───────────────────────────────┐┌ "PNP0C14" ─────────────────────────────────────────────┐
-│▾ mainbus0                              ││ "PNP0C14" at acpi0 not configured                      │
-│  ├─▾ bios0                             ││   "PNP0C14" an ACPI ID: Windows Management             │
-│  │ └─▾ acpi0                           ││             Instrumentation (WMI) of the firmware      │
-│  │   ├── acpitimer0                    ││   at acpi0  its parent: ACPI: the tables of the        │
-│  │   ├── acpimadt0                     ││             firmware name this device                  │
-│  │   ├── acpimcfg0                     ││   not configured                                       │
-│  │   ├── acpihpet0                     ││             no driver of this kernel supports the      │
-│  │   ├─▸ acpiprt0–23                   ││             device, so it does nothing                 │
-│  │   ├── acpiec0                       ││                                                        │
-│  │   ├── acpipci0                      ││ Press e to go back to the details of "PNP0C14"         │
-│  │   ├── acpicmos0                     ││                                                        │
-│  │   ├── acpibtn0                      ││                                                        │
-│  │   ├── ⚠ "PNP0C14"                   ││                                                        │
-│  │   ├── intelpmc0                     ││                                                        │
-│  │   ├── acpibtn1                      ││                                                        │
-│  │   ├── tpm0                          ││                                                        │
-│  │   ├── ⚠ "PNP0C0B"                   ││                                                        │
-│  │   ├── ⚠ "PNP0C0B"                   ││                                                        │
-│  │   ├── ⚠ "PNP0C0B"                   ││                                                        │
-│  │   ├── ⚠ "PNP0C0B"                   ││                                                        │
-│  │   ├── ⚠ "PNP0C0B"                   ││                                                        │
-│  │   ├── ⚠ "PNP0C14"                   ││                                                        │
-│  │   ├── ⚠ "EXM4001"                   ││                                                        │
-│  │   ├─▸ acpicpu0–3                    ││                                                        │
-│  │   ├─▸ acpipwrres0–27                ││                                                        │
-│  │   ├─▸ acpitz0–1  28 °C / 30 °C      ││                                                        │
-│  │   └─▸ acpivideo0 (1)                ││                                                        │
-│  ├── cpu0  57 °C  2.70 GHz             ││                                                        │
-│  ├── cpu1  2.60 GHz                    ││                                                        │
-│  ├── cpu2  2.55 GHz                    ││                                                        │
-│  ├── cpu3  2.70 GHz                    ││                                                        │
-│  ├── ioapic0                           ││                                                        │
-│  ├─▾ pci0                              ││                                                        │
-│  │ ├── pchb0                           ││                                                        │
-│  │ ├─▸ inteldrm0 (2)                   ││                                                        │
+│ ┌ mainbus0                             ││ "PNP0C14" at acpi0 not configured                      │
+│ ├─┐ bios0                              ││   "PNP0C14" an ACPI ID: Windows Management             │
+│ │ └─┐ acpi0                            ││             Instrumentation (WMI) of the firmware      │
+│ │   ├── acpitimer0                     ││   at acpi0  its parent: ACPI: the tables of the        │
+│ │   ├── acpimadt0                      ││             firmware name this device                  │
+│ │   ├── acpimcfg0                      ││   not configured                                       │
+│ │   ├── acpihpet0                      ││             no driver of this kernel supports the      │
+│ │   ├─+ acpiprt0-23                    ││             device, so it does nothing                 │
+│ │   ├── acpiec0                        ││                                                        │
+│ │   ├── acpipci0                       ││ Press e to go back to the details of "PNP0C14"         │
+│ │   ├── acpicmos0                      ││                                                        │
+│ │   ├── acpibtn0                       ││                                                        │
+│ │   ├── ! "PNP0C14"                    ││                                                        │
+│ │   ├── intelpmc0                      ││                                                        │
+│ │   ├── acpibtn1                       ││                                                        │
+│ │   ├── tpm0                           ││                                                        │
+│ │   ├── ! "PNP0C0B"                    ││                                                        │
+│ │   ├── ! "PNP0C0B"                    ││                                                        │
+│ │   ├── ! "PNP0C0B"                    ││                                                        │
+│ │   ├── ! "PNP0C0B"                    ││                                                        │
+│ │   ├── ! "PNP0C0B"                    ││                                                        │
+│ │   ├── ! "PNP0C14"                    ││                                                        │
+│ │   ├── ! "EXM4001"                    ││                                                        │
+│ │   ├─+ acpicpu0-3                     ││                                                        │
+│ │   ├─+ acpipwrres0-27                 ││                                                        │
+│ │   ├─+ acpitz0-1  28 degC / 30 degC   ││                                                        │
+│ │   └─+ acpivideo0 (1)                 ││                                                        │
+│ ├── cpu0  57 degC  2.70 GHz            ││                                                        │
+│ ├── cpu1  2.60 GHz                     ││                                                        │
+│ ├── cpu2  2.55 GHz                     ││                                                        │
+│ ├── cpu3  2.70 GHz                     ││                                                        │
+│ ├── ioapic0                            ││                                                        │
+│ ├─┐ pci0                               ││                                                        │
+│ │ ├── pchb0                            ││                                                        │
+│ │ ├─+ inteldrm0 (2)                    ││                                                        │
 └────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
  j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

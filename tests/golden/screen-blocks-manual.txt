@@ -1,8 +1,8 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
   1 Tree   2 Blocks   3 Drivers   4 Interrupts   5 QR   [ahci(4)]
 ┌ ahci(4) ───────────┐┌ manual ────────────────────────────────────────────────────────────────────────────────────────┐
-│▶ NAME              ││NAME                                                                                            │
-│  SYNOPSIS          ││     ahci – Advanced Host Controller Interface for Serial ATA                                   │
+│> NAME              ││NAME                                                                                            │
+│  SYNOPSIS          ││     ahci - Advanced Host Controller Interface for Serial ATA                                   │
 │  DESCRIPTION       ││                                                                                                │
 │  SEE ALSO          ││SYNOPSIS                                                                                        │
 │                    ││     ahci* at pci?                                                                              │

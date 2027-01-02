@@ -34,21 +34,21 @@ mainbus0
 │     ├─ acpipci0
 │     ├─ acpicmos0
 │     ├─ acpibtn0                  SLPB
-│     ├─ ⚠ "PNP0C14"
+│     ├─ ! "PNP0C14"
 │     ├─ intelpmc0                 PEPD
 │     ├─ acpibtn1                  PWRB
 │     ├─ tpm0                      TPM 1.2, EXM EXTPM12
-│     ├─ ⚠ "PNP0C0B"
-│     ├─ ⚠ "PNP0C0B"
-│     ├─ ⚠ "PNP0C0B"
-│     ├─ ⚠ "PNP0C0B"
-│     ├─ ⚠ "PNP0C0B"
-│     ├─ ⚠ "PNP0C14"
-│     ├─ ⚠ "EXM4001"
-│     ├─ acpicpu0                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
-│     ├─ acpicpu1                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
-│     ├─ acpicpu2                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
-│     ├─ acpicpu3                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 mw…
+│     ├─ ! "PNP0C0B"
+│     ├─ ! "PNP0C0B"
+│     ├─ ! "PNP0C0B"
+│     ├─ ! "PNP0C0B"
+│     ├─ ! "PNP0C0B"
+│     ├─ ! "PNP0C14"
+│     ├─ ! "EXM4001"
+│     ├─ acpicpu0                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 ...
+│     ├─ acpicpu1                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 ...
+│     ├─ acpicpu2                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 ...
+│     ├─ acpicpu3                  C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33), C1(1000@1 ...
 │     ├─ acpipwrres0               PG00, resource for PEG0
 │     ├─ acpipwrres1               PG01, resource for PEG1
 │     ├─ acpipwrres2               PG02, resource for PEG2
@@ -77,11 +77,11 @@ mainbus0
 │     ├─ acpipwrres25              FN02, resource for FAN2
 │     ├─ acpipwrres26              FN03, resource for FAN3
 │     ├─ acpipwrres27              FN04, resource for FAN4
-│     ├─ acpitz0                                                                               28 °C
-│     ├─ acpitz1                                                                               30 °C
+│     ├─ acpitz0                                                                             28 degC
+│     ├─ acpitz1                                                                             30 degC
 │     └─ acpivideo0                GFX0
 │        └─ acpivout0              DD1F
-├─ cpu0                            Intel Core i5-7500T @ 2.70GHz                     57 °C  2.70 GHz
+├─ cpu0                            Intel Core i5-7500T @ 2.70GHz                   57 degC  2.70 GHz
 ├─ cpu1                            Intel Core i5-7500T @ 2.70GHz                            2.60 GHz
 ├─ cpu2                            Intel Core i5-7500T @ 2.70GHz                            2.55 GHz
 ├─ cpu3                            Intel Core i5-7500T @ 2.70GHz                            2.70 GHz
@@ -99,7 +99,7 @@ mainbus0
 │  │        └─ umass0              EXAMPLE Stick                         port 2  attached after boot
 │  │           └─ scsibus4
 │  │              └─ sd2           EXAMPLE Stick                                               14.5G
-│  ├─ ⚠ "Intel 100 Series MEI"     dev 22 function 0
+│  ├─ ! "Intel 100 Series MEI"     dev 22 function 0
 │  ├─ ahci0 ─ scsibus1             Intel 100 Series AHCI
 │  │  ├─ sd0                       EXAMPLE SSD 480G                 port 0  447.1G  6.0 Gb/s  in use
 │  │  └─ sd1                       EXAMPLE SSD 240G                   port 4  223.6G  6.0 Gb/s  root
@@ -109,7 +109,7 @@ mainbus0
 │  │  ├─ isadma0
 │  │  ├─ pckbc0 ─ pckbd0 ─ wskbd0  console keyboard
 │  │  └─ pcppi0 ─ spkr0
-│  ├─ ⚠ "Intel 100 Series PMC"     dev 31 function 2
+│  ├─ ! "Intel 100 Series PMC"     dev 31 function 2
 │  ├─ azalia0 ─ audio0             Intel 100 Series HD Audio, Realtek ALC662
 │  ├─ ichiic0 ─ iic0               Intel 100 Series SMBus
 │  │  ├─ spdmem0                   8G DDR4-2666 SO-DIMM

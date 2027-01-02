@@ -6,7 +6,7 @@ mainbus0
 │     ├─ acpimadt0           PC-AT compat
 │     ├─ acpimcfg0
 │     ├─ acpihpet0           23999999 Hz
-│     ├─ acpiprt0–23
+│     ├─ acpiprt0-23
 │     ├─ acpiec0             not present
 │     ├─ acpipci0
 │     ├─ acpicmos0
@@ -14,13 +14,13 @@ mainbus0
 │     ├─ intelpmc0           PEPD
 │     ├─ acpibtn1            PWRB
 │     ├─ tpm0                TPM 1.2, EXM EXTPM12
-│     ├─ acpicpu0–3          C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x33)…
-│     ├─ acpipwrres0–27
-│     ├─ acpitz0–1                                                 28 °C / 30 °C
+│     ├─ acpicpu0-3          C3(200@256 mwait.1@0x40), C2(200@151 mwait.1@0x3...
+│     ├─ acpipwrres0-27
+│     ├─ acpitz0-1                                             28 degC / 30 degC
 │     ├─ acpivideo0          GFX0
 │     │  └─ acpivout0        DD1F
-│     └─ ⚠ 8 not configured  PNP0C14 ×2, PNP0C0B ×5, EXM4001
-├─ cpu0–3                    Intel Core i5-7500T @ 2.70GHz  57 °C  2.55–2.70 GHz
+│     └─ ! 8 not configured  PNP0C14 x2, PNP0C0B x5, EXM4001
+├─ cpu0-3                    Intel Core i5-7500T @ 2....  57 degC  2.55-2.70 GHz
 ├─ ioapic0                   apid 2 pa 0xfec00000, version 20, 120 pins
 ├─ pci0
 │  ├─ pchb0                  Intel Core 6G Host
@@ -49,10 +49,10 @@ mainbus0
 │  │  ├─ spdmem0             8G DDR4-2666 SO-DIMM
 │  │  └─ spdmem1             8G DDR4-2666 SO-DIMM
 │  ├─ em0                    Intel I219-V          1000baseT full-duplex  active
-│  └─ ⚠ 2 not configured     Intel 100 Series MEI, Intel 100 Series PMC
+│  └─ ! 2 not configured     Intel 100 Series MEI, Intel 100 Series PMC
 └─ vmm0                      VMX/EPT
 mpath0 ─ scsibus0
 vscsi0 ─ scsibus2
 softraid0 ─ scsibus3
 not in the tree
-└─ nmea0                     sensors: indicator, timedelta, angle, distance, ve…
+└─ nmea0                     sensors: indicator, timedelta, angle, distance, ...

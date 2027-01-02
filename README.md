@@ -58,12 +58,12 @@ $ hwtree -d
 EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
 DEVICES         DRIVER      WHAT IT IS (section 4 manual)
 acpi0           acpi        Advanced Configuration and Power Interface
-acpibtn0–1      acpibtn     ACPI button
+acpibtn0-1      acpibtn     ACPI button
 ahci0           ahci        Advanced Host Controller Interface for Serial ATA
 azalia0         azalia      generic High Definition Audio device
-inteldrm0       inteldrm    Direct Rendering Manager device  → drm(4)
-sd0–2           sd          SCSI disk driver
-…
+inteldrm0       inteldrm    Direct Rendering Manager device  -> drm(4)
+sd0-2           sd          SCSI disk driver
+...
 ```
 
 `-I` shows which devices interrupt the CPU, and how often. hwtree reads
@@ -78,7 +78,7 @@ clock      0    86 400 311    100
 em0        69    2 287 552     12
 ipi        0     3 122 050      5
 xhci0      49      431 223      3
-…
+...
 ```
 
 Run hwtree as root to see the PCI details of each function: its IDs, link,

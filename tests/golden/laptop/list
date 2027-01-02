@@ -23,10 +23,10 @@ acpicpu0	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@
 acpicpu1	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
 acpicpu2	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
 acpicpu3	acpi0	firmware	attached	-	acpicpu(4)	C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40), C1(1000@1 mwait.1), PSS
-acpitz0	acpi0	sensor	attached	-	acpitz(4)	45 °C
+acpitz0	acpi0	sensor	attached	-	acpitz(4)	45 degC
 acpivideo0	acpi0	firmware	attached	-	acpivideo(4)	GFX0
 acpivout0	acpivideo0	firmware	attached	-	acpivout(4)	DD1F
-cpu0	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P, 52 °C  2.10 GHz
+cpu0	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P, 52 degC  2.10 GHz
 cpu1	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P, 1.90 GHz
 cpu2	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P, 800 MHz
 cpu3	mainbus0	cpu	attached	-	cpu(4)	12th Gen Intel Core i7-1260P, 2.10 GHz

@@ -1,6 +1,6 @@
 name	parent	class	state	id	manual	description
 mainbus0	-	bus	attached	-	mainbus(4)	
-cpu0	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3, 47 °C
+cpu0	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3, 47 degC
 cpu1	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3
 cpu2	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3
 cpu3	mainbus0	cpu	attached	-	-	ARM Cortex-A72 r0p3
@@ -27,7 +27,7 @@ sdhc0	simplebus0	storage	attached	-	sdhc(4)
 sdmmc0	sdhc0	storage	attached	-	sdmmc(4)	4-bit, sd high-speed, mmc high-speed, dma
 scsibus0	sdmmc0	bus	attached	-	scsi(4)	
 sd0	scsibus0	storage	attached	-	sd(4)	SD/MMC SC32G, 29.7G  root
-bcmtmon0	simplebus0	sensor	attached	-	bcmtmon(4)	47 °C
+bcmtmon0	simplebus0	sensor	attached	-	bcmtmon(4)	47 degC
 bcmpcie0	simplebus0	bus	attached	-	bcmpcie(4)	
 pci0	bcmpcie0	bus	attached	-	pci(4)	
 ppb0	pci0	bus	attached	-	ppb(4)	Broadcom BCM2711

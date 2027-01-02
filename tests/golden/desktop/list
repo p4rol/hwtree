@@ -77,11 +77,11 @@ acpipwrres24	acpi0	firmware	attached	-	acpipwrres(4)	FN01, resource for FAN1
 acpipwrres25	acpi0	firmware	attached	-	acpipwrres(4)	FN02, resource for FAN2
 acpipwrres26	acpi0	firmware	attached	-	acpipwrres(4)	FN03, resource for FAN3
 acpipwrres27	acpi0	firmware	attached	-	acpipwrres(4)	FN04, resource for FAN4
-acpitz0	acpi0	sensor	attached	-	acpitz(4)	28 °C
-acpitz1	acpi0	sensor	attached	-	acpitz(4)	30 °C
+acpitz0	acpi0	sensor	attached	-	acpitz(4)	28 degC
+acpitz1	acpi0	sensor	attached	-	acpitz(4)	30 degC
 acpivideo0	acpi0	firmware	attached	-	acpivideo(4)	GFX0
 acpivout0	acpivideo0	firmware	attached	-	acpivout(4)	DD1F
-cpu0	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 57 °C  2.70 GHz
+cpu0	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 57 degC  2.70 GHz
 cpu1	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 2.60 GHz
 cpu2	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 2.55 GHz
 cpu3	mainbus0	cpu	attached	-	cpu(4)	Intel Core i5-7500T @ 2.70GHz, 2.70 GHz

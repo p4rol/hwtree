@@ -8,5 +8,5 @@ QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPU
 ┌ Network ────────────────────────────┐ ┌ USB ────────────────────────────────┐ ┌ Other ──────────────────────────────┐
 │ vio0  1 queue, mtu 1500             │ │ uhci0  USB 1.0                      │ │ Graphics  Bochs VGA                 │
 │       autoselect  active            │ │   port 1  QEMU QEMU USB Tablet      │ │ Sensors   pvclock0, viomb0          │
-│ 3 virtual interfaces (-v)           │ │                                     │ │ ⚠ 9 devices with no driver          │
+│ 3 virtual interfaces (-v)           │ │                                     │ │ ! 9 devices with no driver          │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘

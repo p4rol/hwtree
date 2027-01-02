@@ -1,30 +1,30 @@
  hwtree  QEMU Standard PC (i440FX + PIIX, 1996) - QEMU Virtual CPU version 2.5+ - 2 CPUs - 3.9G -...
  [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 + Devices -------------------------------++ mainbus0 ----------------------------------------------+
-|[-] mainbus0                            || mainbus(4): device tree root                           |
-|  |-[-] bios0                           || The root of the tree                                   |
-|  | `-[+] acpi0 (16)                    ||                                                        |
-|  |---- cpu0                            || Press d to see what the kernel said about mainbus0     |
-|  |---- ioapic0                         || (1 line)                                               |
-|  |---- pvbus0 - pvclock0               || Press e to see what the lines mean                     |
-|  `-[-] pci0                            ||                                                        |
-|    |---- pchb0                         ||                                                        |
-|    |-[-] pcib0 - isa0                  ||                                                        |
-|    | |---- isadma0                     ||                                                        |
-|    | |---- fdc0 - fd0                  ||                                                        |
-|    | |-[+] pckbc0 (4)                  ||                                                        |
-|    | `---- pcppi0 - spkr0              ||                                                        |
-|    |-[+] pciide0 (4)                   ||                                                        |
-|    |-[+] uhci0 (5)                     ||                                                        |
-|    |---- piixpm0 - iic0                ||                                                        |
-|    |-[+] vga1 (1)                      ||                                                        |
-|    |---- virtio0 - viomb0              ||                                                        |
-|    |---- ppb0 - pci1                   ||                                                        |
-|    |-[-] virtio1                       ||                                                        |
-|    | `---- vio0  autoselect  active    ||                                                        |
-|    |-[-] ppb1 - pci2                   ||                                                        |
-|    | `---- ppb2 - pci3                 ||                                                        |
-|    `---- ppb3 - pci4                   ||                                                        |
-|    mpath0 - scsibus0                   ||                                                        |
+| [-] mainbus0                           || mainbus(4): device tree root                           |
+| |-[-] bios0                            || The root of the tree                                   |
+| | `-[+] acpi0 (16)                     ||                                                        |
+| |---- cpu0                             || Press d to see what the kernel said about mainbus0     |
+| |---- ioapic0                          || (1 line)                                               |
+| |---- pvbus0 - pvclock0                || Press e to see what the lines mean                     |
+| `-[-] pci0                             ||                                                        |
+|   |---- pchb0                          ||                                                        |
+|   |-[-] pcib0 - isa0                   ||                                                        |
+|   | |---- isadma0                      ||                                                        |
+|   | |---- fdc0 - fd0                   ||                                                        |
+|   | |-[+] pckbc0 (4)                   ||                                                        |
+|   | `---- pcppi0 - spkr0               ||                                                        |
+|   |-[+] pciide0 (4)                    ||                                                        |
+|   |-[+] uhci0 (5)                      ||                                                        |
+|   |---- piixpm0 - iic0                 ||                                                        |
+|   |-[+] vga1 (1)                       ||                                                        |
+|   |---- virtio0 - viomb0               ||                                                        |
+|   |---- ppb0 - pci1                    ||                                                        |
+|   |-[-] virtio1                        ||                                                        |
+|   | `---- vio0  autoselect  active     ||                                                        |
+|   |-[-] ppb1 - pci2                    ||                                                        |
+|   | `---- ppb2 - pci3                  ||                                                        |
+|   `---- ppb3 - pci4                    ||                                                        |
+|     mpath0 - scsibus0                  ||                                                        |
 +----------------------------------------++--------------------------------------------------------+
  j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

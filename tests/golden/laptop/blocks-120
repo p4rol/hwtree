@@ -2,14 +2,14 @@ EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
 ┌ CPU ────────────────────────────────┐ ┌ Memory  15.8G ──────────────────────┐ ┌ Storage ────────────────────────────┐
 │ 12th Gen Intel Core i7-1260P        │ │ kernel sees 15.8G, user 15.8G       │ │ nvme0                               │
 │ 4 CPUs, 4 online, SMT off           │ │                                     │ │   sd0  476.9G  SAMSUNG MZVLB512     │
-│ 52 °C   0.80–2.10 GHz               │ │                                     │ │ softraid0                           │
-│ cache L2 1MB, L3 18MB               │ │                                     │ │   sd1  476.9G  root  OPENBSD SR CR… │
+│ 52 degC   0.80-2.10 GHz             │ │                                     │ │ softraid0                           │
+│ cache L2 1MB, L3 18MB               │ │                                     │ │   sd1  476.9G  root  OPENBSD SR ... │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘
 ┌ Network ────────────────────────────┐ ┌ USB ────────────────────────────────┐ ┌ Other ──────────────────────────────┐
 │ iwx0  Intel Wi-Fi 6 AX201           │ │ xhci0  USB 3.0                      │ │ Graphics  Intel Iris Xe Graphics    │
-│       HE-MCS9  active               │ │   port 6  Chicony Electronics Co.,… │ │ Audio     Realtek ALC257            │
-│ ure0  Realtek USB 10/100/1G/2.5G L… │ │   port 10  Intel AX201 Bluetooth    │ │ TPM       2.0, INTC                 │
-│       2500baseT full-duplex  active │ │   port 3  Logitech USB Receiver     │ │ Sensors   acpibat0, acpiac0, acpit… │
-│ 3 virtual interfaces (-v)           │ │   port 4  Realtek USB 10/100/1G/2.… │ │ ⚠ 3 devices with no driver          │
+│       HE-MCS9  active               │ │   port 6  Chicony Electronics Co... │ │ Audio     Realtek ALC257            │
+│ ure0  Realtek USB 10/100/1G/2.5G... │ │   port 10  Intel AX201 Bluetooth    │ │ TPM       2.0, INTC                 │
+│       2500baseT full-duplex  active │ │   port 3  Logitech USB Receiver     │ │ Sensors   acpibat0, acpiac0, acp... │
+│ 3 virtual interfaces (-v)           │ │   port 4  Realtek USB 10/100/1G/... │ │ ! 3 devices with no driver          │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘
 The message buffer has wrapped: devices attached after boot may be missing.

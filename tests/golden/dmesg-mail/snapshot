@@ -6,20 +6,20 @@ mainbus0
 │     ├─ acpitimer0          3579545 Hz, 24 bits
 │     ├─ acpimadt0           PC-AT compat
 │     ├─ acpihpet0           19200000 Hz
-│     ├─ acpiprt0–2
+│     ├─ acpiprt0-2
 │     ├─ acpiec0
 │     ├─ acpipci0
 │     ├─ acpicmos0
-│     ├─ acpibat0            BAT0 model "EXB14" serial (hidden) type LiP oem "E…
+│     ├─ acpibat0            BAT0 model "EXB14" serial (hidden) type LiP oem ...
 │     ├─ acpiac0             AC unit online
-│     ├─ acpibtn0–1
+│     ├─ acpibtn0-1
 │     ├─ tpm0                TPM 2.0, INTC
-│     ├─ acpicpu0–3          C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x40…
+│     ├─ acpicpu0-3          C3(200@1034 mwait.1@0x60), C2(200@253 mwait.1@0x...
 │     ├─ acpitz0
 │     ├─ acpivideo0          GFX0
 │     │  └─ acpivout0        DD1F
-│     └─ ⚠ 2 not configured  INTC1055, ACPI0010
-├─ cpu0–3                    12th Gen Intel Core i7-1260P
+│     └─ ! 2 not configured  INTC1055, ACPI0010
+├─ cpu0-3                    12th Gen Intel Core i7-1260P
 ├─ ioapic0                   apid 2 pa 0xfec00000, version 20, 120 pins
 ├─ pci0
 │  ├─ pchb0                  Intel Core 12G Host
@@ -44,7 +44,7 @@ mainbus0
 │  │  └─ pcppi0 ─ spkr0
 │  ├─ azalia0 ─ audio0       Intel 600 Series HD Audio, Realtek ALC257
 │  ├─ ichiic0 ─ iic0         Intel 600 Series SMBus
-│  └─ ⚠ 1 not configured     Intel 600 Series SPI
+│  └─ ! 1 not configured     Intel 600 Series SPI
 └─ vmm0                      VMX/EPT
 mpath0 ─ scsibus0
 vscsi0 ─ scsibus2

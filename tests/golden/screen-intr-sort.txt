@@ -10,7 +10,7 @@
 │  ahci0           0      210 455      ││                                                          │
 │  pckbc0        1.0        2 211      ││                                                          │
 │  inteldrm0       0        1 803      ││                                                          │
-│▶ acpi0           0           12      ││                                                          │
+│> acpi0           0           12      ││                                                          │
 │  azalia0         0            1      ││                                                          │
 │  None since boot                     ││                                                          │
 │  ichiic0         0            0      ││                                                          │

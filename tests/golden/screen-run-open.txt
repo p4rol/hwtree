@@ -1,24 +1,24 @@
  hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
  [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 ┌ Devices ──────────────────────┐┌ cpu0 ───────────────────────────────────────┐
-│▾ mainbus0                     ││ cpu(4): Central Processing Unit             │
-│  ├─▾ bios0                    ││ Intel Core i5-7500T @ 2.70GHz               │
-│  │ └─▸ acpi0 (79)             ││ Attached to mainbus0                        │
-│  ├── cpu0  57 °C  2.70 GHz    ││                                             │
-│  ├── cpu1  2.60 GHz           ││ temp0  57 °C                                │
-│  ├── cpu2  2.55 GHz           ││ frequency0  2.70 GHz                        │
-│  ├── cpu3  2.70 GHz           ││                                             │
-│  ├── ioapic0                  ││ Press d to see what the kernel said about   │
-│  ├─▾ pci0                     ││ cpu0 (17 lines)                             │
-│  │ ├── pchb0                  ││ Press e to see what the lines mean          │
-│  │ ├─▸ inteldrm0 (2)          ││                                             │
-│  │ ├─▸ xhci0 (7)              ││                                             │
-│  │ ├─▸ ahci0 ─ scsibus1 (2)   ││                                             │
-│  │ ├─▾ ppb0 ─ pci1            ││                                             │
-│  │ │ └── igc0  1000baseT full…││                                             │
-│  │ ├─▾ pcib0 ─ isa0           ││                                             │
-│  │ │ ├── isadma0              ││                                             │
-│  │ │ ├── pckbc0 ─ pckbd0 ─ ws…││                                             │
-│  │ │ └── pcppi0 ─ spkr0       ││                                             │
+│ ┌ mainbus0                    ││ cpu(4): Central Processing Unit             │
+│ ├─┐ bios0                     ││ Intel Core i5-7500T @ 2.70GHz               │
+│ │ └─+ acpi0 (79)              ││ Attached to mainbus0                        │
+│ ├── cpu0  57 degC  2.70 GHz   ││                                             │
+│ ├── cpu1  2.60 GHz            ││ temp0  57 degC                              │
+│ ├── cpu2  2.55 GHz            ││ frequency0  2.70 GHz                        │
+│ ├── cpu3  2.70 GHz            ││                                             │
+│ ├── ioapic0                   ││ Press d to see what the kernel said about   │
+│ ├─┐ pci0                      ││ cpu0 (17 lines)                             │
+│ │ ├── pchb0                   ││ Press e to see what the lines mean          │
+│ │ ├─+ inteldrm0 (2)           ││                                             │
+│ │ ├─+ xhci0 (7)               ││                                             │
+│ │ ├─+ ahci0 ─ scsibus1 (2)    ││                                             │
+│ │ ├─┐ ppb0 ─ pci1             ││                                             │
+│ │ │ └── igc0  1000baseT ful...││                                             │
+│ │ ├─┐ pcib0 ─ isa0            ││                                             │
+│ │ │ ├── isadma0               ││                                             │
+│ │ │ ├── pckbc0 ─ pckbd0 ─ w...││                                             │
+│ │ │ └── pcppi0 ─ spkr0        ││                                             │
 └───────────────────────────────┘└─────────────────────────────────────────────┘
  j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

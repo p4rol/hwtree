@@ -2,8 +2,8 @@
 [0m  1 Tree   2 Blocks   3 Drivers   4 Interrupts   5 QR   [7m[azalia(4)][0m
 ┌ azalia(4) ─────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
 │  NAME              ││[1mNAME[0m                                                                        │
-│  SYNOPSIS          ││     [1mazalia[0m – generic High Definition [7m[33mAudio[0m device                          │
-│▶ DESCRIPTION       ││                                                                            │
+│  SYNOPSIS          ││     [1mazalia[0m - generic High Definition [7m[33mAudio[0m device                          │
+│> DESCRIPTION       ││                                                                            │
 │  SEE ALSO          ││[1mSYNOPSIS[0m                                                                    │
 │                    ││     [1mazalia*[0m [1mat[0m [1mpci?[0m                                                        │
 │Devices             ││     [1;7m[33maudio[0;1m*[0m [1mat[0m [1mazalia?[0m                                                      │

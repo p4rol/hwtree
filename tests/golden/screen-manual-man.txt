@@ -1,7 +1,7 @@
 AZALIA(4)                    Device Drivers Manual                   AZALIA(4)
 
 NAME
-     azalia – generic High Definition Audio device
+     azalia - generic High Definition Audio device
 
 SYNOPSIS
      azalia* at pci?

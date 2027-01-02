@@ -2,7 +2,7 @@
   1 Tree   2 Blocks   3 Drivers  [4 Interrupts]  5 QR
 ┌ Interrupts · 269 a second ───────────┐┌ igc0 ────────────────────────────────────────────────────┐
 │  DEVICE      NOW/s   SINCE BOOT      ││ igc(4): Intel I225/I226 1Gb/2.5Gb Ethernet device        │
-│▶ igc0          148    1 370 672      ││ Attached to pci1: device 0, function 0                   │
+│> igc0          148    1 370 672      ││ Attached to pci1: device 0, function 0                   │
 │  clock         100   86 400 311      ││                                                          │
 │  em0            12    2 287 552      ││ IRQ  VECTOR         SINCE BOOT   NOW/s                   │
 │  ipi           5.0    3 122 050      ││ 64   queue 0         1 204 453     142                   │

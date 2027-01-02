@@ -1,4 +1,4 @@
-Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · Open…
+Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · Op...
 DEVICES     DRIVER     WHAT IT IS (section 4 manual)
 agtimer0    agtimer    ARM generic timer
 apm0        apm        power management interface
@@ -12,26 +12,26 @@ bcmpcie0    bcmpcie    Broadcom BCM2711 Host/PCIe bridge
 bcmtmon0    bcmtmon    Broadcom BCM2711/BCM2712 temperature monitor
 brgphy0     brgphy     Broadcom BCM54xx/BCM57xx 10/100/1Gb/2.5Gb Ethernet PHY
 bse0        bse        Broadcom GENET 10/100/1Gb Ethernet device
-cpu0–3      cpu        (no manual page)
+cpu0-3      cpu        (no manual page)
 efi0        efi        Unified Extensible Firmware Interface
-gpio0–1     gpio       General Purpose Input/Output
+gpio0-1     gpio       General Purpose Input/Output
 mainbus0    mainbus    device tree root
-pci0–1      pci        introduction to PCI bus support
+pci0-1      pci        introduction to PCI bus support
 pluart0     pluart     ARM PrimeCell PL011 UART
 ppb0        ppb        PCI-PCI bridge
 psci0       psci       Power State Coordination Interface
 rgephy0     rgephy     Realtek 8169S/8110S/8211B/8211C 10/100/1Gb Ethernet PHY
-scsibus0–2  scsibus    SCSI system  → scsi(4)
+scsibus0-2  scsibus    SCSI system  -> scsi(4)
 sd0         sd         SCSI disk driver
 sdhc0       sdhc       SD Host Controller
 sdmmc0      sdmmc      SD bus
 simplebus0  simplebus  (no manual page)
 simplefb0   simplefb   simple frame buffer
 softraid0   softraid   software RAID
-uhub0–1     uhub       introduction to Universal Serial Bus support  → usb(4)
+uhub0-1     uhub       introduction to Universal Serial Bus support  -> usb(4)
 ure0        ure        Realtek RTL8152/RTL8153/RTL8156/RTL8157 10/100/1Gb/2.5Gb/5Gb \
 usb0        usb        introduction to Universal Serial Bus support
 vscsi0      vscsi      virtual SCSI controller
 wsdisplay0  wsdisplay  generic display device support in wscons
 xhci0       xhci       USB eXtensible Host Controller Interface
-3 devices   ⚠ no driver  "firmware", "power", "mailbox"
+3 devices   ! no driver  "firmware", "power", "mailbox"

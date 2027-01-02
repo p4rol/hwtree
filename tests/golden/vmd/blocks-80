@@ -6,10 +6,10 @@ OpenBSD VMM · i5-7500T · 1 CPU · 1008M · OpenBSD 8.0 amd64
 └─────────────────────────────────────┘ └─────────────────────────────────────┘
 ┌ Storage ────────────────────────────┐ ┌ Network ────────────────────────────┐
 │ vioblk0                             │ │ vio0                                │
-│   sd0  10G  root  VirtIO Block Dev… │ │       autoselect  active            │
+│   sd0  10G  root  VirtIO Block D... │ │       autoselect  active            │
 │                                     │ │ 3 virtual interfaces (-v)           │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘
 ┌ Other ──────────────────────────────┐
 │ Sensors   vmmci0                    │
-│ ⚠ 1 device with no driver           │
+│ ! 1 device with no driver           │
 └─────────────────────────────────────┘

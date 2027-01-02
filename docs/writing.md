@@ -53,7 +53,7 @@ names, where precision comes first.
 | child            | A device attached at another device. |
 | tree             | The devices, each under its parent, from `mainbus0` down. |
 | row              | One line of the tree: one device, or devices put together. |
-| run              | Devices of one driver with the next numbers on one row: `cpu0–3`. |
+| run              | Devices of one driver with the next numbers on one row: `cpu0-3`. |
 | no driver        | A device that the boot messages call "not configured". |
 | block            | A box of the blocks view: CPU, Memory, Storage, Network, USB or Other. |
 | screen           | The full-screen view of `-i`. |

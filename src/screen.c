@@ -236,14 +236,14 @@ read_word(int fd, char *s, size_t size)
 }
 
 /*
- * The text of a manual, as "man -c -T utf8" (or "-T ascii") prints it to a
- * pipe: with the overstrike of bold and underline, which the screen draws.
- * man(1) runs in a new process: exec clears unveil(2), and man finds the
- * page as apropos(1) would.  NULL if there is no such manual.
+ * The text of a manual, as "man -c -T ascii" prints it to a pipe: with the
+ * overstrike of bold and underline, which the screen draws.  ASCII in
+ * every locale, as the glyphs (util.c).  man(1) runs in a new process:
+ * exec clears unveil(2), and man finds the page as apropos(1) would.
+ * NULL if there is no such manual.
  */
 static char *
-run_man(int width, int utf8, const char *arch, const char *sec,
-    const char *page)
+run_man(int width, const char *arch, const char *sec, const char *page)
 {
 	struct buf b = { 0 };
 	char chunk[8192], w[32];
@@ -259,7 +259,7 @@ run_man(int width, int utf8, const char *arch, const char *sec,
 	argv[k++] = "man";
 	argv[k++] = "-c";
 	argv[k++] = "-T";
-	argv[k++] = utf8 ? "utf8" : "ascii";
+	argv[k++] = "ascii";
 	argv[k++] = "-O";
 	argv[k++] = w;
 	if (*arch) {
@@ -315,7 +315,7 @@ static int
 run_man_tty(const char *arch, const char *sec, const char *page)
 {
 	struct sigaction ign, oint, oquit;
-	char *av[6];
+	char *av[8];
 	pid_t pid, r;
 	int st, status = -1, k = 0, j;
 
@@ -323,6 +323,8 @@ run_man_tty(const char *arch, const char *sec, const char *page)
 	    (*arch && !safe_word(arch, 16)))
 		return -1;
 	av[k++] = xstrdup("man");
+	av[k++] = xstrdup("-T");
+	av[k++] = xstrdup("ascii");
 	if (*arch) {
 		av[k++] = xstrdup("-S");
 		av[k++] = xstrdup(arch);
@@ -391,17 +393,16 @@ reader(int req, int resp)
 				_exit(1);
 			continue;
 		}
-		if (cmd == 'm') {	/* a manual: width, utf8, arch, sec, page */
+		if (cmd == 'm') {	/* a manual: width, arch, sec, page */
 			char arch[32], sec[16], page[128], *t;
-			int32_t width, utf8;
+			int32_t width;
 
 			if (read_all(req, &width, sizeof(width)) == -1 ||
-			    read_all(req, &utf8, sizeof(utf8)) == -1 ||
 			    read_word(req, arch, sizeof(arch)) == -1 ||
 			    read_word(req, sec, sizeof(sec)) == -1 ||
 			    read_word(req, page, sizeof(page)) == -1)
 				_exit(1);
-			t = run_man(width, utf8, arch, sec, page);
+			t = run_man(width, arch, sec, page);
 			len = t ? (int32_t)strlen(t) : -1;
 			if (write_all(resp, &len, sizeof(len)) == -1 ||
 			    (t && write_all(resp, t, len) == -1))
@@ -477,14 +478,13 @@ static char *
 ask_man(struct ui *u, int width, const char *sec, const char *page)
 {
 	const char *arch = u->m->machine ? u->m->machine : "";
-	int32_t w = width, utf8 = glyphs_utf8(), len;
+	int32_t w = width, len;
 	char *t;
 
 	if (!u->reader)
 		return NULL;
 	if (write_all(u->req, "m", 1) == -1 ||
 	    write_all(u->req, &w, sizeof(w)) == -1 ||
-	    write_all(u->req, &utf8, sizeof(utf8)) == -1 ||
 	    send_word(u->req, arch) ||
 	    send_word(u->req, sec) || send_word(u->req, page) ||
 	    read_all(u->resp, &len, sizeof(len)) == -1) {
@@ -795,7 +795,10 @@ put_at(int y, int x, const char *s, size_t width, int attr)
 	free(c);
 }
 
-/* A box with a title; the box in focus has heavy lines. */
+/*
+ * A box with a title; the box in focus has heavy lines and its title in
+ * reverse video, since tmux can show heavy lines as light ones.
+ */
 static void
 box_draw(int y, int x, int h, int w, const char *title, int focus)
 {
@@ -811,6 +814,13 @@ box_draw(int y, int x, int h, int w, const char *title, int focus)
 	buf_add(&b, focus ? G->htr : G->tr);
 	mvaddstr(y, x, b.s);
 	free(b.s);
+	if (focus) {
+		attron(A_REVERSE);
+		mvaddstr(y, x + 1, " ");
+		addstr(t);
+		addstr(" ");
+		attroff(A_REVERSE);
+	}
 	free(t);
 	for (i = 1; i < h - 1; i++) {
 		mvaddstr(y + i, x, vt);
@@ -1213,8 +1223,9 @@ descendants(const struct node *n)
 
 /*
  * The lines of the tree on the left of each row, and its mark: open,
- * closed or nothing to open.  From the last row up, more[d] says that a
- * row of the same parent follows at depth d.
+ * closed or nothing to open.  The lines to the children start under the
+ * mark.  From the last row up, more[d] says that a row of the same parent
+ * follows at depth d.
  */
 static char **
 tree_prefixes(struct ui *u)
@@ -1232,15 +1243,14 @@ tree_prefixes(struct ui *u)
 		struct buf b = { 0 };
 
 		d = r->depth;
-		buf_add(&b, "");
+		buf_add(&b, " ");	/* apart from the line of the box */
 		if (d > 0) {
-			buf_add(&b, "  ");
 			for (k = 1; k < d; k++)
 				buf_add(&b, more[k] ? G->sbar : "  ");
 			buf_add(&b, more[d] ? G->sbranch : G->slast);
 		}
 		buf_add(&b, !r->haskids ? (d > 0 ? G->sleaf : G->leaf) :
-		    row_isopen(u, r) ? G->open : G->closed);
+		    !row_isopen(u, r) ? G->closed : d > 0 ? G->sopen : G->open);
 		pre[i] = buf_take(&b);
 		more[d] = 1;
 		for (k = d + 1; k <= maxd; k++)

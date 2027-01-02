@@ -1,26 +1,26 @@
- hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
-  1 Tree   2 Blocks  [3 Drivers]  4 Interrupts   5 QR
-┌ Drivers 55 ──────────────────────┐┏ acpibtn(4) · 2 devices ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+[7m hwtree  EXAMPLE SFF-1 · i5-7500T · 4 CPUs · 16G · OpenBSD 8.0 amd64
+[0m  1 Tree   2 Blocks  [7m[3 Drivers][0m  4 Interrupts   5 QR
+┌ Drivers 55 ──────────────────────┐┏[7m acpibtn(4) · 2 devices [0m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 │acpi0           acpi              │┃ acpibtn0  SLPB                                               ┃
-│acpibtn0–1      acpibtn           │┃           Attached to acpi0                                  ┃
+│[7macpibtn0-1      acpibtn           [0m│┃           Attached to acpi0                                  ┃
 │acpicmos0       acpicmos          │┃ acpibtn1  PWRB                                               ┃
-│acpicpu0–3      acpicpu           │┃           Attached to acpi0                                  ┃
+│acpicpu0-3      acpicpu           │┃           Attached to acpi0                                  ┃
 │acpiec0         acpiec            │┃ ──────────────────────────────────────────────────────────── ┃
-│acpihpet0       acpihpet          │┃ NAME                                                         ┃
-│acpimadt0       acpimadt          │┃      acpibtn – ACPI button                                   ┃
+│acpihpet0       acpihpet          │┃ [1;7mNAME[0m                                                         ┃
+│acpimadt0       acpimadt          │┃      [1macpibtn[0m - ACPI button                                   ┃
 │acpimcfg0       acpimcfg          │┃                                                              ┃
-│acpipci0        acpipci           │┃ SYNOPSIS                                                     ┃
-│acpiprt0–23     acpiprt           │┃      acpibtn* at acpi?                                       ┃
-│acpipwrres0–27  acpipwrres        │┃                                                              ┃
-│acpitimer0      acpitimer         │┃ DESCRIPTION                                                  ┃
-│acpitz0–1       acpitz            │┃      The acpibtn driver handles the power button, the sleep  ┃
+│acpipci0        acpipci           │┃ [1mSYNOPSIS[0m                                                     ┃
+│acpiprt0-23     acpiprt           │┃      [1macpibtn*[0m [1mat[0m [1macpi?[0m                                       ┃
+│acpipwrres0-27  acpipwrres        │┃                                                              ┃
+│acpitimer0      acpitimer         │┃ [1mDESCRIPTION[0m                                                  ┃
+│acpitz0-1       acpitz            │┃      The [1macpibtn[0m driver handles the power button, the sleep  ┃
 │acpivideo0      acpivideo         │┃      button and the lid of a machine.  The sysctl            ┃
-│acpivout0       acpivout          │┃      machdep.pwraction sets what the power button does.      ┃
+│acpivout0       acpivout          │┃      [4mmachdep.pwraction[0m sets what the power button does.      ┃
 │ahci0           ahci              │┃                                                              ┃
 │audio0          audio             │┃      This page is a test page of hwtree(1): the real page    ┃
 │azalia0         azalia            │┃      comes with the system.                                  ┃
 │bios0           bios              │┃                                                              ┃
-│cpu0–3          cpu               │┃ SEE ALSO                                                     ┃
+│cpu0-3          cpu               │┃ [1mSEE[0m [1mALSO[0m                                                     ┃
 │drm0            drm               │┃      acpi(4), sysctl(8)                                      ┃
 │em0             em                │┃                                                              ┃
 │ichiic0         ichiic            │┃                                                              ┃

@@ -2,8 +2,8 @@
   1 Tree   2 Blocks   3 Drivers   4 Interrupts   5 QR   [azalia(4)]
 ┌ azalia(4) ─────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
 │  NAME              ││NAME                                                                        │
-│  SYNOPSIS          ││     azalia – generic High Definition Audio device                          │
-│▶ DESCRIPTION       ││                                                                            │
+│  SYNOPSIS          ││     azalia - generic High Definition Audio device                          │
+│> DESCRIPTION       ││                                                                            │
 │  SEE ALSO          ││SYNOPSIS                                                                    │
 │                    ││     azalia* at pci?                                                        │
 │Devices             ││     audio* at azalia?                                                      │

@@ -1,5 +1,22 @@
 # Changes
 
+## 1.14.0 (2027-01-02)
+
+- In a UTF-8 locale, hwtree now uses only the UTF-8 characters that tmux
+  can show to a terminal that it takes to have no UTF-8: the lines of
+  boxes and the middle dot. tmux showed the others as `_`. The rest is
+  ASCII in every locale:
+  - `degC`, `!`, `->`, `...`, `x`, `-` and `>`;
+  - the interrupts graph in `_.-:=+*#`;
+  - the manuals, from `man -T ascii`, also for `M`.
+- The tree marks an open device with `┐` (`┌` at the root) and a closed
+  device with `+`, at the end of its branch. The lines to its children
+  start under the mark.
+- The box in focus has its title in reverse video, as well as heavy
+  lines, since tmux can show heavy lines as light ones.
+- The line of a manual in `-d` and in the Drivers tab is ASCII in every
+  locale. Before, its dashes were UTF-8 also in the C locale.
+
 ## 1.13.0 (2027-01-02)
 
 - Each module of a QR code is now two coloured spaces, in every locale.

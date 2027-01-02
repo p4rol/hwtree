@@ -2,8 +2,8 @@
   1 Tree   2 Blocks   3 Drivers   4 Interrupts   5 QR   [acpibtn(4)]
 ┌ acpibtn(4) ────────┐┌ manual ────────────────────────────────────────────────────────────────────┐
 │  NAME              ││NAME                                                                        │
-│  SYNOPSIS          ││     acpibtn – ACPI button                                                  │
-│▶ DESCRIPTION       ││                                                                            │
+│  SYNOPSIS          ││     acpibtn - ACPI button                                                  │
+│> DESCRIPTION       ││                                                                            │
 │  SEE ALSO          ││SYNOPSIS                                                                    │
 │                    ││     acpibtn* at acpi?                                                      │
 │Devices             ││                                                                            │

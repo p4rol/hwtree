@@ -1,7 +1,7 @@
 OpenBSD VMM · i5-7500T · 1 CPU · 1008M · OpenBSD 8.0 amd64
 mainbus0
 ├─ bios0                     SMBIOS 2.4, SeaBIOS 1.16.3p0-OpenBSD 04/01/2014
-│  └─ ⚠ "acpi"
+│  └─ ! "acpi"
 ├─ cpu0                      Intel Core i5-7500T @ 2.70GHz
 ├─ pvbus0 ─ pvclock0
 ├─ pci0

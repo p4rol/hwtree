@@ -1,4 +1,4 @@
-QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPUs · 3.9G · OpenBSD 8.…
+QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPUs · 3.9G · OpenBSD ...
 DEVICES     DRIVER     WHAT IT IS (section 4 manual)
 acpi0       acpi       Advanced Configuration and Power Interface
 acpicmos0   acpicmos   CMOS memory manager
@@ -17,11 +17,11 @@ fdc0        fdc        NEC765 compatible floppy disk driver
 iic0        iic        Inter IC (I2C) bus
 ioapic0     ioapic     I/O Advanced Programmable Interrupt Controller
 isa0        isa        introduction to ISA bus support
-isadma0     isadma     introduction to ISA bus support  → isa(4)
+isadma0     isadma     introduction to ISA bus support  -> isa(4)
 mainbus0    mainbus    device tree root
 mpath0      mpath      SCSI multipath
 pchb0       pchb       PCI-Host Bridge
-pci0–4      pci        introduction to PCI bus support
+pci0-4      pci        introduction to PCI bus support
 pcib0       pcib       PCI-ISA bridge
 pciide0     pciide     PCI IDE controller driver
 pckbc0      pckbc      PC (ISA) keyboard controller driver
@@ -29,24 +29,24 @@ pckbd0      pckbd      PC keyboard driver for wscons
 pcppi0      pcppi      PC (ISA) control and timer port driver
 piixpm0     piixpm     Intel PIIX SMBus controller
 pms0        pms        PS/2 auxiliary port mouse driver
-ppb0–3      ppb        PCI-PCI bridge
+ppb0-3      ppb        PCI-PCI bridge
 pvbus0      pvbus      paravirtual device tree root
 pvclock0    pvclock    paravirtual clock driver
-scsibus0–3  scsibus    SCSI system  → scsi(4)
+scsibus0-3  scsibus    SCSI system  -> scsi(4)
 softraid0   softraid   software RAID
-spkr0       spkr       console speaker device driver  → speaker(4)
+spkr0       spkr       console speaker device driver  -> speaker(4)
 uhci0       uhci       USB Universal Host Controller Interface
 uhidev0     uhidev     USB Human Interface Device support
-uhub0       uhub       introduction to Universal Serial Bus support  → usb(4)
+uhub0       uhub       introduction to Universal Serial Bus support  -> usb(4)
 ums0        ums        USB HID mouse, touchscreen and digitiser devices
 usb0        usb        introduction to Universal Serial Bus support
 vga1        vga        VGA graphics driver for wscons
 vio0        vio        VirtIO network device
 viomb0      viomb      VirtIO memory ballooning driver
-virtio0–1   virtio     VirtIO support driver
+virtio0-1   virtio     VirtIO support driver
 vscsi0      vscsi      virtual SCSI controller
 wd0         wd         WD100x compatible hard disk driver
 wsdisplay0  wsdisplay  generic display device support in wscons
 wskbd0      wskbd      generic keyboard support in wscons
-wsmouse0–1  wsmouse    generic mouse support in wscons
-9 devices   ⚠ no driver  "ACPI0006", "PNP0A06" ×3, "QEMU0002", "PNP0303", "PNP0F13", "ACPI0010", "Q…
+wsmouse0-1  wsmouse    generic mouse support in wscons
+9 devices   ! no driver  "ACPI0006", "PNP0A06" x3, "QEMU0002", "PNP0303", "PNP0F13", "ACPI0010", ...

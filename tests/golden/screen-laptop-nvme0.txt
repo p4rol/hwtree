@@ -1,40 +1,40 @@
  hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
  [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 ┌ Devices ───────────────────────────────────────┐┌ nvme0 ─ scsibus1 ──────────────────────────────────────────────────┐
-│  │   ├── ⚠ "ACPI0010"                          ││ nvme0                                                              │
-│  │   ├── tpm0                                  ││ nvme(4): Non-Volatile Memory Host Controller Interface             │
-│  │   ├── acpicpu0                              ││ Samsung SM981/PM981 NVMe                                           │
-│  │   ├── acpicpu1                              ││ Attached to pci1: device 0, function 0                             │
-│  │   ├── acpicpu2                              ││ rev 0x00                                                           │
-│  │   ├── acpicpu3                              ││ msix, NVMe 1.3                                                     │
-│  │   ├── acpitz0  45 °C                        ││                                                                    │
-│  │   └─▾ acpivideo0                            ││ interrupts  irq 116, MSI-X                                         │
-│  │     └── acpivout0                           ││ since boot  88 251                                                 │
-│  ├── cpu0  52 °C  2.10 GHz                     ││ now         20 a second                                            │
-│  ├── cpu1  1.90 GHz                            ││                                                                    │
-│  ├── cpu2  800 MHz                             ││ PCI         144d:a808, class 01.08, NVMe storage                   │
-│  ├── cpu3  2.10 GHz                            ││ PCIe link   gen3 x4, can do gen3 x4                                │
-│  ├── ioapic0                                   ││             power saving in L1                                     │
-│  ├─▾ pci0                                      ││ MSI-X       33 vectors, in use                                     │
-│  │ ├── pchb0                                   ││ MSI         32 vectors                                             │
-│  │ ├─▾ inteldrm0                               ││ power       D0 (on), can sleep in D3                               │
-│  │ │ ├── drm0                                  ││ memory      0x6a100000  16K  MSI-X table and pending bits          │
-│  │ │ └── wsdisplay0                            ││ other       AER (error reports), serial number, power budget,      │
-│  │ ├─▾ xhci0                                   ││             gen3 lane settings, LTR (latency reports),             │
-│  │ │ └─▾ usb0                                  ││             L1 substates                                           │
-│  │ │   └─▾ uhub0                               ││                                                                    │
-│  │ │     ├─▾ uvideo0  port 6                   ││ scsibus1                                                           │
-│  │ │     │ └── video0                          ││ scsi(4): SCSI system                                               │
-│  │ │     ├── ugen0  port 10                    ││ Attached to nvme0                                                  │
-│  │ │     ├─▾ umass0  port 1  detached          ││                                                                    │
-│  │ │     │ └─▾ scsibus4                        ││ Press d to see what the kernel said about nvme0 ─ scsibus1         │
-│  │ │     │   └── sd2  28.7G                    ││ (3 lines)                                                          │
-│  │ │     ├─▾ uhidev0  port 3  attached after b…││ Press e to see what the lines mean                                 │
-│  │ │     │ ├── ums0 ─ wsmouse1                 ││                                                                    │
-│  │ │     │ └── ukbd0 ─ wskbd1                  ││                                                                    │
-│  │ │     └── ure0  port 4  2500baseT full-dupl…││                                                                    │
-│  │ ├── iwx0  HE-MCS9  active                   ││                                                                    │
-│  │ ├─▾ ppb0 ─ pci1                             ││                                                                    │
-│  │ │ └─▾ nvme0 ─ scsibus1                      ││                                                                    │
+│ │   ├── ! "ACPI0010"                           ││ nvme0                                                              │
+│ │   ├── tpm0                                   ││ nvme(4): Non-Volatile Memory Host Controller Interface             │
+│ │   ├── acpicpu0                               ││ Samsung SM981/PM981 NVMe                                           │
+│ │   ├── acpicpu1                               ││ Attached to pci1: device 0, function 0                             │
+│ │   ├── acpicpu2                               ││ rev 0x00                                                           │
+│ │   ├── acpicpu3                               ││ msix, NVMe 1.3                                                     │
+│ │   ├── acpitz0  45 degC                       ││                                                                    │
+│ │   └─┐ acpivideo0                             ││ interrupts  irq 116, MSI-X                                         │
+│ │     └── acpivout0                            ││ since boot  88 251                                                 │
+│ ├── cpu0  52 degC  2.10 GHz                    ││ now         20 a second                                            │
+│ ├── cpu1  1.90 GHz                             ││                                                                    │
+│ ├── cpu2  800 MHz                              ││ PCI         144d:a808, class 01.08, NVMe storage                   │
+│ ├── cpu3  2.10 GHz                             ││ PCIe link   gen3 x4, can do gen3 x4                                │
+│ ├── ioapic0                                    ││             power saving in L1                                     │
+│ ├─┐ pci0                                       ││ MSI-X       33 vectors, in use                                     │
+│ │ ├── pchb0                                    ││ MSI         32 vectors                                             │
+│ │ ├─┐ inteldrm0                                ││ power       D0 (on), can sleep in D3                               │
+│ │ │ ├── drm0                                   ││ memory      0x6a100000  16K  MSI-X table and pending bits          │
+│ │ │ └── wsdisplay0                             ││ other       AER (error reports), serial number, power budget,      │
+│ │ ├─┐ xhci0                                    ││             gen3 lane settings, LTR (latency reports),             │
+│ │ │ └─┐ usb0                                   ││             L1 substates                                           │
+│ │ │   └─┐ uhub0                                ││                                                                    │
+│ │ │     ├─┐ uvideo0  port 6                    ││ scsibus1                                                           │
+│ │ │     │ └── video0                           ││ scsi(4): SCSI system                                               │
+│ │ │     ├── ugen0  port 10                     ││ Attached to nvme0                                                  │
+│ │ │     ├─┐ umass0  port 1  detached           ││                                                                    │
+│ │ │     │ └─┐ scsibus4                         ││ Press d to see what the kernel said about nvme0 ─ scsibus1         │
+│ │ │     │   └── sd2  28.7G                     ││ (3 lines)                                                          │
+│ │ │     ├─┐ uhidev0  port 3  attached after ...││ Press e to see what the lines mean                                 │
+│ │ │     │ ├── ums0 ─ wsmouse1                  ││                                                                    │
+│ │ │     │ └── ukbd0 ─ wskbd1                   ││                                                                    │
+│ │ │     └── ure0  port 4  2500baseT full-dup...││                                                                    │
+│ │ ├── iwx0  HE-MCS9  active                    ││                                                                    │
+│ │ ├─┐ ppb0 ─ pci1                              ││                                                                    │
+│ │ │ └─┐ nvme0 ─ scsibus1                       ││                                                                    │
 └────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
  j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

@@ -14,7 +14,7 @@
 │  azalia0         0            1      ││                                                          │
 │  None since boot                     ││                                                          │
 │  ichiic0         0            0      ││                                                          │
-│▶ ppb0            0            0      ││                                                          │
+│> ppb0            0            0      ││                                                          │
 │                                      ││                                                          │
 │                                      ││                                                          │
 │                                      ││                                                          │

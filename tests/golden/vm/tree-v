@@ -1,22 +1,22 @@
-QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPUs · 3.9G · OpenBSD 8.…
+QEMU Standard PC (i440FX + PIIX, 1996) · QEMU Virtual CPU version 2.5+ · 2 CPUs · 3.9G · OpenBSD ...
 mainbus0
-├─ bios0                           SMBIOS 2.8, SeaBIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org…
+├─ bios0                           SMBIOS 2.8, SeaBIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.o...
 │  └─ acpi0                        ACPI 1.0
 │     ├─ acpitimer0                3579545 Hz, 24 bits
 │     ├─ acpimadt0                 PC-AT compat
 │     ├─ acpihpet0                 100000000 Hz
 │     ├─ acpiprt0                  bus 0 (PCI0)
-│     ├─ ⚠ "ACPI0006"
+│     ├─ ! "ACPI0006"
 │     ├─ acpipci0
-│     ├─ ⚠ "PNP0A06"
-│     ├─ ⚠ "PNP0A06"
-│     ├─ ⚠ "PNP0A06"
-│     ├─ ⚠ "QEMU0002"
-│     ├─ ⚠ "PNP0303"
-│     ├─ ⚠ "PNP0F13"
+│     ├─ ! "PNP0A06"
+│     ├─ ! "PNP0A06"
+│     ├─ ! "PNP0A06"
+│     ├─ ! "QEMU0002"
+│     ├─ ! "PNP0303"
+│     ├─ ! "PNP0F13"
 │     ├─ acpicmos0
-│     ├─ ⚠ "ACPI0010"
-│     ├─ ⚠ "QEMUVGID"
+│     ├─ ! "ACPI0010"
+│     ├─ ! "QEMUVGID"
 │     └─ acpicpu0                  C1(@1 halt!)
 ├─ cpu0                            QEMU Virtual CPU version 2.5+
 ├─ ioapic0                         apid 0 pa 0xfec00000, version 11, 24 pins

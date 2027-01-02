@@ -2,13 +2,13 @@ Raspberry Pi Foundation Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 ·
 ┌ CPU ────────────────────────────────┐ ┌ Memory  3.8G ───────────────────────┐ ┌ Storage ────────────────────────────┐
 │ ARM Cortex-A72 r0p3                 │ │ kernel sees 3.8G, user 3.8G         │ │ sdmmc0                              │
 │ 4 CPUs, 4 online                    │ │                                     │ │   sd0  29.7G  root  SD/MMC SC32G    │
-│ 47 °C                               │ │                                     │ │                                     │
+│ 47 degC                             │ │                                     │ │                                     │
 │ cache L2 1024KB                     │ │                                     │ │                                     │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘
 ┌ Network ────────────────────────────┐ ┌ USB ────────────────────────────────┐ ┌ Other ──────────────────────────────┐
-│ bse0                                │ │ xhci0  USB 3.0                      │ │ Sensors   bcmtmon0 47 °C            │
-│       1000baseT full-duplex  active │ │   port 1  hub                       │ │ ⚠ 3 devices with no driver          │
-│ ure0  Realtek USB 10/100/1000 LAN   │ │   port 1.3  Realtek USB 10/100/100… │ │                                     │
+│ bse0                                │ │ xhci0  USB 3.0                      │ │ Sensors   bcmtmon0 47 degC          │
+│       1000baseT full-duplex  active │ │   port 1  hub                       │ │ ! 3 devices with no driver          │
+│ ure0  Realtek USB 10/100/1000 LAN   │ │   port 1.3  Realtek USB 10/100/1... │ │                                     │
 │       none  no carrier              │ │                                     │ │                                     │
 │ 3 virtual interfaces (-v)           │ │                                     │ │                                     │
 └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘

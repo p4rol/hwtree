@@ -11,5 +11,5 @@ mainbus0 ─ pci0 ─ xhci0      Intel 600 Series xHCI
       ├─ uhidev0             Logitech USB Receiver   port 3  attached after boot
       │  ├─ ums0 ─ wsmouse1  16 buttons, Z and W dir
       │  └─ ukbd0 ─ wskbd1   8 variable keys, 6 key codes
-      └─ ure0                Realtek USB 10/100/1G/2.5G LAN  port 4  2500baseT …
+      └─ ure0                Realtek USB 10/100/1G/2.5G LAN  port 4  2500base...
 The message buffer has wrapped: devices attached after boot may be missing.

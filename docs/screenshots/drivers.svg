@@ -52,7 +52,7 @@
 <text x="578.8" y="123" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">Audio,</text>
 <text x="637.6" y="123" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">Realtek</text>
 <text x="704.8" y="123" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">ALC662</text>
-<text x="24.4" y="143" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">acpibtn0–1</text>
+<text x="24.4" y="143" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">acpibtn0-1</text>
 <text x="158.8" y="143" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">acpibtn</text>
 <text x="410.8" y="143" fill="#d4d4d4" textLength="67.2" lengthAdjust="spacingAndGlyphs">Attached</text>
 <text x="486.4" y="143" fill="#d4d4d4" textLength="16.8" lengthAdjust="spacingAndGlyphs">to</text>
@@ -70,7 +70,7 @@
 <text x="536.8" y="163" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
 <text x="553.6" y="163" fill="#d4d4d4" textLength="42.0" lengthAdjust="spacingAndGlyphs">since</text>
 <text x="604.0" y="163" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">boot</text>
-<text x="24.4" y="183" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">acpicpu0–3</text>
+<text x="24.4" y="183" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">acpicpu0-3</text>
 <text x="158.8" y="183" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">acpicpu</text>
 <text x="24.4" y="203" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">acpiec0</text>
 <text x="158.8" y="203" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">acpiec</text>
@@ -78,7 +78,7 @@
 <text x="24.4" y="223" fill="#d4d4d4" textLength="75.6" lengthAdjust="spacingAndGlyphs">acpihpet0</text>
 <text x="158.8" y="223" fill="#d4d4d4" textLength="67.2" lengthAdjust="spacingAndGlyphs">acpihpet</text>
 <text x="377.2" y="223" fill="#ffffff" font-weight="bold" textLength="50.4" lengthAdjust="spacingAndGlyphs">azalia</text>
-<text x="436.0" y="223" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">–</text>
+<text x="436.0" y="223" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">-</text>
 <text x="452.8" y="223" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">generic</text>
 <text x="520.0" y="223" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">High</text>
 <text x="562.0" y="223" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">Definition</text>
@@ -94,17 +94,17 @@
 <text x="377.2" y="283" fill="#ffffff" font-weight="bold" textLength="58.8" lengthAdjust="spacingAndGlyphs">azalia*</text>
 <text x="444.4" y="283" fill="#ffffff" font-weight="bold" textLength="16.8" lengthAdjust="spacingAndGlyphs">at</text>
 <text x="469.6" y="283" fill="#ffffff" font-weight="bold" textLength="33.6" lengthAdjust="spacingAndGlyphs">pci?</text>
-<text x="24.4" y="303" fill="#d4d4d4" textLength="92.4" lengthAdjust="spacingAndGlyphs">acpiprt0–23</text>
+<text x="24.4" y="303" fill="#d4d4d4" textLength="92.4" lengthAdjust="spacingAndGlyphs">acpiprt0-23</text>
 <text x="158.8" y="303" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">acpiprt</text>
 <text x="377.2" y="303" fill="#ffffff" font-weight="bold" textLength="50.4" lengthAdjust="spacingAndGlyphs">audio*</text>
 <text x="436.0" y="303" fill="#ffffff" font-weight="bold" textLength="16.8" lengthAdjust="spacingAndGlyphs">at</text>
 <text x="461.2" y="303" fill="#ffffff" font-weight="bold" textLength="58.8" lengthAdjust="spacingAndGlyphs">azalia?</text>
-<text x="24.4" y="323" fill="#d4d4d4" textLength="117.6" lengthAdjust="spacingAndGlyphs">acpipwrres0–27</text>
+<text x="24.4" y="323" fill="#d4d4d4" textLength="117.6" lengthAdjust="spacingAndGlyphs">acpipwrres0-27</text>
 <text x="158.8" y="323" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">acpipwrres</text>
 <text x="24.4" y="343" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">acpitimer0</text>
 <text x="158.8" y="343" fill="#d4d4d4" textLength="75.6" lengthAdjust="spacingAndGlyphs">acpitimer</text>
 <text x="335.2" y="343" fill="#ffffff" font-weight="bold" textLength="92.4" lengthAdjust="spacingAndGlyphs">DESCRIPTION</text>
-<text x="24.4" y="363" fill="#d4d4d4" textLength="75.6" lengthAdjust="spacingAndGlyphs">acpitz0–1</text>
+<text x="24.4" y="363" fill="#d4d4d4" textLength="75.6" lengthAdjust="spacingAndGlyphs">acpitz0-1</text>
 <text x="158.8" y="363" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">acpitz</text>
 <text x="377.2" y="363" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">The</text>
 <text x="410.8" y="363" fill="#ffffff" font-weight="bold" textLength="50.4" lengthAdjust="spacingAndGlyphs">azalia</text>
@@ -155,7 +155,7 @@
 <text x="503.2" y="463" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">system.</text>
 <text x="24.4" y="483" fill="#d4d4d4" textLength="42.0" lengthAdjust="spacingAndGlyphs">bios0</text>
 <text x="158.8" y="483" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">bios</text>
-<text x="24.4" y="503" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">cpu0–3</text>
+<text x="24.4" y="503" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">cpu0-3</text>
 <text x="158.8" y="503" fill="#d4d4d4" textLength="25.2" lengthAdjust="spacingAndGlyphs">cpu</text>
 <text x="335.2" y="503" fill="#ffffff" font-weight="bold" textLength="25.2" lengthAdjust="spacingAndGlyphs">SEE</text>
 <text x="368.8" y="503" fill="#ffffff" font-weight="bold" textLength="33.6" lengthAdjust="spacingAndGlyphs">ALSO</text>

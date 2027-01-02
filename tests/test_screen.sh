@@ -199,13 +199,15 @@ keys End
 check drivers-none
 keys q
 
-# 7b. The manual on the right of the drivers tab: Tab goes into it, and to
+# 7b. The manual on the right of the drivers tab: Tab goes into it (its
+#     title in reverse video, since tmux can show heavy lines as light
+#     ones: the capture has the escapes), and to
 #     a link; a page that is not a driver's opens over it, and Esc goes
 #     back. A link to a driver selects the driver. Esc goes back to the
 #     list, and Shift-Tab too.
 start 100 30 en_US.UTF-8 -i -f desktop
 keys 3 j Tab
-check dpane-focus
+check dpane-focus -e
 keys Tab Tab Tab Enter
 check dpane-other
 keys Escape
@@ -409,6 +411,20 @@ start 100 40 en_US.UTF-8 -i -f ../dmesg/mail.txt
 keys 5 Space
 check qr-dmesg -e
 keys q
+# 19. Every screen has only ASCII, the lines of boxes and the middle dot
+#     (1.14.0): tmux shows every other character as "_" to a terminal that
+#     it takes to have no UTF-8, also the down tee U+252C.
+keep=
+for c in ─ │ ┌ ┐ └ ┘ ├ ┤ ┴ ┼ ━ ┃ ┏ ┓ ┗ ┛ ·; do
+	keep="$keep -e s/$c//g"
+done
+n=$((n + 1))
+for f in "$tmp"/screen-*.txt; do
+	if LC_ALL=C sed $keep "$f" | LC_ALL=C grep -q "$high"; then
+		echo "FAIL $(basename "$f" .txt): a character that tmux cannot show" >&2
+		fail=$((fail + 1))
+	fi
+done
 [ "$fail" -eq 0 ] || { echo "test_screen: $fail of $n screens differ" >&2; exit 1; }
 if [ "$gold" -eq 1 ]; then
 	echo "test_screen: wrote $n golden screens"

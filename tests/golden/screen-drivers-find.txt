@@ -2,25 +2,25 @@
   1 Tree   2 Blocks  [3 Drivers]  4 Interrupts   5 QR
 ┌ Drivers 55 ──────────────────────┐┌ azalia(4) · 1 device ────────────────────────────────────────┐
 │acpi0           acpi              ││ azalia0  Intel 100 Series HD Audio, Realtek ALC662           │
-│acpibtn0–1      acpibtn           ││          Attached to pci0: device 31, function 3             │
+│acpibtn0-1      acpibtn           ││          Attached to pci0: device 31, function 3             │
 │acpicmos0       acpicmos          ││ Interrupts: 0 a second, 1 since boot                         │
-│acpicpu0–3      acpicpu           ││ ──────────────────────────────────────────────────────────── │
+│acpicpu0-3      acpicpu           ││ ──────────────────────────────────────────────────────────── │
 │acpiec0         acpiec            ││ NAME                                                         │
-│acpihpet0       acpihpet          ││      azalia – generic High Definition Audio device           │
+│acpihpet0       acpihpet          ││      azalia - generic High Definition Audio device           │
 │acpimadt0       acpimadt          ││                                                              │
 │acpimcfg0       acpimcfg          ││ SYNOPSIS                                                     │
 │acpipci0        acpipci           ││      azalia* at pci?                                         │
-│acpiprt0–23     acpiprt           ││      audio* at azalia?                                       │
-│acpipwrres0–27  acpipwrres        ││                                                              │
+│acpiprt0-23     acpiprt           ││      audio* at azalia?                                       │
+│acpipwrres0-27  acpipwrres        ││                                                              │
 │acpitimer0      acpitimer         ││ DESCRIPTION                                                  │
-│acpitz0–1       acpitz            ││      The azalia driver supports High Definition Audio        │
+│acpitz0-1       acpitz            ││      The azalia driver supports High Definition Audio        │
 │acpivideo0      acpivideo         ││      controllers and the codecs on them.  Programs play and  │
 │acpivout0       acpivout          ││      record sound through the audio(4) layer.                │
 │ahci0           ahci              ││                                                              │
 │audio0          audio             ││      This page is a test page of hwtree(1): the real page    │
 │azalia0         azalia            ││      comes with the system.                                  │
 │bios0           bios              ││                                                              │
-│cpu0–3          cpu               ││ SEE ALSO                                                     │
+│cpu0-3          cpu               ││ SEE ALSO                                                     │
 │drm0            drm               ││      audio(4), intro(4), mixerctl(8)                         │
 │em0             em                ││                                                              │
 │ichiic0         ichiic            ││                                                              │

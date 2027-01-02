@@ -3,7 +3,7 @@
 ┌ Interrupts · 269 a second ───────────┐┌ clock ───────────────────────────────────────────────────┐
 │  DEVICE      NOW/s   SINCE BOOT      ││ Not a device: the clock interrupt of the kernel. The     │
 │  igc0          148    1 370 672      ││ kernel keeps the time with it, and runs the scheduler    │
-│▶ clock         100   86 400 311      ││ and the timeouts of the drivers. Its rate stays the same │
+│> clock         100   86 400 311      ││ and the timeouts of the drivers. Its rate stays the same │
 │  em0            12    2 287 552      ││ when the machine is idle.                                │
 │  ipi           5.0    3 122 050      ││                                                          │
 │  xhci0         3.0      431 223      ││ IRQ  VECTOR         SINCE BOOT   NOW/s                   │

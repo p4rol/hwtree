@@ -282,20 +282,28 @@ snap_copy(const struct snap *s)
 	return c;
 }
 
+/*
+ * With UTF-8, only the lines of boxes and the middle dot: tmux gives them
+ * to a terminal that it takes to have no UTF-8 as the line drawing set of
+ * the terminal, and every other character as "_" (also the line of a
+ * down tee, U+252C).  So the rest is ASCII in every locale.
+ */
 static const struct glyphs utf8_glyphs = {
 	"├─ ", "└─ ", "│  ", "   ", " ─ ",
-	"▾ ", "▸ ", "  ",
-	" °C", "–", "⚠", "×", "·", "…", "→",
+	"┌ ", "+ ", "  ",
+	"┐ ",
+	" degC", "-", "!", "x", "·", "...", "->",
 	"─", "│", "┌", "┐", "└", "┘",
-	"▶",
+	">",
 	"├─", "└─", "│ ", "─ ",
-	{ "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█" },
+	{ "_", ".", "-", ":", "=", "+", "*", "#" },
 	"━", "┃", "┏", "┓", "┗", "┛"
 };
 
 static const struct glyphs ascii_glyphs = {
 	"|-- ", "`-- ", "|   ", "    ", " - ",
 	"[-] ", "[+] ", "    ",
+	"[-] ",
 	" degC", "-", "!", "x", "-", "...", "->",
 	"-", "|", "+", "+", "+", "+",
 	">",
@@ -310,11 +318,4 @@ void
 glyphs_init(int utf8)
 {
 	G = utf8 ? &utf8_glyphs : &ascii_glyphs;
-}
-
-/* Whether the screen draws UTF-8: then the manuals are UTF-8 too. */
-int
-glyphs_utf8(void)
-{
-	return G == &utf8_glyphs;
 }

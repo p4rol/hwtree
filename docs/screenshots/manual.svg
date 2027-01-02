@@ -40,12 +40,12 @@
 <text x="486.4" y="83" fill="#1e1e1e" textLength="92.4" lengthAdjust="spacingAndGlyphs">[azalia(4)]</text>
 <text x="32.8" y="103" fill="#d4d4d4" textLength="75.6" lengthAdjust="spacingAndGlyphs">azalia(4)</text>
 <text x="217.6" y="103" fill="#d4d4d4" textLength="50.4" lengthAdjust="spacingAndGlyphs">manual</text>
-<text x="24.4" y="123" fill="#1e1e1e" textLength="8.4" lengthAdjust="spacingAndGlyphs">▶</text>
+<text x="24.4" y="123" fill="#1e1e1e" textLength="8.4" lengthAdjust="spacingAndGlyphs">&gt;</text>
 <text x="41.2" y="123" fill="#1e1e1e" textLength="33.6" lengthAdjust="spacingAndGlyphs">NAME</text>
 <text x="209.2" y="123" fill="#1e1e1e" font-weight="bold" textLength="33.6" lengthAdjust="spacingAndGlyphs">NAME</text>
 <text x="41.2" y="143" fill="#d4d4d4" textLength="67.2" lengthAdjust="spacingAndGlyphs">SYNOPSIS</text>
 <text x="251.2" y="143" fill="#ffffff" font-weight="bold" textLength="50.4" lengthAdjust="spacingAndGlyphs">azalia</text>
-<text x="310.0" y="143" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">–</text>
+<text x="310.0" y="143" fill="#d4d4d4" textLength="8.4" lengthAdjust="spacingAndGlyphs">-</text>
 <text x="326.8" y="143" fill="#d4d4d4" textLength="58.8" lengthAdjust="spacingAndGlyphs">generic</text>
 <text x="394.0" y="143" fill="#d4d4d4" textLength="33.6" lengthAdjust="spacingAndGlyphs">High</text>
 <text x="436.0" y="143" fill="#d4d4d4" textLength="84.0" lengthAdjust="spacingAndGlyphs">Definition</text>

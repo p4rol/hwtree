@@ -1,30 +1,30 @@
- hwtree  Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · OpenBSD 8.0 arm64 ·…
+ hwtree  Raspberry Pi 4 Model B Rev 1.4 · ARM Cortex-A72 r0p3 · 4 CPUs · 3.8G · OpenBSD 8.0 arm64...
  [1 Tree]  2 Blocks   3 Drivers   5 QR
 ┌ Devices ───────────────────────────────┐┌ mainbus0 ──────────────────────────────────────────────┐
-│▾ mainbus0                              ││ mainbus(4): device tree root                           │
-│  ├─▸ cpu0–3                            ││ The root of the tree                                   │
-│  ├── efi0                              ││                                                        │
-│  ├── apm0                              ││ Press d to see what the kernel said about mainbus0     │
-│  ├── psci0                             ││ (1 line)                                               │
-│  ├── agtimer0                          ││ Press e to see what the lines mean                     │
-│  ├─▾ simplebus0                        ││                                                        │
-│  │ ├── bcmintc0                        ││                                                        │
-│  │ ├── bcmdog0                         ││                                                        │
-│  │ ├── pluart0                         ││                                                        │
-│  │ ├── bcmmbox0                        ││                                                        │
-│  │ ├─▸ bcmgpio0 (2)                    ││                                                        │
-│  │ ├── bcmaux0                         ││                                                        │
-│  │ ├── bcmdmac0                        ││                                                        │
-│  │ ├── bse0 ─ brgphy0                  ││                                                        │
-│  │ ├─▸ sdhc0 (3)                       ││                                                        │
-│  │ ├── bcmtmon0                        ││                                                        │
-│  │ ├─▾ bcmpcie0 ─ pci0 ─ ppb0 ─ pci1   ││                                                        │
-│  │ │ └─▸ xhci0 (5)                     ││                                                        │
-│  │ └─▸ ⚠ 3 not configured              ││                                                        │
-│  └─▾ simplefb0                         ││                                                        │
-│    └── wsdisplay0                      ││                                                        │
-│  vscsi0 ─ scsibus1                     ││                                                        │
-│  softraid0 ─ scsibus2                  ││                                                        │
+│ ┌ mainbus0                             ││ mainbus(4): device tree root                           │
+│ ├─+ cpu0-3                             ││ The root of the tree                                   │
+│ ├── efi0                               ││                                                        │
+│ ├── apm0                               ││ Press d to see what the kernel said about mainbus0     │
+│ ├── psci0                              ││ (1 line)                                               │
+│ ├── agtimer0                           ││ Press e to see what the lines mean                     │
+│ ├─┐ simplebus0                         ││                                                        │
+│ │ ├── bcmintc0                         ││                                                        │
+│ │ ├── bcmdog0                          ││                                                        │
+│ │ ├── pluart0                          ││                                                        │
+│ │ ├── bcmmbox0                         ││                                                        │
+│ │ ├─+ bcmgpio0 (2)                     ││                                                        │
+│ │ ├── bcmaux0                          ││                                                        │
+│ │ ├── bcmdmac0                         ││                                                        │
+│ │ ├── bse0 ─ brgphy0                   ││                                                        │
+│ │ ├─+ sdhc0 (3)                        ││                                                        │
+│ │ ├── bcmtmon0                         ││                                                        │
+│ │ ├─┐ bcmpcie0 ─ pci0 ─ ppb0 ─ pci1    ││                                                        │
+│ │ │ └─+ xhci0 (5)                      ││                                                        │
+│ │ └─+ ! 3 not configured               ││                                                        │
+│ └─┐ simplefb0                          ││                                                        │
+│   └── wsdisplay0                       ││                                                        │
+│   vscsi0 ─ scsibus1                    ││                                                        │
+│   softraid0 ─ scsibus2                 ││                                                        │
 │                                        ││                                                        │
 └────────────────────────────────────────┘└────────────────────────────────────────────────────────┘
  j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit

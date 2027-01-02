@@ -1,40 +1,40 @@
  hwtree  EXAMPLE Laptop 14 · i7-1260P · 4 CPUs · 15.8G · OpenBSD 8.0 amd64
  [1 Tree]  2 Blocks   3 Drivers   4 Interrupts   5 QR
 ┌ Devices ───────────────────────────────────────┐┌ ure0 ──────────────────────────────────────────────────────────────┐
-│  │   ├── acpibtn0                              ││ ure(4): Realtek RTL8152/RTL8153/RTL8156/RTL8157 10/100/1Gb/2.5Gb/… │
-│  │   ├── acpibtn1                              ││ Realtek USB 10/100/1G/2.5G LAN                                     │
-│  │   ├── ⚠ "INTC1055"                          ││ Attached to uhub0: port 4, configuration 1, interface 0            │
-│  │   ├── ⚠ "ACPI0010"                          ││ rev 3.20/31.00 addr 5                                              │
-│  │   ├── tpm0                                  ││ state: attached after boot                                         │
-│  │   ├── acpicpu0                              ││ media 2500baseT full-duplex                                        │
-│  │   ├── acpicpu1                              ││ status active                                                      │
-│  │   ├── acpicpu2                              ││                                                                    │
-│  │   ├── acpicpu3                              ││ USB 0bda:8156, 5 Gb/s, 256 mA                                      │
-│  │   ├── acpitz0  45 °C                        ││ serial (hidden)                                                    │
-│  │   └─▾ acpivideo0                            ││                                                                    │
-│  │     └── acpivout0                           ││ Press d to see what the kernel said about ure0 (2 lines)           │
-│  ├── cpu0  52 °C  2.10 GHz                     ││ Press e to see what the lines mean                                 │
-│  ├── cpu1  1.90 GHz                            ││                                                                    │
-│  ├── cpu2  800 MHz                             ││                                                                    │
-│  ├── cpu3  2.10 GHz                            ││                                                                    │
-│  ├── ioapic0                                   ││                                                                    │
-│  ├─▾ pci0                                      ││                                                                    │
-│  │ ├── pchb0                                   ││                                                                    │
-│  │ ├─▾ inteldrm0                               ││                                                                    │
-│  │ │ ├── drm0                                  ││                                                                    │
-│  │ │ └── wsdisplay0                            ││                                                                    │
-│  │ ├─▾ xhci0                                   ││                                                                    │
-│  │ │ └─▾ usb0                                  ││                                                                    │
-│  │ │   └─▾ uhub0                               ││                                                                    │
-│  │ │     ├─▾ uvideo0  port 6                   ││                                                                    │
-│  │ │     │ └── video0                          ││                                                                    │
-│  │ │     ├── ugen0  port 10                    ││                                                                    │
-│  │ │     ├─▾ umass0  port 1  detached          ││                                                                    │
-│  │ │     │ └─▾ scsibus4                        ││                                                                    │
-│  │ │     │   └── sd2  28.7G                    ││                                                                    │
-│  │ │     ├─▾ uhidev0  port 3  attached after b…││                                                                    │
-│  │ │     │ ├── ums0 ─ wsmouse1                 ││                                                                    │
-│  │ │     │ └── ukbd0 ─ wskbd1                  ││                                                                    │
-│  │ │     └── ure0  port 4  2500baseT full-dupl…││                                                                    │
+│ │   ├── acpibtn0                               ││ ure(4): Realtek RTL8152/RTL8153/RTL8156/RTL8157 10/100/1Gb/2.5G... │
+│ │   ├── acpibtn1                               ││ Realtek USB 10/100/1G/2.5G LAN                                     │
+│ │   ├── ! "INTC1055"                           ││ Attached to uhub0: port 4, configuration 1, interface 0            │
+│ │   ├── ! "ACPI0010"                           ││ rev 3.20/31.00 addr 5                                              │
+│ │   ├── tpm0                                   ││ state: attached after boot                                         │
+│ │   ├── acpicpu0                               ││ media 2500baseT full-duplex                                        │
+│ │   ├── acpicpu1                               ││ status active                                                      │
+│ │   ├── acpicpu2                               ││                                                                    │
+│ │   ├── acpicpu3                               ││ USB 0bda:8156, 5 Gb/s, 256 mA                                      │
+│ │   ├── acpitz0  45 degC                       ││ serial (hidden)                                                    │
+│ │   └─┐ acpivideo0                             ││                                                                    │
+│ │     └── acpivout0                            ││ Press d to see what the kernel said about ure0 (2 lines)           │
+│ ├── cpu0  52 degC  2.10 GHz                    ││ Press e to see what the lines mean                                 │
+│ ├── cpu1  1.90 GHz                             ││                                                                    │
+│ ├── cpu2  800 MHz                              ││                                                                    │
+│ ├── cpu3  2.10 GHz                             ││                                                                    │
+│ ├── ioapic0                                    ││                                                                    │
+│ ├─┐ pci0                                       ││                                                                    │
+│ │ ├── pchb0                                    ││                                                                    │
+│ │ ├─┐ inteldrm0                                ││                                                                    │
+│ │ │ ├── drm0                                   ││                                                                    │
+│ │ │ └── wsdisplay0                             ││                                                                    │
+│ │ ├─┐ xhci0                                    ││                                                                    │
+│ │ │ └─┐ usb0                                   ││                                                                    │
+│ │ │   └─┐ uhub0                                ││                                                                    │
+│ │ │     ├─┐ uvideo0  port 6                    ││                                                                    │
+│ │ │     │ └── video0                           ││                                                                    │
+│ │ │     ├── ugen0  port 10                     ││                                                                    │
+│ │ │     ├─┐ umass0  port 1  detached           ││                                                                    │
+│ │ │     │ └─┐ scsibus4                         ││                                                                    │
+│ │ │     │   └── sd2  28.7G                     ││                                                                    │
+│ │ │     ├─┐ uhidev0  port 3  attached after ...││                                                                    │
+│ │ │     │ ├── ums0 ─ wsmouse1                  ││                                                                    │
+│ │ │     │ └── ukbd0 ─ wskbd1                   ││                                                                    │
+│ │ │     └── ure0  port 4  2500baseT full-dup...││                                                                    │
 └────────────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
  j k move  h l close, open  m manual  / find  1-5 tabs  ? help  q quit
