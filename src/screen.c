@@ -788,7 +788,24 @@ put_at(int y, int x, const char *s, size_t width, int attr)
 	c = u8cut(s, width, G->more);
 	w = u8width(c);
 	attron(attr);
-	mvaddstr(y, x, c);
+	if (strchr(c, BAR_CELL[0]) == NULL)
+		mvaddstr(y, x, c);
+	else {
+		const char *p = c;
+		size_t k;
+
+		/* A bar: spaces in reverse video, which every terminal has. */
+		move(y, x);
+		while (*p != '\0') {
+			k = strcspn(p, BAR_CELL);
+			addnstr(p, (int)k);
+			for (p += k; *p == BAR_CELL[0]; p++) {
+				attrset(attr ^ A_REVERSE);
+				addch(' ');
+				attrset(attr);
+			}
+		}
+	}
 	while (w++ < width)
 		addch(' ');
 	attroff(attr);
@@ -843,14 +860,14 @@ box_at(int y, int x, int h, int w, const char *title)
 
 /*
  * The interrupts of a device: since boot, and now.  On the live screen,
- * the rate between the reads, with a graph of the last ones.
+ * the rate between the reads, with a chart of the last ones.
  */
 static void
 detail_intr(struct ui *u, struct lines *l, const struct node *n)
 {
 	struct nintr ni;
 	struct ihist *h = n->name && u->live ? ihist_find(u, n->name) : NULL;
-	char *c, *r, *g;
+	char *c, *r;
 
 	if (node_intr(u->m, n, &ni) == 0)
 		return;
@@ -865,10 +882,11 @@ detail_intr(struct ui *u, struct lines *l, const struct node *n)
 	free(c);
 	if (h != NULL && h->nrate > 0) {
 		r = fmt_rate(h->rate[h->nrate - 1]);
-		g = spark_line(h->rate, h->nrate);
-		lines_add(l, xasprintf("now         %s a second  %s", r, g));
-		free(g);
+		lines_add(l, xasprintf("now         %s a second", r));
 		free(r);
+		lines_add(l, xstrdup(""));
+		rate_chart(h->rate, h->nrate, NRATE,
+		    u->dwidth > 0 ? (size_t)u->dwidth : 0, l);
 	} else if (ni.hasnow) {
 		r = fmt_rate(ni.now);
 		lines_add(l, xasprintf("now         %s a second", r));
@@ -2720,9 +2738,8 @@ irow_details(struct ui *u, const struct irow *r, struct lines *l, int width)
 		free(t);
 	}
 	if (h != NULL && h->nrate > 0) {
-		t = spark_line(h->rate, h->nrate);
-		lines_add(l, xasprintf("last 16 s  %s", t));
-		free(t);
+		lines_add(l, xstrdup(""));
+		rate_chart(h->rate, h->nrate, NRATE, width, l);
 	} else if (!r->hasnow && r->avg > 0) {
 		t = fmt_rate(r->avg);
 		lines_add(l, xasprintf("average    %s a second since boot", t));
@@ -2815,8 +2832,8 @@ draw_intr(struct ui *u, int y0, int h)
 	free(t);
 	graph = u->live && !u->isort;
 	if (graph)
-		t = xasprintf("  %-10s %6s  %s", "DEVICE", anynow ? "NOW/s" :
-		    "AVG/s", "LAST 16 s");
+		t = xasprintf("  %-10s %6s", "DEVICE", anynow ? "NOW/s" :
+		    "AVG/s");
 	else
 		t = xasprintf("  %-10s %6s  %11s", "DEVICE", anynow ? "NOW/s" :
 		    "AVG/s", "SINCE BOOT");
@@ -2831,7 +2848,6 @@ draw_intr(struct ui *u, int y0, int h)
 		u->itop = ds - rows + 1;
 	for (y = 0; (size_t)y < rows; y++) {
 		size_t d = u->itop + y, k;
-		struct ihist *ih;
 		char *third;
 
 		if (d >= total) {
@@ -2843,9 +2859,8 @@ draw_intr(struct ui *u, int y0, int h)
 			continue;
 		}
 		k = d > nbusy && nbusy < n ? d - 1 : d;
-		if (graph && (ih = ihist_find(u, r[k].name)) != NULL &&
-		    ih->nrate > 0)
-			third = spark_line(ih->rate, ih->nrate);
+		if (graph && r[k].hasnow)
+			third = rate_bar(r[k].now, lw - 2 > 23 ? lw - 2 - 23 : 0);
 		else if (graph)
 			third = xstrdup("");
 		else

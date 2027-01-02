@@ -940,6 +940,28 @@ interrupts_of(struct model *m, char **names, int n, int all)
 	return buf_take(&b);
 }
 
+/* The lines of a chart, a bar cell as '#': what the screen shows. */
+static char *
+chart_text(const double *v, int n, int slots, size_t width)
+{
+	struct lines l = { 0 };
+	struct buf b = { 0 };
+	size_t i;
+	char *p;
+
+	rate_chart(v, n, slots, width, &l);
+	buf_add(&b, "");
+	for (i = 0; i < l.n; i++) {
+		buf_add(&b, l.v[i]);
+		buf_add(&b, "\n");
+	}
+	lines_free(&l);
+	for (p = b.s; *p != '\0'; p++)
+		if (*p == BAR_CELL[0])
+			*p = '#';
+	return buf_take(&b);
+}
+
 static void
 test_interrupts(void)
 {
@@ -947,7 +969,7 @@ test_interrupts(void)
 	struct model *m;
 	struct nintr ni;
 	char *t, *names[2];
-	double up[] = { 1, 2, 8, 4 }, flat[] = { 0, 0 };
+	double up[] = { 312, 40, 0, 1 }, flat[] = { 0, 0 }, steady[] = { 528, 528 };
 
 	glyphs_init(1);
 	t = fmt_count(1204311);
@@ -971,12 +993,68 @@ test_interrupts(void)
 	t = fmt_rate(0);
 	EQ(t, "0");
 	free(t);
-	t = spark_line(up, 4);
-	/* 1, 2, 8 and 4 of 8, in 8 steps: steps 2, 3, 8 and 5. */
-	EQ(t, ".-#=");
+	/* The bar of the list: 1 cell from 1 a second, 2 more for 10 times. */
+	t = rate_bar(0, 20);
+	EQ(t, "");
 	free(t);
-	t = spark_line(flat, 2);
-	EQ(t, "__");
+	t = rate_bar(0.4, 20);
+	EQ(t, BAR_CELL);
+	free(t);
+	t = rate_bar(1, 20);
+	EQ(t, BAR_CELL);
+	free(t);
+	t = rate_bar(3.2, 20);
+	EQ(t, BAR_CELL BAR_CELL);
+	free(t);
+	t = rate_bar(10, 20);
+	CHECK(strlen(t) == 3);
+	free(t);
+	t = rate_bar(40, 20);
+	CHECK(strlen(t) == 4);
+	free(t);
+	t = rate_bar(528, 20);
+	CHECK(strlen(t) == 6);
+	free(t);
+	t = rate_bar(4013, 20);
+	CHECK(strlen(t) == 8);
+	free(t);
+	t = rate_bar(1e6, 9);
+	CHECK(strlen(t) == 9);
+	free(t);
+	/*
+	 * The chart: the newest bar last, the highest rate and 0 on the axis,
+	 * and 1 a second is one cell, not the same as 0 (1.14.0 drew both as
+	 * "_", and a steady rate as "########").
+	 */
+	t = chart_text(up, 4, 8, 40);
+	EQ(t, "Interrupts a second, the last 16 s:\n"
+	    "312 \xe2\x94\x82             ##         \n"
+	    "    \xe2\x94\x82             ##         \n"
+	    "    \xe2\x94\x82             ##         \n"
+	    "    \xe2\x94\x82             ##         \n"
+	    "    \xe2\x94\x82             ## ##    ##\n"
+	    "  0 \xe2\x94\x94\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80"
+	    "\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80"
+	    "\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\n"
+	    "      -16 s               now\n");
+	free(t);
+	/* Narrow: bars of 1 cell. */
+	t = chart_text(up, 4, 8, 20);
+	EQ(t, "Interrupts a second, the last 16 s:\n"
+	    "312 \xe2\x94\x82         #      \n"
+	    "    \xe2\x94\x82         #      \n"
+	    "    \xe2\x94\x82         #      \n"
+	    "    \xe2\x94\x82         #      \n"
+	    "    \xe2\x94\x82         # #   #\n"
+	    "  0 \xe2\x94\x94\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80"
+	    "\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\xe2\x94\x80\n"
+	    "      -16 s       now\n");
+	free(t);
+	t = chart_text(steady, 2, 8, 40);
+	CHECK(strstr(t, "528 \xe2\x94\x82                   ## ##\n") != NULL);
+	free(t);
+	t = chart_text(flat, 2, 8, 40);
+	EQ(t, "No interrupts in the last 16 s.\n");
 	free(t);
 
 	memset(&s, 0, sizeof(s));

@@ -1,5 +1,19 @@
 # Changes
 
+## 1.15.0 (2027-01-02)
+
+- The interrupts graph is now bars of spaces in reverse video, which
+  every terminal shows, also through tmux with no UTF-8. The `_.-:=+*#`
+  of 1.14.0 had no clear order.
+- In the Interrupts tab, a bar after NOW/s shows the rate of each
+  device. The bar gets 2 cells longer each time the rate grows 10 times,
+  so a slow device still has a bar next to a fast one.
+- The details of a device, in the Interrupts and the Tree tabs, show a
+  chart of the last 16 seconds: a bar for each read, 5 lines high, with
+  the highest rate and 0 on the axis. A low rate has 1 cell, so it is
+  not the same as 0. Before, each graph had its own scale and no
+  numbers, so a steady rate looked the same as a busy one.
+
 ## 1.14.0 (2027-01-02)
 
 - In a UTF-8 locale, hwtree now uses only the UTF-8 characters that tmux

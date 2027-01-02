@@ -225,21 +225,105 @@ fmt_rate(double r)
 	return fmt_count((unsigned long long)(r + 0.5));
 }
 
-/* A small graph of the values, each one of 8 heights of its maximum. */
+/*
+ * A bar for a rate, of at most width cells: 1 cell from 1 a second, and 2
+ * more each time the rate grows 10 times.  Each cell is BAR_CELL.
+ */
 char *
-spark_line(const double *v, int n)
+rate_bar(double r, size_t width)
 {
 	struct buf b = { 0 };
-	double max = 0;
-	int i;
+	double base = 1;
+	size_t n = 0;
 
+	if (r > 0)
+		n = 1;
+	while (n > 0 && r >= base * 10) {
+		n += 2;
+		base *= 10;
+	}
+	if (n > 0 && r >= base * 3.1622776601683795)
+		n++;
+	if (n > width)
+		n = width;
+	buf_add(&b, "");
+	while (n-- > 0)
+		buf_add(&b, BAR_CELL);
+	return buf_take(&b);
+}
+
+#define CHART_ROWS	5	/* the heights of a bar in the chart */
+
+/*
+ * A chart of the last rates, the newest last: a bar for each of slots
+ * reads, one each 2 s (REFRESH_MS of the screen), CHART_ROWS lines high,
+ * with the highest rate and 0 on the axis.  A rate above 0 gets 1 cell at
+ * least, so a low rate is not 0.  The bars are 2 cells wide if width lets
+ * them, else 1.
+ */
+void
+rate_chart(const double *v, int n, int slots, size_t width, struct lines *l)
+{
+	struct buf b;
+	double max = 0;
+	char *top, *ax, when[16];
+	size_t lw, end;
+	int i, row, cw, h[64];
+
+	if (slots > 64)
+		slots = 64;
+	if (n > slots) {
+		v += n - slots;
+		n = slots;
+	}
 	for (i = 0; i < n; i++)
 		if (v[i] > max)
 			max = v[i];
-	buf_add(&b, "");
-	for (i = 0; i < n; i++)
-		buf_add(&b, G->spark[max > 0 ? (int)(v[i] / max * 7 + 0.5) : 0]);
-	return buf_take(&b);
+	if (max <= 0) {
+		lines_add(l, xasprintf("No interrupts in the last %d s.",
+		    slots * 2));
+		return;
+	}
+	lines_add(l, xasprintf("Interrupts a second, the last %d s:",
+	    slots * 2));
+	top = fmt_rate(max);
+	lw = strlen(top);
+	cw = width >= lw + 2 + (size_t)slots * 3 ? 2 : 1;
+	for (i = 0; i < slots; i++) {
+		double x = i < slots - n ? 0 : v[i - (slots - n)];
+
+		h[i] = x > 0 ? (int)(x / max * CHART_ROWS + 0.5) : 0;
+		if (x > 0 && h[i] == 0)
+			h[i] = 1;
+	}
+	for (row = CHART_ROWS; row >= 1; row--) {
+		memset(&b, 0, sizeof(b));
+		buf_printf(&b, "%*s %s", (int)lw, row == CHART_ROWS ? top : "",
+		    G->v);
+		for (i = 0; i < slots; i++) {
+			buf_add(&b, " ");
+			buf_add(&b, h[i] >= row ? BAR_CELL : " ");
+			if (cw == 2)
+				buf_add(&b, h[i] >= row ? BAR_CELL : " ");
+		}
+		lines_add(l, buf_take(&b));
+	}
+	memset(&b, 0, sizeof(b));
+	buf_printf(&b, "%*s %s", (int)lw, "0", G->bl);
+	for (i = 0; i < slots * (cw + 1) + 1; i++)
+		buf_add(&b, G->h);
+	lines_add(l, buf_take(&b));
+	/* The times under the axis: the first bar, and the last one. */
+	snprintf(when, sizeof(when), "-%d s", slots * 2);
+	end = lw + 2 + (size_t)slots * (cw + 1);
+	ax = xmalloc(end + 1);
+	memset(ax, ' ', end);
+	ax[end] = '\0';
+	if (lw + 3 + strlen(when) + 1 <= end - 3)
+		memcpy(ax + lw + 3, when, strlen(when));
+	memcpy(ax + end - 3, "now", 3);
+	lines_add(l, ax);
+	free(top);
 }
 
 /* The order of -I: the busiest first. */

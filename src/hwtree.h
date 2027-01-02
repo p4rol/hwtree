@@ -20,7 +20,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define HWTREE_VERSION	"1.14.0"
+#define HWTREE_VERSION	"1.15.0"
 
 /* The sources of a snapshot, in the order of the files in it. */
 enum src {
@@ -92,7 +92,6 @@ struct glyphs {
 	const char *h, *v, *tl, *tr, *bl, *br;	/* boxes */
 	const char *sel;
 	const char *sbranch, *slast, *sbar, *sleaf;	/* screen tree */
-	const char *spark[8];			/* a graph, low to high */
 	const char *hh, *hv, *htl, *htr, *hbl, *hbr;	/* the box in focus */
 };
 extern const struct glyphs *G;
@@ -354,7 +353,10 @@ void	 parse_intr(struct model *, const char *);
 int	 node_intr(const struct model *, const struct node *, struct nintr *);
 char	*fmt_count(unsigned long long);
 char	*fmt_rate(double);
-char	*spark_line(const double *, int);
+/* One cell of a bar in a line of the screen: a space in reverse video. */
+#define BAR_CELL	"\002"
+char	*rate_bar(double, size_t);
+void	 rate_chart(const double *, int, int, size_t, struct lines *);
 int	 view_interrupts(FILE *, struct model *, const char *, char **, int,
 	    int);
 

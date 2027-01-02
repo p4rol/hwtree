@@ -286,7 +286,8 @@ snap_copy(const struct snap *s)
  * With UTF-8, only the lines of boxes and the middle dot: tmux gives them
  * to a terminal that it takes to have no UTF-8 as the line drawing set of
  * the terminal, and every other character as "_" (also the line of a
- * down tee, U+252C).  So the rest is ASCII in every locale.
+ * down tee, U+252C, and the blocks of a graph).  So the rest is ASCII in
+ * every locale, and a bar is spaces in reverse video (BAR_CELL).
  */
 static const struct glyphs utf8_glyphs = {
 	"├─ ", "└─ ", "│  ", "   ", " ─ ",
@@ -296,7 +297,6 @@ static const struct glyphs utf8_glyphs = {
 	"─", "│", "┌", "┐", "└", "┘",
 	">",
 	"├─", "└─", "│ ", "─ ",
-	{ "_", ".", "-", ":", "=", "+", "*", "#" },
 	"━", "┃", "┏", "┓", "┗", "┛"
 };
 
@@ -308,7 +308,6 @@ static const struct glyphs ascii_glyphs = {
 	"-", "|", "+", "+", "+", "+",
 	">",
 	"|-", "`-", "| ", "--- ",
-	{ "_", ".", "-", ":", "=", "+", "*", "#" },
 	"=", "#", "#", "#", "#", "#"
 };
 
