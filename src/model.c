@@ -264,24 +264,35 @@ parse_sensors(struct model *m, const char *text)
 	}
 }
 
-/* name TAB media TAB status */
+/*
+ * name TAB media TAB status, of the first read; the counters after them
+ * are for net.c.
+ */
 static void
 parse_net(struct model *m, const char *text)
 {
 	struct lines l = { 0 };
 	size_t i;
+	int reads = 0;
 
 	lines_split(&l, text);
 	for (i = 0; i < l.n; i++) {
 		char *name = l.v[i], *media, *status;
 		struct node *n;
 
+		if (starts(name, "uptime ")) {
+			if (++reads > 1)
+				break;
+			continue;
+		}
 		if ((media = strchr(name, '\t')) != NULL)
 			*media++ = '\0';
 		else
 			media = name + strlen(name);	/* no media */
-		if ((status = strchr(media, '\t')) != NULL)
+		if ((status = strchr(media, '\t')) != NULL) {
 			*status++ = '\0';
+			status[strcspn(status, "\t")] = '\0';
+		}
 		if ((n = model_find(m, name)) != NULL && n->state != ST_NOLINE) {
 			n->isif = 1;
 			n->media = *media ? xstrdup(media) : NULL;
@@ -690,8 +701,10 @@ model_build(const struct snap *s)
 	hw_from_dmesg(m, s);
 	if (s->text[SRC_SENSORS])
 		parse_sensors(m, s->text[SRC_SENSORS]);
-	if (s->text[SRC_NET])
+	if (s->text[SRC_NET]) {
 		parse_net(m, s->text[SRC_NET]);
+		parse_netif(m, s->text[SRC_NET]);
+	}
 	if (s->text[SRC_PCI])
 		parse_pci(m, s->text[SRC_PCI]);
 	if (s->text[SRC_USB])
@@ -758,6 +771,7 @@ model_free(struct model *m)
 	free(m->nodes);
 	lines_free(&m->others);
 	lines_free(&m->virt);
+	netif_free(m);
 	free(m->loose);
 	for (i = 0; i < m->nsens; i++)
 		sval_free(&m->sens[i]);

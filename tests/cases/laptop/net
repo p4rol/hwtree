@@ -1,5 +1,12 @@
-lo0
-iwx0	HE-MCS9	active
-ure0	2500baseT full-duplex	active
-enc0
-pflog0
+uptime 43200.500
+lo0			up	in 81920 640 0 0	out 81920 640 0 0	coll 0
+iwx0	HE-MCS9	active	up	in 2600000000 2100000 0 41	out 310000000 900000 2 0	coll 0
+ure0	2500baseT full-duplex	active	up	in 900000000 700000 0 0	out 120000000 300000 0 0	coll 0	can 10baseT,10baseT full-duplex,100baseTX,100baseTX full-duplex,1000baseT full-duplex,2500baseT full-duplex
+enc0			down	in 0 0 0 0	out 0 0 0 0	coll 0
+pflog0			up	in 0 0 0 0	out 0 0 0 0	coll 0
+uptime 43201.500
+lo0			up	in 81920 640 0 0	out 81920 640 0 0	coll 0
+iwx0	HE-MCS9	active	up	in 2600250000 2100190 0 41	out 310030000 900060 2 0	coll 0
+ure0	2500baseT full-duplex	active	up	in 900000000 700000 0 0	out 120000000 300000 0 0	coll 0	can 10baseT,10baseT full-duplex,100baseTX,100baseTX full-duplex,1000baseT full-duplex,2500baseT full-duplex
+enc0			down	in 0 0 0 0	out 0 0 0 0	coll 0
+pflog0			up	in 0 0 0 0	out 0 0 0 0	coll 0

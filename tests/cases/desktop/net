@@ -1,6 +1,14 @@
-lo0
-igc0	1000baseT full-duplex	active
-em0	1000baseT full-duplex	active
-enc0
-pflog0
-vlan10	1000baseT full-duplex	active
+uptime 864000.000
+lo0			up	in 5120000 40000 0 0	out 5120000 40000 0 0	coll 0
+igc0	1000baseT full-duplex	active	up	in 48000000000 36000000 0 12	out 3300000000 9000000 0 0	coll 0	can 10baseT,10baseT full-duplex,100baseTX,100baseTX full-duplex,1000baseT full-duplex,1000baseT,2500baseT,2500baseT full-duplex
+em0	1000baseT full-duplex	active	up	in 920000000000 700000000 3 0	out 61000000000 240000000 0 0	coll 0	can 10baseT,10baseT full-duplex,100baseTX,100baseTX full-duplex,1000baseT full-duplex,1000baseT
+enc0			down	in 0 0 0 0	out 0 0 0 0	coll 0
+pflog0			up	in 0 0 0 0	out 0 0 0 0	coll 0
+vlan10	1000baseT full-duplex	active	up	in 41000000000 30000000 0 0	out 2900000000 8000000 0 0	coll 0
+uptime 864001.000
+lo0			up	in 5122048 40016 0 0	out 5122048 40016 0 0	coll 0
+igc0	1000baseT full-duplex	active	up	in 48000064000 36000080 0 12	out 3300012000 9000040 0 0	coll 0	can 10baseT,10baseT full-duplex,100baseTX,100baseTX full-duplex,1000baseT full-duplex,1000baseT,2500baseT,2500baseT full-duplex
+em0	1000baseT full-duplex	active	up	in 920001487500 700001020 3 0	out 61000125000 240000310 0 0	coll 0	can 10baseT,10baseT full-duplex,100baseTX,100baseTX full-duplex,1000baseT full-duplex,1000baseT
+enc0			down	in 0 0 0 0	out 0 0 0 0	coll 0
+pflog0			up	in 0 0 0 0	out 0 0 0 0	coll 0
+vlan10	1000baseT full-duplex	active	up	in 41000060000 30000070 0 0	out 2900011000 8000035 0 0	coll 0

@@ -273,6 +273,30 @@ struct intr {
 	struct node *node;	/* the device, or NULL */
 };
 
+/* The counters of a network interface in one direction, as netstat -i. */
+struct ifcount {
+	unsigned long long bytes, packets, errors, drops;
+};
+enum { NET_IN, NET_OUT };
+
+/* A network interface of the net source. */
+struct netif {
+	char	*name;		/* em0, veb0, lo0 */
+	struct node *node;	/* the card in the tree; NULL: virtual */
+	char	*media;		/* 1000baseT full-duplex; NULL: none */
+	char	*status;	/* active, no carrier; NULL: none */
+	int	 up;		/* 1 up, 0 down, -1 not known (older snapshot) */
+	struct lines can;	/* the media that the card can do */
+	struct ifcount c[2][2];	/* [read][NET_IN or NET_OUT] */
+	unsigned long long coll[2];	/* collisions, in each read */
+	int	 in;		/* the reads that hold counters: bit 0 and bit 1 */
+};
+
+/* The rates of an interface in one direction, a second. */
+struct ifrate {
+	double	 bits, packets, errors, drops;
+};
+
 struct mdrv {
 	char	*driver;	/* uhub */
 	char	*page;		/* usb */
@@ -299,6 +323,10 @@ struct model {
 	size_t	 nintr;
 	int	 nsample;	/* 0, 1 or 2 */
 	double	 uptime[2];	/* of each sample, in seconds */
+	struct netif *netif;	/* the net source, in its order */
+	size_t	 nnetif;
+	int	 nnetread;	/* reads with counters: 0, 1 or 2 */
+	double	 netup[2];	/* the uptime of each read */
 	int	 have[NSRC];
 	int	 wrapped;	/* the live buffer lost lines */
 	int	 late;		/* lines after boot were read */
@@ -380,6 +408,15 @@ const char *intr_role(const struct irow *, const struct intr *, int, char *,
 const char *intr_msi(const struct node *);
 unsigned long long intr_count(const struct model *, const struct intr *);
 int	 intr_rate(const struct model *, const struct intr *, double *);
+
+/* net.c: the network interfaces and their counters */
+void	 parse_netif(struct model *, const char *);
+void	 netif_free(struct model *);
+struct netif *model_netif(const struct model *, const char *);
+const struct ifcount *netif_total(const struct model *, const struct netif *,
+	    int);
+int	 netif_rate(const struct model *, const struct netif *, int,
+	    struct ifrate *);
 
 /* explain.c */
 void	 explain_node(const struct model *, const struct node *,

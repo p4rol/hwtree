@@ -369,37 +369,94 @@ put_media(struct buf *b, uint64_t m)
 	}
 }
 
+/* The media that the card can do, "," between them; none for none. */
+static void
+put_can(struct buf *b, int s, const char *name)
+{
+	struct ifmediareq ifmr;
+	uint64_t *list;
+	int i, n = 0;
+
+	memset(&ifmr, 0, sizeof(ifmr));
+	strlcpy(ifmr.ifm_name, name, sizeof(ifmr.ifm_name));
+	if (ioctl(s, SIOCGIFMEDIA, &ifmr) == -1 || ifmr.ifm_count <= 0 ||
+	    ifmr.ifm_count > 256)
+		return;
+	list = xreallocarray(NULL, ifmr.ifm_count, sizeof(*list));
+	ifmr.ifm_ulist = list;
+	if (ioctl(s, SIOCGIFMEDIA, &ifmr) == 0) {
+		for (i = 0; i < ifmr.ifm_count; i++) {
+			if (IFM_SUBTYPE(list[i]) == IFM_AUTO ||
+			    IFM_SUBTYPE(list[i]) == IFM_NONE)
+				continue;
+			buf_add(b, n++ == 0 ? "\tcan " : ",");
+			put_media(b, list[i]);
+		}
+	}
+	free(list);
+}
+
+/*
+ * The network interfaces: a line "uptime SECONDS", then a line for each
+ * interface, with TAB between the fields:
+ *
+ *	name  media  status  up|down  in BYTES PACKETS ERRORS DROPS
+ *	out BYTES PACKETS ERRORS DROPS  coll COLLISIONS  [can MEDIA,MEDIA]
+ *
+ * Media and status are empty if the interface has no media.  The counters
+ * are those of netstat -i; "can" lists the media that the card can do.
+ * Older snapshots have only the first three fields, and no uptime.
+ */
 static char *
 src_net(void)
 {
 	struct ifaddrs *ifa, *i;
 	struct buf b = { 0 };
+	struct timespec ts;
 	int s;
 
 	if (getifaddrs(&ifa) == -1)
 		return NULL;
+	if (clock_gettime(CLOCK_BOOTTIME, &ts) == 0)
+		buf_printf(&b, "uptime %lld.%03ld\n", (long long)ts.tv_sec,
+		    ts.tv_nsec / 1000000);
 	s = socket(AF_INET, SOCK_DGRAM, 0);
 	for (i = ifa; i != NULL; i = i->ifa_next) {
 		struct ifmediareq ifmr;
 		const struct ifmedia_status_description *st;
+		const struct if_data *d = i->ifa_data;
+		int media;
 
 		if (i->ifa_addr == NULL || i->ifa_addr->sa_family != AF_LINK)
 			continue;
 		buf_printf(&b, "%s\t", i->ifa_name);
 		memset(&ifmr, 0, sizeof(ifmr));
 		strlcpy(ifmr.ifm_name, i->ifa_name, sizeof(ifmr.ifm_name));
-		if (s == -1 || ioctl(s, SIOCGIFMEDIA, &ifmr) == -1) {
-			buf_add(&b, "\t\n");
-			continue;
-		}
-		put_media(&b, ifmr.ifm_active);
+		media = s != -1 && ioctl(s, SIOCGIFMEDIA, &ifmr) == 0;
+		if (media)
+			put_media(&b, ifmr.ifm_active);
 		buf_add(&b, "\t");
-		for (st = statuses; st->ifms_valid != 0; st++)
+		for (st = statuses; media && st->ifms_valid != 0; st++)
 			if (IFM_TYPE_MATCH(st->ifms_type, ifmr.ifm_active) &&
 			    (ifmr.ifm_status & st->ifms_valid)) {
 				buf_add(&b, IFM_STATUS_DESC(st, ifmr.ifm_status));
 				break;
 			}
+		buf_add(&b, i->ifa_flags & IFF_UP ? "\tup" : "\tdown");
+		if (d != NULL)
+			buf_printf(&b, "\tin %llu %llu %llu %llu"
+			    "\tout %llu %llu %llu %llu\tcoll %llu",
+			    (unsigned long long)d->ifi_ibytes,
+			    (unsigned long long)d->ifi_ipackets,
+			    (unsigned long long)d->ifi_ierrors,
+			    (unsigned long long)d->ifi_iqdrops,
+			    (unsigned long long)d->ifi_obytes,
+			    (unsigned long long)d->ifi_opackets,
+			    (unsigned long long)d->ifi_oerrors,
+			    (unsigned long long)d->ifi_oqdrops,
+			    (unsigned long long)d->ifi_collisions);
+		if (media)
+			put_can(&b, s, i->ifa_name);
 		buf_add(&b, "\n");
 	}
 	if (s != -1)

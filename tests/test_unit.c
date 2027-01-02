@@ -1576,6 +1576,114 @@ qr_samples(const char *dir, const char *dmesg)
 	return 0;
 }
 
+/* The net source: two reads of the counters, the media, older snapshots. */
+static void
+test_net(void)
+{
+	struct snap s;
+	struct model *m;
+	struct netif *f;
+	struct node *n;
+	const struct ifcount *c;
+	struct ifrate r;
+	size_t i;
+
+	memset(&s, 0, sizeof(s));
+	s.text[SRC_DMESG_BOOT] = xstrdup(
+	    "OpenBSD 8.0 (GENERIC.MP) #1: Mon Dec  7 14:23:53 MST 2026\n"
+	    "mainbus0 at root\n"
+	    "pci0 at mainbus0 bus 0\n"
+	    "em0 at pci0 dev 31 function 6 \"Intel I219-V\" rev 0x31: msi, address (hidden)\n"
+	    "igc0 at pci0 dev 0 function 0 \"Intel I225-V\" rev 0x03, msix, 4 queues, address (hidden)\n");
+	/* 2 seconds apart; tun0 is in the second read only. */
+	s.text[SRC_NET] = xstrdup(
+	    "uptime 100.000\n"
+	    "lo0\t\t\tup\tin 100 10 0 0\tout 100 10 0 0\tcoll 0\n"
+	    "em0\t1000baseT full-duplex\tactive\tup\tin 1000000 900 5 1\t"
+	    "out 20000 100 0 0\tcoll 0\tcan 100baseTX,1000baseT full-duplex,"
+	    "2500baseT full-duplex\n"
+	    "igc0\tnone\tno carrier\tup\tin 9000 90 0 0\tout 9000 90 0 0\tcoll 0\n"
+	    "veb0\t\t\tup\tin 50 5 0 0\tout 50 5 0 0\tcoll 0\n"
+	    "enc0\t\t\tdown\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "uptime 102.000\n"
+	    "lo0\t\t\tup\tin 100 10 0 0\tout 100 10 0 0\tcoll 0\n"
+	    "em0\t1000baseT full-duplex\tactive\tup\tin 1500000 1300 7 1\t"
+	    "out 30000 140 0 0\tcoll 0\tcan 100baseTX,1000baseT full-duplex,"
+	    "2500baseT full-duplex\n"
+	    "igc0\tnone\tno carrier\tup\tin 10 1 0 0\tout 10 1 0 0\tcoll 0\n"
+	    "veb0\t\t\tup\tin 50 5 0 0\tout 50 5 0 0\tcoll 0\n"
+	    "enc0\t\t\tdown\tin 0 0 0 0\tout 0 0 0 0\tcoll 0\n"
+	    "tun0\t\t\tup\tin 64 1 0 0\tout 0 0 0 0\tcoll 0\n");
+	m = model_build(&s);
+	CHECK(m->nnetread == 2 && m->nnetif == 6);
+	f = model_netif(m, "em0");
+	CHECK(f != NULL && f->node == model_find(m, "em0") && f->up == 1);
+	if (f != NULL) {
+		EQ(f->media, "1000baseT full-duplex");
+		EQ(f->status, "active");
+		CHECK(f->can.n == 3 && f->in == 3);
+		if (f->can.n == 3)
+			EQ(f->can.v[2], "2500baseT full-duplex");
+		/* Bits, not bytes: 500 000 bytes in 2 s are 2 Mb/s. */
+		CHECK(netif_rate(m, f, NET_IN, &r) == 1);
+		CHECK(r.bits == 2000000 && r.packets == 200 && r.errors == 1 &&
+		    r.drops == 0);
+		CHECK(netif_rate(m, f, NET_OUT, &r) == 1 && r.bits == 40000);
+		c = netif_total(m, f, NET_IN);
+		CHECK(c != NULL && c->bytes == 1500000 && c->errors == 7);
+	}
+	/* A counter that went back: no rate. */
+	f = model_netif(m, "igc0");
+	CHECK(f != NULL && netif_rate(m, f, NET_IN, &r) == 0 && r.bits == 0);
+	/* Virtual: no device; up or down. */
+	f = model_netif(m, "veb0");
+	CHECK(f != NULL && f->node == NULL && f->up == 1 && f->media == NULL);
+	f = model_netif(m, "enc0");
+	CHECK(f != NULL && f->up == 0);
+	/* In the second read only: counters, no rate. */
+	f = model_netif(m, "tun0");
+	CHECK(f != NULL && f->in == 2 && netif_rate(m, f, NET_IN, &r) == 0);
+	CHECK(f != NULL && netif_total(m, f, NET_IN)->bytes == 64);
+	/*
+	 * The tree views: the first read only, no counters in the status,
+	 * and the uptime line is not an interface.
+	 */
+	n = model_find(m, "em0");
+	CHECK(n != NULL && n->isif);
+	if (n != NULL)
+		EQ(n->status, "active");
+	CHECK(m->virt.n == 3);
+	for (i = 0; i < m->virt.n; i++) {
+		CHECK(strstr(m->virt.v[i], "uptime") == NULL);
+		CHECK(strstr(m->virt.v[i], "\tup") == NULL);
+	}
+	if (m->virt.n == 3) {
+		EQ(m->virt.v[0], "lo0");
+		EQ(m->virt.v[1], "veb0");
+	}
+	model_free(m);
+	free(s.text[SRC_NET]);
+
+	/* An older snapshot: name, media, status; no uptime, no counters. */
+	s.text[SRC_NET] = xstrdup(
+	    "lo0\n"
+	    "em0\t1000baseT full-duplex\tactive\n");
+	m = model_build(&s);
+	CHECK(m->nnetread == 1 && m->nnetif == 2);
+	f = model_netif(m, "em0");
+	CHECK(f != NULL && f->up == -1 && f->in == 0 && f->can.n == 0);
+	CHECK(f != NULL && netif_total(m, f, NET_IN) == NULL);
+	CHECK(f != NULL && netif_rate(m, f, NET_IN, &r) == 0);
+	if (f != NULL)
+		EQ(f->media, "1000baseT full-duplex");
+	n = model_find(m, "em0");
+	if (n != NULL)
+		EQ(n->status, "active");
+	model_free(m);
+	for (i = 0; i < NSRC; i++)
+		free(s.text[i]);
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -1592,6 +1700,7 @@ main(int argc, char *argv[])
 	test_dmesg_file();
 	test_explain();
 	test_interrupts();
+	test_net();
 	test_pci();
 	test_qr();
 	if (failures) {

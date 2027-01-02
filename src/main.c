@@ -69,6 +69,20 @@ xunveil(const char *path, const char *perm)
 		err(1, "unveil %s", path ? path : "");
 }
 
+/* A second read of a source, after the first one. */
+static void
+read_again(struct snap *snap, enum src i)
+{
+	char *t, *both;
+
+	if (snap->text[i] == NULL || (t = live_source(i)) == NULL)
+		return;
+	both = xasprintf("%s%s", snap->text[i], t);
+	free(snap->text[i]);
+	snap->text[i] = both;
+	free(t);
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -166,18 +180,18 @@ main(int argc, char *argv[])
 		how.usb = 1;
 		live_read(snap, &how);
 		snap->private = 1;
-		/* A second sample of the interrupts, for the rate now. */
-		if ((Iflag || sdir != NULL) && snap->text[SRC_INTR] != NULL) {
+		/*
+		 * A second read of the interrupts and the network counters,
+		 * 1 second later, for the rates now: -I, and a snapshot.
+		 */
+		if ((Iflag || sdir != NULL) && (snap->text[SRC_INTR] != NULL ||
+		    (sdir != NULL && snap->text[SRC_NET] != NULL))) {
 			struct timespec one = { 1, 0 };
-			char *t, *both;
 
 			nanosleep(&one, NULL);
-			if ((t = live_source(SRC_INTR)) != NULL) {
-				both = xasprintf("%s%s", snap->text[SRC_INTR], t);
-				free(snap->text[SRC_INTR]);
-				snap->text[SRC_INTR] = both;
-				free(t);
-			}
+			read_again(snap, SRC_INTR);
+			if (sdir != NULL)
+				read_again(snap, SRC_NET);
 		}
 		if (snap->text[SRC_DMESG_BOOT] == NULL &&
 		    snap->text[SRC_DMESG] == NULL)

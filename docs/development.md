@@ -20,7 +20,7 @@ live system ──► source text ──► hide ──► parse ──► model
    | `dmesg`      | the message buffer, as dmesg(8) prints it | `KERN_MSGBUF` |
    | `hw`         | `name=value` lines of `hw.*` and `kern.*` | sysctl(2) |
    | `sensors`    | as `sysctl hw.sensors` prints them | `HW_SENSORS` |
-   | `net`        | name, media, status, with a tab between | getifaddrs(3), `SIOCGIFMEDIA` |
+   | `net`        | `uptime`, then for each interface: name, media, status, up or down, the counters in and out, collisions, the media the card can do; a snapshot holds two reads | getifaddrs(3), `SIOCGIFMEDIA` |
    | `mounts`     | device, mount point, type | getfsstat(2) |
    | `pci`        | one line for each function: IDs, class, PCI Express link | `PCIOCREAD` on `/dev/pci*` (root) |
    | `usb`        | one line for each device: IDs, speed, power, port, serial, drivers | `USB_DEVICEINFO` on `/dev/usb*` (root, wheel) |
@@ -92,6 +92,7 @@ for the manuals.
 | `src/hide.c` | The rules for private values. |
 | `src/dmesg.c` | The parser of the boot messages and the message buffer. |
 | `src/model.c` | The model, the other sources, classes, summaries and facts. |
+| `src/net.c` | The network interfaces, their counters and rates. |
 | `src/rows.c` | Rows, runs, chains and keys. |
 | `src/views.c` | The tree, the list and the blocks. |
 | `src/screen.c` | The screen and its reader child. |
